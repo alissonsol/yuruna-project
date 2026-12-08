@@ -35,47 +35,47 @@ workloads:
     _hostname: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.hostname\"))"
     _frontendIp: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIp\"))"
   deployments:
-  # Uninstall previous workloads: idempotent. Remove only what this
-  # configuration installs, and give every namespace delete a deadline.
-  # See https://yuruna.link/42e220c4-0012
-  - kubectl: "delete namespace ${env:namespace} --ignore-not-found=true --timeout=300s --v=1"
-  - kubectl: "delete namespace ingress-ns --ignore-not-found=true --timeout=300s --v=1"
-  - kubectl: "delete clusterrole nginx-ingress-ingress-nginx --ignore-not-found=true"
-  - kubectl: "delete clusterrolebinding nginx-ingress-ingress-nginx --ignore-not-found=true"
-  # Install dependencies
-  - kubectl: "create namespace ${env:namespace} --v=1"
-  - kubectl: "create namespace ingress-ns --v=1"
-  - kubectl: "config set-context --current --namespace=${env:namespace} --v=1"
-  - helm: "repo add ingress-nginx https://kubernetes.github.io/ingress-nginx"
-  - helm: "repo update"
-  # Configure ingress certificate
-  - shell: "mkcert -install"
-  - shell: "mkcert -key-file \"${env:workFolder}/website-tls.key\" -cert-file \"${env:workFolder}/website-tls.crt\" ${env:websiteDomain} \"*.${env:websiteDomain}\" localhost \"*.localhost\" 127.0.0.1 ::1 ${env:_hostname}"
-  - kubectl: "delete secret ${env:websiteTlsSecret} --namespace=${env:namespace} --ignore-not-found=true"
-  - kubectl: "create secret tls ${env:websiteTlsSecret} --key \"${env:workFolder}/website-tls.key\" --cert \"${env:workFolder}/website-tls.crt\" --namespace=${env:namespace}"
-  - helm: >
-      install nginx-ingress ingress-nginx/ingress-nginx
-      --namespace ingress-ns
-      --set controller.replicaCount=2
-      --set controller.nodeSelector."kubernetes\.io/os"=linux
-      --set defaultBackend.nodeSelector."kubernetes\.io/os"=linux
-      --set controller.admissionWebhooks.enabled=false
-      --set controller.ingressClass=${env:ingressClass}
-      --set controller.service.type=NodePort
-      --set controller.service.nodePorts.http=30080
-      --set controller.service.nodePorts.https=30443
-      --set controller.service.externalTrafficPolicy=Cluster
-  # Install components
-  - kubectl: "create secret docker-registry registry-credential --docker-server=${env:dockerServer} --docker-username=${env:dockerUsername} --docker-password=${env:dockerPassword}"
-  # The pod needs this Secret to start, so it precedes the chart. The password is generated
-  # inside the script and never passes through a variable, a command line or a log.
-  - shell: "& '${env:project_root}/components/frontend/website/create-cert-secret.ps1' -Namespace ${env:namespace} -SecretName ${env:websitePodCertSecret}"
-  - chart: "frontend/website"
-    variables:
-      installName: "website-${env:runId}"
-  - shell: "Write-Information \">> Endpoint: https://${env:websiteHost}\""
-  - shell: "Write-Information \">> Set DNS CNAME: ${env:websiteHost} -> ${env:_hostname}\""
-  - shell: 'Write-Information "-- Waiting: kubectl wait --for=condition=Ready pods --all --all-namespaces"'
-  - kubectl: "wait --for=condition=Ready pods --all --all-namespaces"
-  - shell: 'Write-Information "-- Check containers started: kubectl get pods --all-namespaces"'
-  - shell: "Write-Information \">>    Test: curl -k -v http://${env:_frontendIp} -H 'Host: ${env:websiteHost}'\""
+    # Uninstall previous workloads: idempotent. Remove only what this
+    # configuration installs, and give every namespace delete a deadline.
+    # See https://yuruna.link/42e220c4-0012
+    - kubectl: "delete namespace ${env:namespace} --ignore-not-found=true --timeout=300s --v=1"
+    - kubectl: "delete namespace ingress-ns --ignore-not-found=true --timeout=300s --v=1"
+    - kubectl: "delete clusterrole nginx-ingress-ingress-nginx --ignore-not-found=true"
+    - kubectl: "delete clusterrolebinding nginx-ingress-ingress-nginx --ignore-not-found=true"
+    # Install dependencies
+    - kubectl: "create namespace ${env:namespace} --v=1"
+    - kubectl: "create namespace ingress-ns --v=1"
+    - kubectl: "config set-context --current --namespace=${env:namespace} --v=1"
+    - helm: "repo add ingress-nginx https://kubernetes.github.io/ingress-nginx"
+    - helm: "repo update"
+    # Configure ingress certificate
+    - shell: "mkcert -install"
+    - shell: "mkcert -key-file \"${env:workFolder}/website-tls.key\" -cert-file \"${env:workFolder}/website-tls.crt\" ${env:websiteDomain} \"*.${env:websiteDomain}\" localhost \"*.localhost\" 127.0.0.1 ::1 ${env:_hostname}"
+    - kubectl: "delete secret ${env:websiteTlsSecret} --namespace=${env:namespace} --ignore-not-found=true"
+    - kubectl: "create secret tls ${env:websiteTlsSecret} --key \"${env:workFolder}/website-tls.key\" --cert \"${env:workFolder}/website-tls.crt\" --namespace=${env:namespace}"
+    - helm: >
+        install nginx-ingress ingress-nginx/ingress-nginx
+        --namespace ingress-ns
+        --set controller.replicaCount=2
+        --set controller.nodeSelector."kubernetes\.io/os"=linux
+        --set defaultBackend.nodeSelector."kubernetes\.io/os"=linux
+        --set controller.admissionWebhooks.enabled=false
+        --set controller.ingressClass=${env:ingressClass}
+        --set controller.service.type=NodePort
+        --set controller.service.nodePorts.http=30080
+        --set controller.service.nodePorts.https=30443
+        --set controller.service.externalTrafficPolicy=Cluster
+    # Install components
+    - kubectl: "create secret docker-registry registry-credential --docker-server=${env:dockerServer} --docker-username=${env:dockerUsername} --docker-password=${env:dockerPassword}"
+    # The pod needs this Secret to start, so it precedes the chart. The password is generated
+    # inside the script and never passes through a variable, a command line or a log.
+    - shell: "& '${env:project_root}/components/frontend/website/create-cert-secret.ps1' -Namespace ${env:namespace} -SecretName ${env:websitePodCertSecret}"
+    - chart: "frontend/website"
+      variables:
+        installName: "website-${env:runId}"
+    - shell: "Write-Information \">> Endpoint: https://${env:websiteHost}\""
+    - shell: "Write-Information \">> Set DNS CNAME: ${env:websiteHost} -> ${env:_hostname}\""
+    - shell: 'Write-Information "-- Waiting: kubectl wait --for=condition=Ready pods --all --all-namespaces"'
+    - kubectl: "wait --for=condition=Ready pods --all --all-namespaces"
+    - shell: 'Write-Information "-- Check containers started: kubectl get pods --all-namespaces"'
+    - shell: "Write-Information \">>    Test: curl -k -v http://${env:_frontendIp} -H 'Host: ${env:websiteHost}'\""

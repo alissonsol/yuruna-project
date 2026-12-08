@@ -19,7 +19,7 @@ keystrokeMechanism: gui
 resource:
   ubuntu.server.24:
     - workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline
-# See https://yuruna.link/428e4df6
+# See https://yuruna.link/428e4df6-0009
 requiresSnapshot:
   id: "k8s.text-to-sql"
 variables:
