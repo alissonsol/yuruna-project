@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.07
+.VERSION 2026.12.11
 .GUID 428a1651-f4d0-45c5-9d0a-9adbc129e83c
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -26,9 +26,9 @@ param(
 
 $setupStep = 'ubuntu.server.24.workload.k8s.text-to-sql.db.sh'
 
+# --- REGION: Hide-Secret
 # The only text here that does not come from this script is kubectl's own error output; keep
 # the password, and the encoding it travels in, out of it.
-# --- REGION: Hide-Secret
 function Hide-Secret {
     param([string]$Text, [string[]]$Secret)
     foreach ($value in $Secret) {

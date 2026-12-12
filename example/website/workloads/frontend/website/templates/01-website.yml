@@ -112,6 +112,10 @@ metadata:
     app: website
 # --- REGION: spec
 spec:
+  # --- REGION: selector
+  selector:
+    app: website
+  # --- REGION: type
   type: NodePort
   # --- REGION: ports
   ports:
@@ -123,5 +127,3 @@ spec:
       port: 443
       targetPort: 443
       protocol: TCP
-  selector:
-    app: website

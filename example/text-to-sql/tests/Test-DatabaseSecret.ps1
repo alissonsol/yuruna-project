@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.07
+.VERSION 2026.12.11
 .GUID 42a7af8e-a2dc-48dd-8ac0-3c92a1d7e80a
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -82,9 +82,9 @@ try {
     function Get-RandomHex {
         return [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24)).ToLowerInvariant()
     }
+    # --- REGION: Invoke-Creator
     # Runs the real script in a child process, as the deployment engine's shell step does, and returns its
     # exit code, every output stream as one text, the kubectl calls, and the Secret kubectl was sent.
-    # --- REGION: Invoke-Creator
     function Invoke-Creator {
         param([string[]]$Arguments, [string]$FailOn = '')
         foreach ($file in $stubLog, $stubStdin) { if (Test-Path -LiteralPath $file) { [IO.File]::Delete($file) } }

@@ -371,9 +371,9 @@ project/
 #   test/status/runtime/    pids, status.json, control flags,
 #                           ipaddresses.txt, caching-proxy-service.txt, server.err,
 #                           yuruna-caching-proxy-service.yml, host.uuid,
-#                           .status-service.ps1, etc. See Test.YurunaDir.psm1
+#                           .host-service.ps1, etc. See Test.YurunaDir.psm1
 #                           in the yuruna repo -- $env:YURUNA_RUNTIME_DIR
-#                           defaults here so the status service can serve
+#                           defaults here so the host service can serve
 #                           /runtime/<name>.
 #   test/status/log/        HTML transcripts, OCR debug artifacts, failure
 #                           screenshots.

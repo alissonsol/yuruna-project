@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 2026.12.07
+# Version: 2026.12.11
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 4249dfed-2f1f-40bf-b2f9-d7c3cdd04860
@@ -46,9 +46,9 @@ xtrace_restore() {
   if $XTRACE_WAS_ON; then set -x; fi
 }
 
+# --- REGION: set_app_role_password
 # Keep the role password out of arguments, traces, and database statement logs.
 # See https://yuruna.link/4286c679-0008
-# --- REGION: set_app_role_password
 set_app_role_password() {
   local pw err
   xtrace_off
@@ -80,10 +80,10 @@ set_app_role_password() {
   echo "  ${APP_ROLE} password set; a copy is stored in ${APP_PW_FILE}"
 }
 
+# --- REGION: app_role_tcp_login
 # Authenticates over TCP as the app role with the copy the workload step will
 # read, so a stale or unreadable copy fails here instead of inside the pod. -w
 # keeps psql from prompting on the console when the password turns out empty.
-# --- REGION: app_role_tcp_login
 app_role_tcp_login() {
   local host="$1" pw='' ok=false
   xtrace_off

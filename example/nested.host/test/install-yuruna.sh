@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 2026.12.07
+# Version: 2026.12.11
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 429f5023-d920-458f-9bdd-3f244d88f773
@@ -41,6 +41,6 @@ if ! printf '%s\n' "$got" | grep -Eqx '[0-9a-f]{64}' || [ "$got" != "$want" ]; t
 fi
 
 # A login shell gives the installer the profile.d environment an operator's
-# terminal has. The here-string accepts the intentional 24.04 / eight-core
-# requirements warning.
-bash -l "$work/$(basename "$INSTALLER")" <<< y
+# terminal has. The here-string answers 1 (Yes) to the installer's numbered
+# question about the intentional 24.04 / eight-core requirements warning.
+bash -l "$work/$(basename "$INSTALLER")" <<< 1

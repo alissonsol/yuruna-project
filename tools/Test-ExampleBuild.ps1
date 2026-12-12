@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.07
+.VERSION 2026.12.11
 .GUID 4225b001-c90f-4210-ba9a-b5d1da7ee415
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -248,8 +248,8 @@ try {
             if ($loader) { return $loader::LoadPkcs12($Bytes, $Unlock, $flags) }
             return [Security.Cryptography.X509Certificates.X509Certificate2]::new($Bytes, $Unlock, $flags)
         }
-        # Runs the Secret function and returns its exit code, every other stream as one text, and the Secret it sent.
         # --- REGION: Invoke-Scenario
+        # Runs the Secret function and returns its exit code, every other stream as one text, and the Secret it sent.
         function Invoke-Scenario {
             param([hashtable]$Arguments)
             $script:Calls.Clear()
@@ -351,8 +351,8 @@ try {
             if ($git) { $candidates = @([IO.Path]::GetFullPath((Join-Path (Split-Path -Parent (Split-Path -Parent $git.Source)) 'usr/bin/openssl.exe'))) + $candidates }
             return ($candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1)
         }
-        # The Ubuntu provisioning script's two commands; the password reaches openssl through the environment.
         # --- REGION: Export-GuestStylePfx
+        # The Ubuntu provisioning script's two commands; the password reaches openssl through the environment.
         function Export-GuestStylePfx {
             param([string]$Openssl, [string]$Directory, [string]$Unlock)
             $key = Join-Path $Directory 'aspnetapp.key'
@@ -367,8 +367,8 @@ try {
             Remove-Item -LiteralPath $key, $crt -Force
             return $pfx
         }
-        # Opens through the component phase check and through the Secret step, and carries the certificate into the Secret.
         # --- REGION: Assert-PasswordAccepted
+        # Opens through the component phase check and through the Secret step, and carries the certificate into the Secret.
         function Assert-PasswordAccepted {
             param([string]$Path, [string]$Thumbprint, [string[]]$Forbidden, [string]$Scenario)
             Assert-ExampleDevelopmentCertificate -CertificatePath $Path
@@ -380,9 +380,9 @@ try {
             $opened.Dispose()
             Assert-NoLeak -Result $run -Forbidden (@($generated) + $Forbidden) -Scenario $Scenario
         }
+        # --- REGION: Assert-PasswordRefused
         # Stops both steps before anything reaches the cluster. The message names the variable and the file, and says
         # which of them supplied the password that failed ($Source is the sentence it must contain).
-        # --- REGION: Assert-PasswordRefused
         function Assert-PasswordRefused {
             param([string]$Path, [string[]]$Forbidden, [string]$Scenario, [string]$Source)
             $sidecar = "$Path.password"

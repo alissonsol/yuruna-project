@@ -281,9 +281,9 @@ if [ "${#BASE_IMAGES[@]}" -eq 0 ] || [ -z "$BASE_IMAGES_UPSTREAM" ]; then
 fi
 LOCAL_REGISTRY="localhost:5000"
 
+# --- REGION: probe_registry
 # Probe missing manifests with a 30-second cap; on zot, the GET also starts sync.
 # See https://yuruna.link/42e220c4-0010
-# --- REGION: probe_registry
 probe_registry() {
     local base="$1" ref repo ver ns=""
     # --- REGION: https://yuruna.link/42e220c4-0009

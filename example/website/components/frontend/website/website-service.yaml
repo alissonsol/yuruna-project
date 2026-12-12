@@ -9,18 +9,20 @@ metadata:
   name: website-service
 # --- REGION: spec
 spec:
+  # --- REGION: selector
   selector:
     app: website-pod
+  # --- REGION: type
   type: NodePort
   # --- REGION: ports
   ports:
-    - protocol: TCP
-      name: tcp80
+    - name: tcp80
       port: 80
       targetPort: 80
+      protocol: TCP
       nodePort: 30080
-    - protocol: TCP
-      name: tcp443
+    - name: tcp443
       port: 443
       targetPort: 443
+      protocol: TCP
       nodePort: 30443

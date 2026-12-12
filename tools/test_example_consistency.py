@@ -114,6 +114,15 @@ class ExampleConsistency(unittest.TestCase):
                 application = read_source(TEXT_TO_SQL / "components/frontend/text-to-sql-ui" / name)
                 self.assertEqual(source_without_identity(website), source_without_identity(application))
 
+    def test_build_contexts_leave_out_local_build_output(self):
+        # Each Dockerfile restores packages before COPY . . and publishes with --no-restore, so an obj/
+        # folder that a local dotnet run left in the context would replace the restored package graph.
+        website = read_source(WEBSITE / "components/frontend/website/.dockerignore")
+        application = read_source(TEXT_TO_SQL / "components/frontend/text-to-sql-ui/.dockerignore")
+        self.assertEqual(website, application)
+        for pattern in ("**/bin", "**/obj"):
+            self.assertIn(pattern, website.splitlines())
+
     def test_local_deployments_share_every_step_but_the_database_secret(self):
         website, application = (read_source(path).split("\n  deployments:\n", 1)[1] for path in LOCAL_WORKLOADS)
         application = workloads_as_website(application)
@@ -268,7 +277,8 @@ class ExampleConsistency(unittest.TestCase):
                     self.assertRegex(target, r"\$\d", "rewrite-target without a capture group rewrites every path")
 
     def test_manifest_regions_name_the_next_yaml_key_exactly(self):
-        paths = DEPLOYMENTS + [STANDALONE_POD, WEBSITE / "components/frontend/website/website-service.yaml"]
+        standalone_service = WEBSITE / "components/frontend/website/website-service.yaml"
+        paths = DEPLOYMENTS + [STANDALONE_POD, standalone_service]
         paths += list(WEBSITE.glob("workloads/frontend/*/templates/03-*.yml"))
         paths += list(TEXT_TO_SQL.glob("workloads/frontend/*/templates/03-*.yml"))
         for path in paths:
@@ -284,6 +294,23 @@ class ExampleConsistency(unittest.TestCase):
                     while lines[next_index].lstrip().startswith("#"):
                         next_index += 1
                     self.assertRegex(lines[next_index], "^" + re.escape(region[1] + region[2]) + ":")
+
+        for path in DEPLOYMENTS + [standalone_service]:
+            with self.subTest(service=path.name):
+                service = read_source(path).rsplit("\n---\n", 1)[-1]
+                self.assertIn("\nkind: Service\n", service)
+                blocks = ["selector", "type", "ports"]
+                self.assertEqual(re.findall(r"(?m)^  # --- REGION: (\w+)$", service), blocks)
+                spec = yaml_key_block(service, "spec", 0)
+                self.assertEqual(re.findall(r"(?m)^  (\w+):", spec), blocks)
+                ports = yaml_key_block(spec, "ports", 2)
+                port_items = re.split(r"(?m)^  - ", ports)[1:]
+                self.assertEqual(len(port_items), 2)
+                keys = ["name", "port", "targetPort", "protocol"]
+                if path == standalone_service:
+                    keys.append("nodePort")
+                for item in port_items:
+                    self.assertEqual(re.findall(r"(?m)^ *(\w+):", item), keys)
 
     @unittest.skipUnless(BASH and os.name != "nt", "requires a POSIX Bash fixture")
     def test_failure_exits_print_the_record_the_runner_reads(self):
