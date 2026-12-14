@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.11
+.VERSION 2026.12.13
 .GUID 42aa6d6d-83ef-4b17-b241-3a1d6bc163d8
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -20,7 +20,7 @@ function Invoke-BoundedDocker {
     [CmdletBinding()]
     [OutputType([int])]
     param(
-        [Parameter(Mandatory)][Alias("StallSeconds")][ValidateRange(1, [int]::MaxValue)][int]$TimeoutSeconds,
+        [Parameter(Mandatory)][ValidateRange(1, [int]::MaxValue)][int]$DockerCommandTimeoutSeconds,
         [Parameter(Mandatory)][AllowEmptyString()][string[]]$DockerArgs
     )
     # Tree enumeration and pipe disposal can themselves wait on a child. Keep
@@ -68,7 +68,7 @@ namespace Yuruna {
         return 1
     }
     $clock = [Diagnostics.Stopwatch]::StartNew()
-    $capMs = [long]$TimeoutSeconds * 1000
+    $capMs = [long]$DockerCommandTimeoutSeconds * 1000
     $reserveMs = [Math]::Min(1000L, [Math]::Max(500L, [long][Math]::Floor($capMs / 10)))
     $executionMs = $capMs - $reserveMs
     $cancellation = [Threading.CancellationTokenSource]::new()
@@ -124,7 +124,7 @@ namespace Yuruna {
         $reader.Dispose()
     }
     if ($kill -or -not $exited -or -not $eof[0] -or -not $eof[1] -or $readFailed) {
-        Write-Warning "docker exceeded its ${TimeoutSeconds}s execution/output deadline; treated as failed."
+        Write-Warning "docker exceeded its ${DockerCommandTimeoutSeconds}s execution/output deadline; treated as failed."
         return 124
     }
     return $exitCode
@@ -195,6 +195,8 @@ function Invoke-ExampleBaseImageSeed {
     [CmdletBinding()]
     [OutputType([int])]
     param([Parameter(Mandatory)][string]$DockerfilePath)
+    # --- REGION: Read Dockerfile base images
+    # See https://yuruna.link/42e220c4-0010
     $base = Get-ExampleDockerfileBaseImage -DockerfilePath $DockerfilePath
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
         Write-Warning 'docker CLI not found; cannot seed base images.'
@@ -211,6 +213,7 @@ function Invoke-ExampleBaseImageSeed {
     $cacheHost = $null
 
     # --- REGION: Seed base images
+    # See https://yuruna.link/42f6b05f-001a
     foreach ($ref in $base.Image) {
         $repo, $tag = $ref -split ':', 2
 
@@ -226,19 +229,21 @@ function Invoke-ExampleBaseImageSeed {
             continue
         }
 
+        # Match the exact tag under any registry prefix, as in find_local_image.
         $localRef = docker image ls --format '{{.Repository}}:{{.Tag}}' 2>$null |
-            Where-Object { ($_ -eq $ref) -or ($_ -like "*/$ref") } |
+            Where-Object { ($_ -ceq $ref) -or ($_ -clike "*/$ref") } |
             Select-Object -First 1
 
         if (-not $localRef) {
             # --- REGION: Locate caching proxy
+            # See https://yuruna.link/42e220c4-0010
             if ($null -eq $cacheHost) { $cacheHost = Get-ExampleCachingProxyHost }
             $sources = @()
             if (-not [string]::IsNullOrWhiteSpace($cacheHost)) { $sources += "${cacheHost}:5000/" }
             $sources += $base.Upstream
             foreach ($source in $sources) {
                 Write-Information "Pulling ${source}${ref}"
-                if ((Invoke-BoundedDocker -TimeoutSeconds 300 -DockerArgs @('pull', "${source}${ref}")) -eq 0) {
+                if ((Invoke-BoundedDocker -DockerCommandTimeoutSeconds 300 -DockerArgs @('pull', "${source}${ref}")) -eq 0) {
                     $localRef = "${source}${ref}"
                     break
                 }
@@ -252,11 +257,9 @@ function Invoke-ExampleBaseImageSeed {
 
         docker tag $localRef "${registry}/${ref}"
         if ($LASTEXITCODE -ne 0) { return 1 }
-        if ((Invoke-BoundedDocker -TimeoutSeconds 300 -DockerArgs @('push', "${registry}/${ref}")) -ne 0) {
-            # A registry that answers plain HTTP while the push failed means the
-            # Docker daemon refused it, not that the registry is down: Docker
-            # Engine 29.10 and later speak HTTPS to a loopback registry unless
-            # insecure-registries names it whenever that key is set.
+        if ((Invoke-BoundedDocker -DockerCommandTimeoutSeconds 300 -DockerArgs @('push', "${registry}/${ref}")) -ne 0) {
+            # See https://yuruna.link/42d69dfa-0042
+            # The registry can answer plain HTTP even when Docker requires HTTPS for a push.
             $answers = $false
             try {
                 Invoke-WebRequest -Uri "http://${registry}/v2/" -Method Head -TimeoutSec 10 -ErrorAction Stop | Out-Null

@@ -4,10 +4,8 @@
 # GUID: 421c0697-f83c-428f-a3b0-1d19ee9bf6b2
 # Shared local registry and image build operations; callers own deployment.
 # --- REGION: example_fail
-# Ends the script under the failure class the runner files it as: one
-# YURUNA_RESULT line, the record a failed deploy entry point also prints, which
-# the ssh verbs read in place of a generic script error. A console run keeps
-# the failure pattern it matched. The guidance above each call stays on stderr.
+# See https://yuruna.link/42e220c4-0019
+# Keep the canonical failure record on stdout and human-readable guidance on stderr.
 example_fail() {
     local class="$1" message
     message=$(printf '%s' "$2" | sed 's/\\/\\\\/g; s/"/\\"/g')
@@ -18,7 +16,7 @@ example_fail() {
 # --- REGION: example_registry_prepare
 example_registry_prepare() {
 # --- REGION: run_bounded
-# See https://yuruna.link/42e220c4-0009
+# See https://yuruna.link/42e220c4-0010
 run_bounded() {
     local stall="$1"
     shift
@@ -31,7 +29,7 @@ run_bounded() {
 
 # --- REGION: Locate caching proxy
 # See https://yuruna.link/42f6b05f-0019
-# See https://yuruna.link/42e220c4-0009
+# See https://yuruna.link/42e220c4-0010
 CACHE_HOST=$(printf '%s\n' "${http_proxy:-}" | sed -nE 's|^[hH][tT][tT][pP][sS]?://([^:/]+).*|\1|p')
 if [ -z "$CACHE_HOST" ] && [ -r /etc/yuruna/host.env ]; then
     CACHE_HOST=$(sed -nE 's/^YURUNA_CACHING_PROXY_SERVICE_IP=([^[:space:]]+).*/\1/p' /etc/yuruna/host.env | head -n1)
@@ -47,7 +45,7 @@ else
 fi
 
 # --- REGION: Bound image pulls
-# See https://yuruna.link/42e220c4-0009
+# See https://yuruna.link/42e220c4-0010
 PULL_STALL="${YURUNA_PULL_STALL_TIMEOUT:-300}"
 
 # Request both manifests and indexes so multi-architecture tags resolve correctly.
@@ -70,13 +68,12 @@ find_local_image() {
 }
 
 # --- REGION: warm_manifest
-# See https://yuruna.link/42e220c4-0009
+# See https://yuruna.link/42e220c4-0010
 warm_manifest() {
     local repo="$1" tag="$2" probe code elapsed
     # Direct labs have no cache to warm; the pull goes straight upstream.
     [ -n "$CACHE_HOST" ] || return 0
     echo "Warming ${CACHE_HOST}:5000/${repo}:${tag} (up to ${PULL_STALL}s)"
-    # --- REGION: https://yuruna.link/42e220c4-0009
     local probe_rc=0
     probe=$(curl -s -o /dev/null -w '%{http_code} %{time_total}' \
             --max-time "$PULL_STALL" -H "$ACCEPT_HDR" \
@@ -106,21 +103,18 @@ warm_manifest() {
 
 # --- REGION: Start local registry
 # See https://yuruna.link/42f6b05f-0019
-# See https://yuruna.link/42e220c4-0009
+# See https://yuruna.link/42e220c4-0010
 # One exact release. The caching proxy keeps this tag warm by name, so another
 # release here also changes the proxy's warm set and needs a proxy rebuild.
 REGISTRY_TAG="2.8.3"
 REGISTRY_IMAGE="registry:${REGISTRY_TAG}"
-# --- REGION: https://yuruna.link/42e220c4-0009
 if [ -n "$CACHE_HOST" ]; then
     REGISTRY_PULL_REF="${CACHE_HOST}:5000/library/registry:${REGISTRY_TAG}"
 else
     REGISTRY_PULL_REF="$REGISTRY_IMAGE"
 fi
-# The deployment client and the node that pulls from the registry share this
-# guest, so the port is published on the loopback address only: open to the
-# LAN, it would take pushes from any machine there. A container an earlier run
-# published on every address is created again.
+# --- REGION: Restrict registry to loopback
+# See https://yuruna.link/42e220c4-0010
 REGISTRY_PUBLISH="127.0.0.1:5000:5000"
 if docker inspect registry >/dev/null 2>&1; then
     registry_bind=$(docker inspect -f '{{range (index .HostConfig.PortBindings "5000/tcp")}}{{.HostIp}} {{end}}' registry 2>/dev/null || true)
@@ -161,7 +155,7 @@ for attempt in $(seq 1 "$registry_attempts"); do
     fi
     echo "registry start failed (attempt ${attempt}/${registry_attempts}):" >&2
     echo "$docker_out" >&2
-    # --- REGION: https://yuruna.link/42e220c4-0009
+    # --- REGION: https://yuruna.link/42e220c4-0010
     if echo "$docker_out" | grep -qiE 'connection refused|no such host|could not resolve|server misbehaving|i/o timeout|dial tcp'; then
         if [ "$attempt" -lt "$registry_attempts" ]; then
             if [ -n "$CACHE_HOST" ]; then
@@ -204,7 +198,7 @@ for attempt in $(seq 1 "$registry_attempts"); do
             example_fail network_timeout "docker.io stayed unreachable and the lab has no caching proxy"
         fi
     fi
-    # --- REGION: https://yuruna.link/42e220c4-0009
+    # --- REGION: https://yuruna.link/42e220c4-0010
     if [ -n "$CACHE_HOST" ] && echo "$docker_out" | grep -qiE 'timeout awaiting response headers|context deadline exceeded|TLS handshake timeout|Client\.Timeout exceeded'; then
         echo "" >&2
         echo "NOTE: the cache at ${CACHE_HOST}:5000 accepted the connection but did not" >&2
@@ -255,9 +249,8 @@ done
 # --- REGION: example_build_and_push
 example_build_and_push() {
     local example_name="$1" component_name="$2"
-# --- REGION: Seed base images
-# See https://yuruna.link/42f6b05f-001a
-# See https://yuruna.link/42e220c4-0009
+# --- REGION: Prepare build
+# See https://yuruna.link/42e220c4-0010
 echo ""
 echo -e "\e[1;36m==== Base images ====\e[0m"
 cd "$REAL_HOME/yuruna/project/example/${example_name}/components/frontend/${component_name}" || return 1
@@ -265,9 +258,8 @@ cd "$REAL_HOME/yuruna/project/example/${example_name}/components/frontend/${comp
 # See https://yuruna.link/42f64340-0004
 export YURUNA_EXAMPLE_SELF_SIGNED_CERT=1
 
-# The Dockerfile is the only place the base-image identity is written: its
-# FROM ${REGISTRY} lines name the images, and the REGISTRY default names the
-# upstream that serves them, which the probe below names to the cache.
+# --- REGION: Read Dockerfile base images
+# See https://yuruna.link/42e220c4-0010
 BASE_IMAGES=()
 while IFS= read -r base_ref; do
     case " ${BASE_IMAGES[*]} " in *" ${base_ref} "*) ;; *) BASE_IMAGES+=("$base_ref") ;; esac
@@ -279,6 +271,8 @@ if [ "${#BASE_IMAGES[@]}" -eq 0 ] || [ -z "$BASE_IMAGES_UPSTREAM" ]; then
     echo "       no default upstream, so the images to seed are unknown." >&2
     example_fail script_error "the Dockerfile does not name its base images and their upstream"
 fi
+
+# --- REGION: Resolve registry
 LOCAL_REGISTRY="localhost:5000"
 
 # --- REGION: probe_registry
@@ -286,7 +280,6 @@ LOCAL_REGISTRY="localhost:5000"
 # See https://yuruna.link/42e220c4-0010
 probe_registry() {
     local base="$1" ref repo ver ns=""
-    # --- REGION: https://yuruna.link/42e220c4-0009
     if [ -n "$CACHE_HOST" ]; then
         case "$base" in
             *"${CACHE_HOST}:5000") ns="?ns=${BASE_IMAGES_UPSTREAM}" ;;
@@ -369,6 +362,8 @@ for round in $(seq 1 "$acquire_rounds"); do
     fi
 done
 
+# --- REGION: Seed base images
+# See https://yuruna.link/42f6b05f-001a
 for ref in "${BASE_IMAGES[@]}"; do
     if ! local_ref=$(find_local_image "$ref"); then
         echo "ERROR: base image ${ref} is neither in the local docker store" >&2

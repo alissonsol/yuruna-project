@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:6ff2027f-a6cf-5e19-860b-2dc8166df694",
+  "serialNumber": "urn:uuid:bf73e5b7-7e3d-5377-9531-28be140f3eb3",
   "version": 1,
   "metadata": {
     "component": {
@@ -11,14 +11,14 @@
       "properties": [
         {
           "name": "yuruna:source-inputs-sha256",
-          "value": "006173d2e30174b4e90929e31f3bdca601507f6706d36db31085b86c0d7cf90d"
+          "value": "c74c31e2e6a79de220608ab82bdd7687f9b72d437ea1e896548dfe1d6af7a08f"
         },
         {
           "name": "yuruna:inventory-kind",
           "value": "declared-source"
         }
       ],
-      "version": "2026.12.11"
+      "version": "2026.12.13"
     }
   },
   "components": [
@@ -79,7 +79,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 149, \"path\": \"tools/example-workload.sh\"}, {\"detail\": \"target=shared-or-configured; action=container run; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 158, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"2.8.3\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 143, \"path\": \"tools/example-workload.sh\"}, {\"detail\": \"target=shared-or-configured; action=container run; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 152, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"2.8.3\"}"
         }
       ],
       "group": "yuruna-project:guests:shared-or-configured"
@@ -103,7 +103,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=yuruna-caching-proxy-service:5000/library/registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 149, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"2.8.3\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=yuruna-caching-proxy-service:5000/library/registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 143, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"2.8.3\"}"
         }
       ],
       "group": "yuruna-project:guests:shared-or-configured"

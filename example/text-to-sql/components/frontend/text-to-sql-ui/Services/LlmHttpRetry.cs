@@ -63,7 +63,9 @@ internal static class LlmHttpRetry
                         new HttpRequestException($"HTTP {status} ({response.ReasonPhrase}) from {dependency}", null, response.StatusCode),
                         status);
                     if (!(status >= 500 && status <= 599 || retryRateLimit && status == 429))
-                        throw new LlmClientException(ServiceMessages.Get("ApiError", status, response.ReasonPhrase),
+                        throw new LlmClientException(status == 429
+                            ? ServiceMessages.Get("RateLimitExceeded", status, response.ReasonPhrase)
+                            : ServiceMessages.Get("ApiError", status, response.ReasonPhrase),
                             Snapshot(lastKind!.Value, false), lastError);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }

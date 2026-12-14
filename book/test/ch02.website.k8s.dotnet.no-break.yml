@@ -6,19 +6,17 @@
 sequenceGuid: 42001283-d9e8-4f14-a78e-5c5f2206926f
 sequenceRevision: 6
 
-description: "Ubuntu Server 24.04 (book ch02, unattended): log in, install Kubernetes, deploy website to localhost cluster, verify HTTP 200."
+description: "Unattended Chapter 2 website test on Ubuntu Server 24.04: log in, install Kubernetes, deploy the website locally and verify HTTP 200."
 descriptionLocalized:
-  pt-BR: "Servidor Ubuntu 24.04 (livro, cap. 02, sem supervisão): faça login, instale o Kubernetes, implante o site no cluster localhost, verifique HTTP 200."
-  zh-CN: "Ubuntu Server 24.04（书籍第02章，无人值守）：登录，安装Kubernetes，将网站部署到localhost集群，验证HTTP 200。"
-  he-IL: "Ubuntu Server ⁦24.04⁩ (הספר, פרק ⁦02⁩, ללא השגחה): התחברו, התקינו את Kubernetes, פרסו את האתר באשכול localhost וודאו שמתקבל HTTP 200."
+  pt-BR: "Teste autônomo do site do capítulo 2 no Ubuntu Server 24.04: entrar, instalar o Kubernetes, implantar o site localmente e verificar o HTTP 200."
+  zh-CN: "Ubuntu Server 24.04 上的第 2 章无人值守网站测试：登录，安装 Kubernetes，在本地部署网站并验证 HTTP 200。"
+  he-IL: "בדיקת אתר ללא השגחה בפרק 2 ב-Ubuntu Server ⁦24.04⁩: התחברו, התקינו את Kubernetes, פרסו את האתר מקומית וודאו שמתקבל HTTP 200."
 keystrokeMechanism: gui
 
-# --- REGION: resource
-resource:
+# --- REGION: guestPrerequisites
+guestPrerequisites:
   ubuntu.server.24:
-    # The chapter's .NET application is built inside Docker. Chaining the
-    # Code workload would install a JDK, .NET SDK, and VS Code on the guest,
-    # none of which this scenario uses.
+    # Docker builds the application, so the guest can skip the Code workload.
     - start.guest.ubuntu.server.24
 variables:
   username: ch02user2
@@ -80,9 +78,9 @@ workload:
     waitPattern: "FETCHED AND EXECUTED:"
     timeoutSeconds: 3000
 
-  # `&&`, not `;`: the node table must be reachable ONLY when the wait
-  # actually succeeded, so that seeing the table is itself proof of readiness.
-  - action: inputTextAndEnter
+  # Show the node table to OCR only after every node is ready.
+  # See https://yuruna.link/42e220c4-0011
+  - action: typeTextAndPressEnter
     text: "kubectl wait --for=condition=Ready nodes --all --timeout=300s && clear && kubectl get nodes"
     description: "Check node status"
     descriptionLocalized:
@@ -90,7 +88,6 @@ workload:
       zh-CN: "检查节点状态"
       he-IL: "בדקו את מצב הצומת"
 
-  # See https://yuruna.link/42e220c4-0009
   - action: waitForText
     pattern: "control-plane"
     timeoutSeconds: 360
@@ -100,7 +97,7 @@ workload:
       zh-CN: "光学字符识别：control-plane"
       he-IL: "זיהוי תווים אופטי: control-plane"
 
-  - action: inputTextAndEnter
+  - action: typeTextAndPressEnter
     text: "clear; newgrp docker"
     description: "Activate docker group"
     descriptionLocalized:
@@ -108,7 +105,7 @@ workload:
       zh-CN: "激活docker组"
       he-IL: "הפעילו את קבוצת docker"
 
-  # See https://yuruna.link/42e220c4-0009
+  # See https://yuruna.link/42e220c4-0011
   - action: fetchAndExecute
     text: "/usr/local/lib/yuruna/fetch-and-execute.sh project/example/website/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.website.sh"
     description: "ubuntu.server.24.workload.k8s.website.sh"

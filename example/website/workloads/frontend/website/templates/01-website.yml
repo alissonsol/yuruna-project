@@ -11,9 +11,11 @@ metadata:
 # --- REGION: spec
 spec:
   replicas: 1
+  # --- REGION: selector
   selector:
     matchLabels:
       app: website
+  # --- REGION: template
   template:
     # --- REGION: metadata
     metadata:

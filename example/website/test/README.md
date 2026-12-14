@@ -1,15 +1,15 @@
 # Website test cycles
 
-The website example ships full-install and warm-baseline top-level sequences
-for both Ubuntu releases. The default `sequences` list in
-`test/test.runner.yml` continues to exercise the full Ubuntu 26 installation
+The website example supports full installation and warm cycles
+for both Ubuntu releases. The default cycle sequence list (`sequences`) in
+`test/test.runner.yml` continues to exercise the full installation of Ubuntu Server 26.04
 and Windows guest. A page check for Ubuntu 26 runs after the SSH full
 installation.
 
 | Top-level sequence | Ubuntu | Behavior |
 |---|---|---|
-| `workload.guest.ubuntu.server.26.k8s.website` | 26 | Full installation; console workload |
-| `workload.guest.ubuntu.server.24.k8s.website` | 24 | Full installation; console workload |
+| `workload.guest.ubuntu.server.26.k8s.website` | 26 | Full installation; GUI workload |
+| `workload.guest.ubuntu.server.24.k8s.website` | 24 | Full installation; GUI workload |
 | `workload.guest.ubuntu.server.26.k8s.website.ssh` | 26 | Full installation; SSH workload |
 | `workload.guest.ubuntu.server.24.k8s.website.ssh` | 24 | Full installation; SSH workload |
 | `workload.guest.ubuntu.server.26.k8s.website.page.ssh` | 26 | Full installation over SSH, then a page check in a browser inside the guest |
@@ -24,11 +24,15 @@ repository that carries its own `test/test.runner.yml`. For a warm cycle, list
 only `website.ubuntu26.warm` or `website.ubuntu24.warm`. Do not mix an
 orchestration entry and direct guest entries in one cycle.
 
-The warm sequences use orchestration to reach the snapshot-aware chain planner.
-The first run installs Ubuntu and Kubernetes, verifies the node, and saves a
-disk-only baseline. Later runs restore that baseline before deploying the
-website. The VM and DHCP identity persist; each workload starts from the saved
-disk state. Baseline account names are separate from full-install accounts so
+Warm cycles use orchestration to reach the snapshot-aware chain planner.
+The first run installs Ubuntu and Kubernetes, verifies the node, and saves
+only the disk state. The Ubuntu Server 24.04 Kubernetes baseline snapshot
+uses `ubuntu-server-24-04-kubernetes-baseline-snapshot`. The Ubuntu Server
+26.04 Kubernetes baseline snapshot uses
+`ubuntu-server-26-04-kubernetes-baseline-snapshot`. Start with a fresh VM for
+each release. Later warm cycles restore that release's snapshot before
+deploying the website. The VM and DHCP identity persist; each workload starts from the saved
+disk state. Baseline account names are separate from full installation accounts so
 their password records do not overwrite one another.
 
 The producer and consumer share `snapshotPolicy`: expire after 24 hours and
@@ -45,14 +49,14 @@ Each restore waits for SSH, refreshes the user's Kubernetes client configuration
 from the restored administrator configuration, and checks the node and
 certificate expiration. Fresh account credentials and cluster certificates
 are created by the cold rebuild, at least daily when this sequence is in use.
-The warm sequence does not test the expired-password installation path. Keep the
-full-install sequences in the lab's rotation; adding the warm sequences changes no
+A warm cycle does not test the expired-password installation path. Keep the
+full installation sequences in the lab's rotation; adding warm cycles changes no
 cadence and no active host configuration.
 
-The page sequence chains on the SSH full-install sequence, so it repeats none of
+The Ubuntu Server 26.04 website browser test chains on the SSH full installation sequence, so it repeats none of
 the deployment steps. It installs a headless browser in the guest and checks
-the site the way a visitor sees it: the privacy page shows its heading, and
-the site name leads to the home page. Its checks are
+the site the way a visitor sees it: the Privacy page shows its heading, and
+the Yuruna website example link opens Home. Its checks are
 [step sentences](https://yuruna.link/428e4df6-003c), which the framework
 replaces with page steps when it reads the file. The sentences name a
 heading and the site name because those are unique at every window width; the
@@ -71,6 +75,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.11
+Last review: 2026.12.13
 
 Back to [Website example](../README.md) - [yuruna-project](../../../README.md) - [Yuruna](https://yuruna.com)

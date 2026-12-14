@@ -32,3 +32,15 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* REGION: Touch targets */
+/* The mobile root is 14px, so a rem-based target would shrink on phones. */
+.navbar-toggler, .navbar-brand, .navbar-nav .nav-link {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.navbar-brand, .navbar-nav .nav-link {
+  display: flex;
+  align-items: center;
+}

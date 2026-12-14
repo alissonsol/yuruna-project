@@ -6,16 +6,17 @@
 sequenceGuid: 4207c826-8f03-45dc-b6ea-4de80820f492
 sequenceRevision: 4
 
-description: "Ubuntu Server 26.04 (SSH): build a managed Kubernetes baseline for the website."
+description: "Ubuntu Server 26.04 (SSH): create a Kubernetes baseline snapshot for the website."
 descriptionLocalized:
-  pt-BR: "Ubuntu Server 26.04 (SSH): crie uma linha de base gerenciada do Kubernetes para o site."
-  zh-CN: "Ubuntu Server 26.04（SSH）：为网站构建受管Kubernetes基线。"
-  he-IL: "Ubuntu Server ⁦26.04⁩ (SSH): בנו תצורת בסיס מנוהלת של Kubernetes עבור האתר."
+  pt-BR: "Ubuntu Server 26.04 (SSH): criar um instantâneo de referência do Kubernetes para o site."
+  zh-CN: "Ubuntu Server 26.04（SSH）：为网站创建 Kubernetes 基线快照。"
+  he-IL: "Ubuntu Server ⁦26.04⁩ (SSH): צרו תמונת מצב בסיסית של Kubernetes עבור האתר."
 keystrokeMechanism: ssh
 
-# --- REGION: resource
-resource:
+# --- REGION: guestPrerequisites
+guestPrerequisites:
   ubuntu.server.26:
+    # Docker builds the application, so the guest can skip the Code workload.
     - start.guest.ubuntu.server.26.ssh
 snapshotPolicy:
   maxAgeHours: 24
@@ -82,9 +83,9 @@ workload:
       he-IL: "ודאו את תקינות Kubernetes ואת תוקף התעודה לפני השמירה"
 
   - action: saveDiskSnapshot
-    id: website-ubuntu26-k8s
-    description: "Save the managed Kubernetes baseline"
+    id: ubuntu-server-26-04-kubernetes-baseline-snapshot
+    description: "Save the Ubuntu Server 26.04 Kubernetes baseline snapshot"
     descriptionLocalized:
-      pt-BR: "Salvar a linha de base gerenciada do Kubernetes"
-      zh-CN: "保存受管Kubernetes基线"
-      he-IL: "שמרו את תצורת הבסיס המנוהלת של Kubernetes"
+      pt-BR: "Salvar o instantâneo de referência do Kubernetes no Ubuntu Server 26.04"
+      zh-CN: "保存 Ubuntu Server 26.04 的 Kubernetes 基线快照"
+      he-IL: "שמרו את תמונת המצב הבסיסית של Kubernetes ב-Ubuntu Server ⁦26.04⁩"

@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.11
+.VERSION 2026.12.13
 .GUID 42a7af8e-a2dc-48dd-8ac0-3c92a1d7e80a
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -34,13 +34,14 @@ function Assert-That {
     if (-not $Condition) { throw $Message }
 }
 
-# Ambient values would change what these checks prove; every one is restored in the finally.
+# --- REGION: Preserve environment
 $variables = 'PATH', 'HOME', 'USERPROFILE', 'KUBECTL_LOG', 'KUBECTL_STDIN', 'KUBECTL_FAIL_ON'
 $ambient = @{}
 foreach ($name in $variables) { $ambient[$name] = [Environment]::GetEnvironmentVariable($name) }
 $fixture = Join-Path ([IO.Path]::GetTempPath()) ('yuruna-db-secret-' + [guid]::NewGuid().ToString('N'))
 try {
     $null = [IO.Directory]::CreateDirectory($fixture)
+    # --- REGION: Prepare kubectl stand-in
     $stubDirectory = Join-Path $fixture 'stub'
     $null = [IO.Directory]::CreateDirectory($stubDirectory)
     $stubLog = Join-Path $fixture 'kubectl.log'
@@ -83,9 +84,10 @@ try {
         return [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24)).ToLowerInvariant()
     }
     # --- REGION: Invoke-Creator
-    # Runs the real script in a child process, as the deployment engine's shell step does, and returns its
-    # exit code, every output stream as one text, the kubectl calls, and the Secret kubectl was sent.
     function Invoke-Creator {
+        <# .SYNOPSIS
+            Run the Secret script in a child process and collect its exit code, output, kubectl calls, and submitted Secret.
+        #>
         param([string[]]$Arguments, [string]$FailOn = '')
         foreach ($file in $stubLog, $stubStdin) { if (Test-Path -LiteralPath $file) { [IO.File]::Delete($file) } }
         [Environment]::SetEnvironmentVariable('KUBECTL_FAIL_ON', $FailOn)
@@ -96,8 +98,8 @@ try {
         $secret = if ($bytes.Count -gt 0) { [Text.Encoding]::UTF8.GetString($bytes) | ConvertFrom-Json } else { $null }
         return [pscustomobject]@{ Exit = $exit; Text = (($output | ForEach-Object { "$_" }) -join "`n"); Calls = $calls; Secret = $secret; FirstByte = if ($bytes.Count) { $bytes[0] } else { 0 } }
     }
-    # --- REGION: Get-SecretValue
-    function Get-SecretValue {
+    # --- REGION: Get-SecretPassword
+    function Get-SecretPassword {
         param($Secret)
         return [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Secret.data.password))
     }
@@ -115,6 +117,7 @@ try {
         }
     }
 
+    # --- REGION: Verify database Secret script
     $sidecar = Join-Path $fixture 'home/.text-to-sql/agent_ro.password'
     $common = @('-Namespace', 'fixture-ns', '-SecretName', 'fixture-db', '-SidecarFile', $sidecar)
 
@@ -128,7 +131,7 @@ try {
     $secret = $run.Secret
     Assert-That ($secret.apiVersion -eq 'v1' -and $secret.kind -eq 'Secret' -and $secret.type -eq 'Opaque' -and $secret.metadata.name -eq 'fixture-db' -and $secret.metadata.namespace -eq 'fixture-ns') 'The Secret lost its identity'
     Assert-That ((@($secret.data.PSObject.Properties.Name) -join ',') -eq 'password') 'The Secret must hold exactly the key password'
-    Assert-That ((Get-SecretValue -Secret $secret) -ceq $password) 'The Secret must carry the sidecar password unchanged'
+    Assert-That ((Get-SecretPassword -Secret $secret) -ceq $password) 'The Secret must carry the sidecar password unchanged'
     Assert-That ($run.Text -like "*Secret 'fixture-db' created in namespace 'fixture-ns'*") "The step must say what it created: $($run.Text)"
     Assert-NoLeak -Run $run -Forbidden @($password, $secret.data.password) -Scenario 'The Secret step'
 
@@ -140,21 +143,21 @@ try {
             @{ Name = 'byte-order mark'; Content = [string][char]0xFEFF + "$password`n" })) {
         Write-Sidecar -Path $sidecar -Content $shape.Content
         $run = Invoke-Creator -Arguments $common
-        Assert-That ($run.Exit -eq 0 -and (Get-SecretValue -Secret $run.Secret) -ceq $password) "A sidecar with $($shape.Name) must give the same Secret: $($run.Text)"
+        Assert-That ($run.Exit -eq 0 -and (Get-SecretPassword -Secret $run.Secret) -ceq $password) "A sidecar with $($shape.Name) must give the same Secret: $($run.Text)"
     }
 
     # Each deployment gets the password its database step just generated; the old Secret is replaced first.
     $replacement = Get-RandomHex
     Write-Sidecar -Path $sidecar -Content "$replacement`n"
     $run = Invoke-Creator -Arguments $common
-    Assert-That ($run.Exit -eq 0 -and (Get-SecretValue -Secret $run.Secret) -ceq $replacement -and $run.Calls.StartsWith('delete secret')) 'A rerun must delete and recreate the Secret with the new password'
+    Assert-That ($run.Exit -eq 0 -and (Get-SecretPassword -Secret $run.Secret) -ceq $replacement -and $run.Calls.StartsWith('delete secret')) 'A rerun must delete and recreate the Secret with the new password'
 
     # The default location is the owner's ~/.text-to-sql/agent_ro.password. Windows derives $HOME from USERPROFILE.
     $sandboxHome = Join-Path $fixture 'home'
     [Environment]::SetEnvironmentVariable('HOME', $sandboxHome)
     [Environment]::SetEnvironmentVariable('USERPROFILE', $sandboxHome)
     $run = Invoke-Creator -Arguments @('-Namespace', 'fixture-ns', '-SecretName', 'fixture-db')
-    Assert-That ($run.Exit -eq 0 -and (Get-SecretValue -Secret $run.Secret) -ceq $replacement) "The default sidecar location is not ~/.text-to-sql/agent_ro.password: $($run.Text)"
+    Assert-That ($run.Exit -eq 0 -and (Get-SecretPassword -Secret $run.Secret) -ceq $replacement) "The default sidecar location is not ~/.text-to-sql/agent_ro.password: $($run.Text)"
     foreach ($name in 'HOME', 'USERPROFILE') {
         [Environment]::SetEnvironmentVariable($name, $(if ($null -eq $ambient[$name]) { [NullString]::Value } else { $ambient[$name] }))
     }
@@ -215,7 +218,7 @@ try {
     Assert-That (-not ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB) -and -not @($bytes | Where-Object { $_ -gt 127 }).Count) 'create-db-secret.ps1 must be ASCII without a byte-order mark'
     [Environment]::SetEnvironmentVariable('PATH', $ambient['PATH'])
 
-    # The configuration runs the step before the chart, with the same arguments as the certificate step, and the chart reads the Secret.
+    # --- REGION: Verify workload declarations
     $yaml = Get-Module -ListAvailable powershell-yaml | Select-Object -First 1
     $template = [IO.File]::ReadAllText((Join-Path $example 'workloads/frontend/text-to-sql-ui/templates/01-text-to-sql-ui.yml'))
     $order = [regex]::Matches($template, '(?m)^\s+- name: (HOST_IP|TEXT2SQL_PG_PASSWORD|TEXT2SQL_PG_CONN)\s*$') | ForEach-Object { $_.Groups[1].Value }
@@ -237,7 +240,7 @@ try {
         Write-Warning 'powershell-yaml is not installed; the workloads.yml ordering check was skipped.'
     }
 
-    # The rendered chart reads the Secret through secretKeyRef and holds no password.
+    # --- REGION: Verify rendered charts
     if ($yaml -and (Get-Command helm -ErrorAction SilentlyContinue)) {
         $chartPath = Join-Path $example 'workloads/frontend/text-to-sql-ui'
         $values = "namespace: fixture-ns`nregistryName: componentsRegistry`ncomponentsRegistry.registryLocation: localhost:5000`ncontainerPrefix: text-to-sql`ningressClass: nginx`nappHost: localhost`nappTlsSecret: text-to-sql-ui-tls-secret`nappPodCertSecret: text-to-sql-ui-pod-cert`n"
@@ -262,6 +265,7 @@ try {
         Write-Warning 'helm or powershell-yaml is not installed; the rendered-chart checks were skipped.'
     }
 } finally {
+    # --- REGION: Restore environment
     foreach ($name in $variables) {
         [Environment]::SetEnvironmentVariable($name, $(if ($null -eq $ambient[$name]) { [NullString]::Value } else { $ambient[$name] }))
     }

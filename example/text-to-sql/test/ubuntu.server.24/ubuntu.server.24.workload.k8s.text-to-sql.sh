@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 2026.12.11
+# Version: 2026.12.13
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 427b1ccd-aee9-4d65-b218-779819ce91cf
@@ -43,6 +43,7 @@ echo ""
 echo -e "\e[1;36m==== Set-Component ====\e[0m"
 pwsh ../../automation/Set-Component.ps1 text-to-sql localhost
 example_prune_build_cache
+
 # --- REGION: Set workload
 echo ""
 echo -e "\e[1;36m==== Set-Workload ====\e[0m"
@@ -50,7 +51,7 @@ pwsh ../../automation/Set-Workload.ps1 text-to-sql localhost
 
 # --- REGION: Wait for readiness
 # See https://yuruna.link/42a76c30-000b
-# See https://yuruna.link/42e220c4-0009
+# See https://yuruna.link/42e220c4-0011
 echo ""
 echo -e "\e[1;36m==== Wait for readiness ====\e[0m"
 kubectl wait --for=condition=available deployment/text-to-sql-ui -n text-to-sql --timeout=240s

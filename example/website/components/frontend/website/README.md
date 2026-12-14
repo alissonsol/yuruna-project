@@ -1,12 +1,14 @@
 <a id="42f64340-0001"></a>
 
-# frontend/website
+<a id="frontendwebsite"></a>
 
-Frontend website for user authentication and human-computer interface.
+# Website front end
+
+The website front end renders the Home and Privacy pages of the Yuruna website example.
 
 <a id="42f64340-0002"></a>
 
-## Client-side libraries (libman)
+## Client-side libraries (LibMan)
 
 `wwwroot/lib/*` is gitignored; the client-side libraries declared in
 `libman.json` are restored at build time. Docker handles this
@@ -216,6 +218,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.11
+Last review: 2026.12.13
 
 Back to [Website example](../../../README.md) - [yuruna-project](../../../../../README.md) - [Yuruna](https://yuruna.com)

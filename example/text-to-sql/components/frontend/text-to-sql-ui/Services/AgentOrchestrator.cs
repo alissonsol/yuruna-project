@@ -33,7 +33,7 @@ public sealed class AgentOrchestrator
         _ds        = ds;
         _log       = log;
         _timeoutMs = cfg.GetValue("Agent:StatementTimeoutMs", 5000);
-        // Defense-in-depth EXPLAIN cost gate is on by default; an operator can
+        // Defense-in-depth EXPLAIN cardinality check is on by default; an operator can
         // opt out via config, in which case the pipeline records that the gate
         // was bypassed so the timeline still shows the decision.
         _enableExplainGate = cfg.GetValue("Agent:EnableExplainGate", true);
@@ -59,7 +59,7 @@ public sealed class AgentOrchestrator
         }
         run.Steps.Add(Step.Ok("Schema retrieval", swSchema,
             $"Picked {retrieval.Tables.Count} tables (FK-expanded). " +
-            $"Prompt slice ~ {retrieval.FormattedPrompt.Length} chars."));
+            $"Schema excerpt ~ {retrieval.FormattedPrompt.Length} chars."));
         run.SchemaSlice = retrieval.FormattedPrompt;
 
         // --- REGION: SQL generation
@@ -103,33 +103,33 @@ public sealed class AgentOrchestrator
         }
         var safeSql = st.SafeSql!;
         run.Steps.Add(Step.Ok("Static validation", swStatic,
-            safeSql != draftSql ? "Allowed. (Applied result row limit.)" : "Allowed."));
+            safeSql != draftSql ? "Static validation passed. Applied result row limit." : "Static validation passed."));
         run.SafeSql = safeSql;
 
-        // --- REGION: EXPLAIN cost gate
+        // --- REGION: EXPLAIN cardinality check
         var swExp = Stopwatch.StartNew();
         if (!_enableExplainGate)
         {
-            _log.LogWarning("EXPLAIN cost gate bypassed by Agent:EnableExplainGate=false.");
-            run.Steps.Add(Step.Ok("EXPLAIN", swExp,
-                "Gate bypassed (Agent:EnableExplainGate=false)."));
+            _log.LogWarning("EXPLAIN cardinality check bypassed by Agent:EnableExplainGate=false.");
+            run.Steps.Add(Step.Ok("EXPLAIN cardinality check", swExp,
+                "Check bypassed (Agent:EnableExplainGate=false)."));
         }
         else
         {
             var gate = await _validator.ExplainAsync(safeSql, ct);
             if (gate.ParseFailed)
             {
-                run.Steps.Add(Step.Fail("EXPLAIN", swExp, gate.Reason ?? "parse failed"));
+                run.Steps.Add(Step.Fail("EXPLAIN cardinality check", swExp, gate.Reason ?? "parse failed"));
                 run.Complete(error: $"PostgreSQL rejected the SQL: {gate.Reason}");
                 return run;
             }
             if (!gate.Allowed)
             {
-                run.Steps.Add(Step.Refused("EXPLAIN", swExp, gate.Reason ?? "cost gate"));
+                run.Steps.Add(Step.Refused("EXPLAIN cardinality check", swExp, gate.Reason ?? "estimated row threshold exceeded"));
                 run.Complete(refusal: gate.Reason);
                 return run;
             }
-            run.Steps.Add(Step.Ok("EXPLAIN", swExp, $"Plan rows ~ {gate.PlanRows:N0}. Allowed."));
+            run.Steps.Add(Step.Ok("EXPLAIN cardinality check", swExp, $"Plan rows ~ {gate.PlanRows:N0}. Allowed."));
         }
 
         // --- REGION: Execute

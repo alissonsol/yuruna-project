@@ -6,15 +6,15 @@
 sequenceGuid: 42fc40f3-2c75-4821-b149-335141637597
 sequenceRevision: 1
 
-description: "Ubuntu Server 26.04 (SSH): deploy the website, then check its pages in a browser inside the guest."
+description: "Ubuntu Server 26.04 website browser test: deploy over SSH and check the pages inside the guest."
 descriptionLocalized:
-  pt-BR: "Servidor Ubuntu 26.04 (SSH): implante o site e depois verifique suas páginas em um navegador dentro do convidado."
-  zh-CN: "Ubuntu Server 26.04（SSH）：部署网站，然后在客户机内的浏览器中检查其页面。"
-  he-IL: "Ubuntu Server ⁦26.04⁩ (SSH): פרסו את האתר, ולאחר מכן בדקו את דפיו בדפדפן בתוך האורח."
+  pt-BR: "Teste do site no navegador do Ubuntu Server 26.04: implantar por SSH e verificar as páginas no convidado."
+  zh-CN: "Ubuntu Server 26.04 网站浏览器测试：通过 SSH 部署并在客户机中检查页面。"
+  he-IL: "בדיקת האתר בדפדפן ב-Ubuntu Server ⁦26.04⁩: פרסו דרך SSH ובדקו את הדפים באורח."
 keystrokeMechanism: ssh
 
-# --- REGION: resource
-resource:
+# --- REGION: guestPrerequisites
+guestPrerequisites:
   ubuntu.server.26:
     # The SSH deployment installs Kubernetes, deploys the website and waits
     # for HTTP 200, so the page steps start against a site that answers.
@@ -51,22 +51,22 @@ workload:
   - step: "open page http://localhost/Privacy"
     on: page
     timeoutSeconds: 60
-    description: "Open the privacy page through the ingress"
+    description: "Open Privacy through the ingress"
     descriptionLocalized:
-      pt-BR: "Abra a página de privacidade pelo ingress"
-      zh-CN: "通过ingress打开隐私页面"
+      pt-BR: "Abrir Privacidade pelo ingress"
+      zh-CN: "通过 ingress 打开隐私页面"
       he-IL: "פתחו את דף הפרטיות דרך ה-ingress"
 
-  - step: "expect heading 'Privacy Policy'"
+  - step: "expect heading 'Privacy'"
     on: page
     timeoutSeconds: 30
-    description: "The privacy page shows its heading"
+    description: "Check the Privacy heading"
     descriptionLocalized:
-      pt-BR: "A página de privacidade mostra seu título"
-      zh-CN: "隐私页面显示其标题"
-      he-IL: "דף הפרטיות מציג את הכותרת שלו"
+      pt-BR: "Verificar o título Privacidade"
+      zh-CN: "检查隐私页面的标题"
+      he-IL: "בדקו את כותרת דף הפרטיות"
 
-  - step: "click link website"
+  - step: "click link 'Yuruna website example'"
     on: page
     timeoutSeconds: 30
     description: "Follow the site name to the home page"
@@ -75,7 +75,7 @@ workload:
       zh-CN: "点击站点名称进入首页"
       he-IL: "עקבו אחר שם האתר אל דף הבית"
 
-  - step: "expect heading 'Welcome to yrn42website-uxname'"
+  - step: "expect heading 'Welcome to the Yuruna website example'"
     on: page
     timeoutSeconds: 30
     description: "The home page shows its welcome heading"

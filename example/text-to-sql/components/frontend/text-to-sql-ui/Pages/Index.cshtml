@@ -8,24 +8,24 @@
 }
 
 <section class="ask-card">
-  <h1>Ask the warehouse</h1>
+  <h1>Ask</h1>
   <p class="muted">
-    Natural-language question -> six-stage agent -> PostgreSQL. The timeline
-    below traces the pipeline stages: Planner -> Schema Retriever -> SQL Gen
-    -> Validator -> Executor -> Observer.
+    Ask a question about the PostgreSQL database. The agent timeline shows
+    schema retrieval, SQL generation, static validation, the EXPLAIN cardinality
+    check and execution.
   </p>
 
   <form method="post" class="ask-form">
-    <textarea name="Question" rows="3" required
+    <textarea aria-label="Question" name="Question" rows="3" required
               placeholder="e.g. churn rate by plan tier in EMEA">@Model.Question</textarea>
     <div class="ask-controls">
       <button type="submit">Ask</button>
       <div class="examples">
         <span class="muted">Try:</span>
-        <a href="?q=churn+rate+by+plan+tier+in+EMEA">churn by plan tier in EMEA</a>
+        <a href="?q=churn+rate+by+plan+tier+in+EMEA">Churn rate by plan tier in EMEA</a>
         <a href="?q=MRR+by+tier">MRR by tier</a>
-        <a href="?q=active+subscriptions+by+region">active subs by region</a>
-        <a href="?q=top+10+customers+by+invoice">top customers</a>
+        <a href="?q=active+subscriptions+by+region">Active subscriptions by region</a>
+        <a href="?q=top+10+customers+by+invoice">Top 10 customers by total invoiced</a>
         <a href="?q=drop+table+customer">drop table customer</a>
       </div>
     </div>
@@ -36,16 +36,16 @@
 {
   <section class="run-summary @(run.Succeeded ? "ok" : (run.RefusalReason is not null ? "refused" : "fail"))">
     <div class="run-summary-head">
-      <span class="pill">@(run.Succeeded ? "success" : (run.RefusalReason is not null ? "refused" : "error"))</span>
-      <span class="muted">@(run.TotalMs) ms total - @(run.ResultRows.Count) rows - @(run.Steps.Count) stages</span>
+      <span class="pill">@(run.Succeeded ? "success" : (run.RefusalReason is not null ? "refused" : "failure"))</span>
+      <span class="muted">@(run.TotalMs) ms total - @(run.ResultRows.Count) rows - @(run.Steps.Count) steps</span>
     </div>
     @if (run.RefusalReason is not null)
     {
-      <div class="refusal"><strong>Agent refused.</strong> @run.RefusalReason</div>
+      <div class="refusal"><strong>Refusal reason</strong> @run.RefusalReason</div>
     }
     @if (run.Error is not null)
     {
-      <div class="refusal"><strong>Error.</strong> @run.Error</div>
+      <div class="refusal"><strong>Failure</strong> @run.Error</div>
     }
   </section>
 
@@ -56,7 +56,7 @@
       {
         <li class="step step-@step.Status">
           <span class="step-stage">@step.Stage</span>
-          <span class="step-status">@step.Status</span>
+          <span class="step-status">@(step.Status switch { "ok" => "success", "fail" => "failure", _ => step.Status })</span>
           <span class="step-ms">@step.ElapsedMs ms</span>
           <span class="step-note">@step.Note</span>
         </li>
@@ -67,7 +67,7 @@
   @if (!string.IsNullOrWhiteSpace(run.PlanText))
   {
     <section class="plan-block">
-      <h2>Planner notes</h2>
+      <h2>Model planning notes</h2>
       <pre>@run.PlanText</pre>
     </section>
   }
@@ -75,7 +75,7 @@
   @if (!string.IsNullOrWhiteSpace(run.SafeSql))
   {
     <section class="sql-block">
-      <h2>Validated SQL <span class="muted">(after guardrails)</span></h2>
+      <h2>Statically validated SQL</h2>
       <pre>@run.SafeSql</pre>
     </section>
   }

@@ -12,14 +12,14 @@ Connectivity section of the
 
 ## Basic end-to-end test
 
-- [website](website/README.md): A simple .NET C# website container deployed to a Kubernetes cluster.
+- [Yuruna website example](website/README.md): A simple .NET C# website container deployed to a Kubernetes cluster.
 
 <a id="42b9e3dc-0003"></a>
 
 ## Early-stage examples
 
-- [text-to-sql](text-to-sql/README.md) -- **Early release.** Agentic
-  read-only text-to-SQL on ASP.NET Core + PostgreSQL. Runs locally
+- [Yuruna Text-to-SQL](text-to-sql/README.md) -- **Early release.** Read-only
+  text-to-SQL web app on ASP.NET Core + PostgreSQL. Runs locally
   and deploys through the full Yuruna three-phase model
   (`Set-Resource` / `Set-Component` / `Set-Workload`); Claude
   activates when `ANTHROPIC_API_KEY` is set.
@@ -28,7 +28,7 @@ Connectivity section of the
 
 ## Template
 
-- The [folder structure](../template/) for creating a new project: copy it
+- The [project template](../template/) for creating a new project: copy it
   to a new folder, then make needed changes and add component code
   (search for `TO-SET`).
 
@@ -38,6 +38,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.11
+Last review: 2026.12.13
 
 Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

@@ -13,8 +13,8 @@ descriptionLocalized:
   he-IL: "Amazon Linux ⁦2023⁩ משמש לגישה פשוטה לאתר אינטרנט"
 keystrokeMechanism: gui
 
-# --- REGION: resource
-resource:
+# --- REGION: guestPrerequisites
+guestPrerequisites:
   amazon.linux.2023:
     - start.guest.amazon.linux.2023
 variables:
@@ -75,7 +75,7 @@ workload:
       he-IL: "⁦curl example.com⁩"
     waitPattern: "200"
 
-  - action: break
+  - action: breakpoint
     id: ch01.website.example
     description: "Breakpoint"
     descriptionLocalized:

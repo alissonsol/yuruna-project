@@ -11,9 +11,11 @@ metadata:
 # --- REGION: spec
 spec:
   replicas: 1
+  # --- REGION: selector
   selector:
     matchLabels:
       app: text-to-sql-ui
+  # --- REGION: template
   template:
     # --- REGION: metadata
     metadata:
@@ -49,13 +51,13 @@ spec:
             memory: "128Mi"
             cpu: "200m"
         # --- REGION: env
+        # See https://yuruna.link/42e220c4-0012
         env:
-        # See https://yuruna.link/42e220c4-0009
         - name: HOST_IP
           valueFrom:
             fieldRef:
               fieldPath: status.hostIP
-        # The read-only role's password lives only in the Secret that the guest database
+        # The read-only agent role's password lives only in the Secret that the guest database
         # setup generates for each deployment. Kubernetes expands $(NAME) only from
         # variables defined earlier in this list, so the connection string comes last.
         - name: TEXT2SQL_PG_PASSWORD

@@ -1,7 +1,7 @@
 /* LICENSEURI https://yuruna.link/license */
 /* Copyright (c) 2019-2026 by Alisson Sol et al. */
 /* GUID: 4238b496-054a-40f9-af87-93a2cac59378 */
-/* Agentic Text-to-SQL UI -- minimal, no framework.                          */
+/* Yuruna Text-to-SQL UI -- minimal, no framework.                           */
 /* Color palette: dark blue + light-blue accent.                            */
 
 :root {
@@ -40,6 +40,7 @@ html, body {
   color: #fff;
   padding: 12px 28px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--ink);
@@ -96,7 +97,7 @@ button:hover { background: var(--bg-deep); }
 .ask-controls > * + * { margin-left: 14px; }
 .examples { flex: 1; font-size: 13px; }
 .examples a {
-  display: inline-block; margin-right: 12px; margin-top: 4px;
+  margin-right: 12px; margin-top: 4px;
   color: var(--accent);
   text-decoration: underline; text-decoration-style: dotted;
 }
@@ -222,18 +223,9 @@ pre {
 }
 
 /* REGION: Touch targets */
-/* Below the tablet breakpoint the nav, example-question and submit controls
-   are tapped, not clicked; the type sizes above leave them well under the
-   44px minimum a finger needs, so raise them there. */
-@media (max-width: 767px) {
-  .top-nav a, .examples a {
-    display: inline-flex; align-items: center; min-height: 44px;
-  }
-  button { min-height: 44px; }
+button, .top-nav a, .examples a {
+  min-height: 44px; min-width: 44px;
 }
-
-/* A touch pointer can coexist with a mouse on a wide viewport. */
-@media (any-pointer: coarse) {
-  button, .top-nav a, .examples a { min-height: 44px; min-width: 44px; }
-  .top-nav a, .examples a { display: inline-flex; align-items: center; }
+.top-nav a, .examples a {
+  display: inline-flex; align-items: center;
 }

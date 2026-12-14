@@ -1,7 +1,7 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42804b9e-d47b-493b-b54e-4a9023b2e796
-// Validator stage: static SQL checks + EXPLAIN cost gate; see README service
+// SQL validator: static validation and EXPLAIN cardinality check; see README service
 // notes: https://yuruna.link/4286c679-0007
 
 using System.Text.Json;
@@ -13,7 +13,7 @@ public sealed class SqlValidator
 {
     private readonly NpgsqlDataSource _ds;
     private readonly ILogger<SqlValidator> _log;
-    private readonly int _rowsRefuseThreshold;
+    private readonly int _estimatedRowThreshold;
     private readonly SqlQueryPolicy _policy;
     public int MaxRows => _policy.MaxRows;
     private readonly int _timeoutMs;
@@ -24,12 +24,12 @@ public sealed class SqlValidator
         _log = log;
         _policy              = new SqlQueryPolicy(cfg.GetValue("Agent:MaxRowsReturned", 200));
         _timeoutMs           = cfg.GetValue("Agent:StatementTimeoutMs", 5000);
-        _rowsRefuseThreshold = cfg.GetValue("Agent:ExplainRefuseRows", 1_000_000);
+        _estimatedRowThreshold = cfg.GetValue("Agent:ExplainRefuseRows", 1_000_000);
     }
 
     public StaticCheckResult StaticCheck(string sql) => _policy.Check(sql);
 
-    // --- REGION: EXPLAIN cost gate
+    // --- REGION: EXPLAIN cardinality check
     public async Task<ExplainResult> ExplainAsync(string sql, CancellationToken ct = default)
     {
         NpgsqlConnection? conn = null;
@@ -44,9 +44,9 @@ public sealed class SqlValidator
             var raw = (string?)await cmd.ExecuteScalarAsync(ct) ?? "[]";
             var planRows = MaximumPlanRows(raw);
             await tx.RollbackAsync(ct);
-            return planRows > _rowsRefuseThreshold
+            return planRows > _estimatedRowThreshold
                 ? ExplainResult.Refuse(planRows,
-                    $"Estimated {planRows:N0} rows exceeds the {_rowsRefuseThreshold:N0} cost gate.")
+                    $"The plan estimates {planRows:N0} rows, above the estimated row threshold of {_estimatedRowThreshold:N0}.")
                 : ExplainResult.Allow(planRows);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }

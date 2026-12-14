@@ -22,10 +22,8 @@ globalVariables:
   dockerUsername:        "$(az acr credential show -n ${env:_registryLocation} --query username)"
   dockerPassword:        "$(az acr credential show -n ${env:_registryLocation} --query passwords[0].value)"
   ingressClass:          "nginx"
-  # cert-manager release pin (https://github.com/cert-manager/cert-manager/releases).
-  # This is the only example config that installs cert-manager; localhost gets
-  # its certificate from mkcert, as does aws, so neither carries a cert-manager
-  # pin to keep in step with this.
+  # See https://yuruna.link/42e220c4-0012
+  # Upstream releases: https://github.com/cert-manager/cert-manager/releases
   certManagerLatest:     "v1.21.3"
 
 # --- REGION: workloads
@@ -33,7 +31,8 @@ workloads:
 - context: "${env:runTag}-${env:project}-${env:runId}"
   variables:
     _hostname: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.hostname\"))"
-    _frontendIp: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIp\"))"
+    _frontendIP: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIp\"))"
+  # --- REGION: deployments
   deployments:
     # Uninstall previous workloads: idempotent. Remove only what this
     # configuration installs, and give every namespace delete a deadline.
@@ -70,7 +69,7 @@ workloads:
         --set defaultBackend.nodeSelector."kubernetes\.io/os"=linux
         --set controller.admissionWebhooks.enabled=false
         --set controller.ingressClass=${env:ingressClass}
-        --set controller.service.loadBalancerIP="${env:_frontendIp}"
+        --set controller.service.loadBalancerIP="${env:_frontendIP}"
         --set controller.service.annotations."service\.beta\.kubernetes\.io/azure-dns-label-name"="${env:project}-${env:runId}"
         # --debug
     # Install components
@@ -84,9 +83,9 @@ workloads:
       variables:
         installName: "website-${env:runId}"
     - shell: "Write-Information \">> Endpoint: https://${env:websiteHost}\""
-    - shell: "Write-Information \">> Set DNS: ${env:websiteHost} -> ${env:_frontendIp}\""
+    - shell: "Write-Information \">> Set DNS: ${env:websiteHost} -> ${env:_frontendIP}\""
     - shell: 'Write-Information "-- Waiting: kubectl wait --for=condition=Ready pods --all --all-namespaces --timeout=120s"'
     - kubectl: "wait --for=condition=Ready pods --all --all-namespaces --timeout=120s"
     - shell: 'Write-Information "-- Check containers started: kubectl get pods --all-namespaces"'
     - shell: 'Write-Information "-- Check services: kubectl get svc --all-namespaces"'
-    - shell: "Write-Information \">>    Test: curl -k -v http://${env:_frontendIp} -H 'Host: ${env:websiteHost}'\""
+    - shell: "Write-Information \">>    Test: curl -k -v http://${env:_frontendIP} -H 'Host: ${env:websiteHost}'\""

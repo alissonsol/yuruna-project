@@ -1,8 +1,10 @@
 <a id="42ae9029-0001"></a>
 
-# Yuruna Template Project
+<a id="yuruna-template-project"></a>
 
-Folder scaffold for a new project. See
+# Project template
+
+Use this project template to start a new project. See
 [architecture.md](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md) for
 the three-phase model and CLI entry points, and the Connectivity
 section of [Workarounds and FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md)
@@ -30,7 +32,7 @@ Set-Workload.ps1  TO-SET localhost
 - **Components** -- project components description.
 - **Workloads** -- project workloads description. The shipped
   `config/localhost/workloads.yml` is a minimal scaffold (namespace +
-  registry pull secret + a `TO-SET` placeholder). For a full localhost
+  image pull Secret + a `TO-SET` placeholder). For a full localhost
   pipeline with TLS (mkcert) and an nginx ingress, copy and adapt
   [example/website](../example/website/config/localhost/workloads.yml). Its
   [Azure configuration](../example/website/config/azure/workloads.yml)
@@ -43,6 +45,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.11
+Last review: 2026.12.13
 
 Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

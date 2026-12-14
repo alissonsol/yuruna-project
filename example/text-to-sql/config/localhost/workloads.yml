@@ -16,7 +16,7 @@ globalVariables:
   # Secret holding the pod's HTTPS certificate and its generated password; created
   # by create-cert-secret.ps1 below and mounted by the chart.
   appPodCertSecret:      "text-to-sql-ui-pod-cert"
-  # Secret holding the read-only database role's password; created by
+  # Secret holding the read-only agent role's password; created by
   # create-db-secret.ps1 below from the file the database setup step writes, and
   # read by the pod through secretKeyRef.
   appDbSecret:           "text-to-sql-db"
@@ -36,9 +36,10 @@ workloads:
 - context: "${env:runTag}-${env:project}-${env:runId}"
   variables:
     _hostname: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.hostname\"))"
-    _frontendIp: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIp\"))"
+    _frontendIP: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIp\"))"
     tls-crt: "$(Join-Path -Path ${env:workFolder} -ChildPath \"text-to-sql-ui-tls.crt\")"
     tls-key: "$(Join-Path -Path ${env:workFolder} -ChildPath \"text-to-sql-ui-tls.key\")"
+  # --- REGION: deployments
   deployments:
     # Uninstall previous workloads: idempotent. Remove only what this
     # configuration installs, and give every namespace delete a deadline.
@@ -54,7 +55,7 @@ workloads:
     # On Linux, run mkcert -install as the logged-in user (honoring SUDO_USER)
     # so rootCA.pem lands in that user's $HOME/.local/share/mkcert.
     - shell: 'if ("$IsLinux" -eq "True") { sudo -u (`$(if (`$env:SUDO_USER) { `$env:SUDO_USER } else { `$env:USER })) -H mkcert -install } else { mkcert -install }'
-    - shell: "mkcert -key-file \"${env:tls-key}\" -cert-file \"${env:tls-crt}\" ${env:appDomain} \"*.${env:appDomain}\" localhost \"*.localhost\" 127.0.0.1 ::1 ${env:_hostname} ${env:_frontendIp}"
+    - shell: "mkcert -key-file \"${env:tls-key}\" -cert-file \"${env:tls-crt}\" ${env:appDomain} \"*.${env:appDomain}\" localhost \"*.localhost\" 127.0.0.1 ::1 ${env:_hostname} ${env:_frontendIP}"
     - kubectl: "delete secret ${env:appTlsSecret} --namespace=${env:namespace} --ignore-not-found=true"
     - kubectl: "create secret tls ${env:appTlsSecret} --key \"${env:tls-key}\" --cert \"${env:tls-crt}\" --namespace=${env:namespace}"
     # Ingress: install the pinned chart release from a downloaded file only

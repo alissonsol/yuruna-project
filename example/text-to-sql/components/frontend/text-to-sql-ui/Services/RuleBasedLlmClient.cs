@@ -1,7 +1,7 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42270e13-adb7-421f-aec8-7b8a2e5af1c6
-// Deterministic offline ILlmClient stand-in; see README service notes:
+// Offline rule-based client; see README service notes:
 // https://yuruna.link/4286c679-0007
 
 using System.Text.RegularExpressions;
@@ -80,7 +80,7 @@ SELECT pt.tier_code,
  GROUP BY pt.tier_code
  ORDER BY mrr_usd DESC",
                 Plan(@"
-  1. MRR = sum of plan_tier.monthly_usd x subscription.seat_count for active subs.
+  1. MRR = sum of plan_tier.monthly_usd x subscription.seat_count for active subscriptions.
   2. Active = canceled_at IS NULL.
   3. ARR = MRR x 12."));
         }
@@ -98,10 +98,10 @@ SELECT g.region, COUNT(*) AS active_subscriptions
  ORDER BY active_subscriptions DESC",
                 Plan(@"
   1. Active = canceled_at IS NULL.
-  2. Group by macro region."));
+  2. Group by sales region."));
         }
 
-        // --- REGION: Top customers by invoice
+        // --- REGION: Top 10 customers by total invoiced
         if (q.Contains("top") && (q.Contains("customer") || q.Contains("client"))
                               && (q.Contains("invoice") || q.Contains("spend") || q.Contains("revenue")))
         {
@@ -151,8 +151,8 @@ SELECT table_name
 
         // --- REGION: Fallback response
         return Refuse(@"I don't have a confident SQL mapping for that question against the available schema.
-Try one of: ""churn rate by plan tier in EMEA"", ""MRR by tier"",
-""active subscriptions by region"", ""top customers by invoice"".");
+Try one of: ""Churn rate by plan tier in EMEA"", ""MRR by tier"",
+""Active subscriptions by region"", ""Top 10 customers by total invoiced"".");
     }
 
     private static Task<LlmDecision> Sql(string sql, string plan) =>

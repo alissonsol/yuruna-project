@@ -8,9 +8,15 @@ import re
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[2] / 'components/frontend/text-to-sql-ui/Services'
+
+
+# --- REGION: catalog
 def catalog(path):
     return {row.attrib['name']: (row.findtext('value'), row.findtext('comment'))
             for row in ET.parse(path).getroot().findall('data')}
+
+
+# --- REGION: Verify service messages
 source = catalog(root / 'ServiceMessages.resx')
 used = set()
 for path in root.glob('*.cs'):

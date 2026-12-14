@@ -7,8 +7,8 @@ using System.Globalization;
 namespace TextToSqlUi.Services;
 
 // This is a conservative generated-query check, not a PostgreSQL parser or an
-// authorization boundary. Column grants on the agent role protect the data even
-// when a SQL expression represents a column indirectly.
+// authorization boundary. Column grants on the read-only agent role protect the
+// data even when a SQL expression represents a column indirectly.
 public sealed class SqlQueryPolicy
 {
     public int MaxRows { get; }

@@ -75,6 +75,23 @@ foreach (var prompt in new[] { "churn rate by plan tier in EMEA", "churn by chan
     Check(!decision.Refused && policy.Check(decision.Sql!).Allowed, "Built-in query must remain usable: " + prompt);
 }
 
+foreach (var (question, caption, clauses) in new[]
+{
+    ("churn rate by plan tier in EMEA", "Churn rate by plan tier in EMEA",
+        new[] { "WHERE g.region = 'EMEA'", "GROUP BY pt.tier_code, g.region", "AS churn_rate" }),
+    ("active subscriptions by region", "Active subscriptions by region",
+        new[] { "COUNT(*) AS active_subscriptions", "WHERE s.canceled_at IS NULL", "GROUP BY g.region" }),
+    ("top 10 customers by invoice", "Top 10 customers by total invoiced",
+        new[] { "SUM(i.amount_usd) AS total_invoiced", "GROUP BY c.company_name", "ORDER BY total_invoiced DESC", "LIMIT 10" })
+})
+{
+    var original = await client.GenerateSqlAsync(question, "fixture schema");
+    var displayed = await client.GenerateSqlAsync(caption, "fixture schema");
+    Check(!displayed.Refused && displayed.Sql == original.Sql, "Caption preserves query: " + caption);
+    foreach (var clause in clauses)
+        Check(displayed.Sql!.Contains(clause), "Missing " + clause + " for " + caption);
+}
+
 var table = new DataTable();
 table.Columns.Add("id", typeof(int));
 table.Columns.Add("nullable", typeof(string));

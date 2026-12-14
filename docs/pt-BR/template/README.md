@@ -1,8 +1,10 @@
 <a id="42ae9029-0001"></a>
 
-# Projeto Modelo Yuruna
+<a id="projeto-modelo-yuruna"></a>
 
-Estrutura de pastas para um novo projeto. Consulte
+# Modelo de projeto
+
+Use este modelo para iniciar um novo projeto. Consulte
 [architecture.md](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md) para
 o modelo de três fases e os pontos de entrada da CLI, e a seção
 Connectivity de [Soluções alternativas e FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md)
@@ -30,7 +32,7 @@ Set-Workload.ps1  TO-SET localhost
 - **Componentes** -- descrição dos componentes do projeto.
 - **Cargas de trabalho** -- descrição das cargas de trabalho do projeto.
   O `config/localhost/workloads.yml` incluído é uma estrutura mínima
-  (namespace + segredo de pull do registry + um espaço reservado
+  (namespace + Secret para baixar imagens + um espaço reservado
   `TO-SET`). Para um pipeline completo em localhost com TLS (mkcert) e um
   ingress nginx, copie e adapte
   [example/website](../../../example/website/config/localhost/workloads.yml). Sua
@@ -44,6 +46,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.11
+Última revisão: 2026.12.13
 
 Voltar para [yuruna-project](../../../README.md) - [Yuruna](https://yuruna.com)

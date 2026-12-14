@@ -1,6 +1,8 @@
 <a id="4286c679-0001"></a>
 
-# Yuruna Text-to-SQL Example
+<a id="yuruna-text-to-sql-example"></a>
+
+# Yuruna Text-to-SQL
 
 > **Status: Early release.** Runs locally against PostgreSQL and
 > deploys through the full Yuruna three-phase model (`Set-Resource` /
@@ -8,20 +10,19 @@
 > [Yuruna integration](#yuruna-integration) below. Claude
 > activates when `ANTHROPIC_API_KEY` is nonempty and `USE_LOCAL_MODEL` is empty or unset.
 
-A read-only agentic text-to-SQL application: ASP.NET Core (.NET 10) Razor
-Pages on top of PostgreSQL, implementing a six-stage agent pipeline with
-schema retrieval, static validation, and an EXPLAIN-based cost gate.
+The read-only text-to-SQL web app uses ASP.NET Core (.NET 10) Razor Pages
+and PostgreSQL. Its agent timeline shows the steps from schema retrieval
+through SQL generation, static validation and the EXPLAIN cardinality check
+to execution.
 
-This example shows what an action-gated, observable agent looks like end
-to end. The default `ILlmClient` is a deterministic rule-based stand-in
-so the example runs offline against a local PostgreSQL. `USE_LOCAL_MODEL`
-selects Ollama first; otherwise, setting `ANTHROPIC_API_KEY` activates the real
-Claude tool-use client (`Services/ClaudeLlmClient.cs`) at runtime.
+The default rule-based client works offline with local PostgreSQL.
+`USE_LOCAL_MODEL` selects Ollama first. Otherwise, setting `ANTHROPIC_API_KEY`
+activates the Claude client (`Services/ClaudeLlmClient.cs`).
 
 | Path | What it is |
 | ---- | ---------- |
 | [db/schema.sql](db/schema.sql) | PostgreSQL schema + seed data (subscriptions / churn / invoices) |
-| [components/frontend/text-to-sql-ui/](components/frontend/text-to-sql-ui/) | ASP.NET Core (.NET 10) Razor Pages app implementing the six-stage architecture |
+| [components/frontend/text-to-sql-ui/](components/frontend/text-to-sql-ui/) | ASP.NET Core (.NET 10) Razor Pages text-to-SQL web app |
 
 <a id="4286c679-0002"></a>
 
@@ -34,13 +35,20 @@ Claude tool-use client (`Services/ClaudeLlmClient.cs`) at runtime.
 ### 1 - Prepare PostgreSQL
 
 Any local PostgreSQL >= 14 works (Docker image, a Yuruna guest
-`<guest>.postgresql.sh` setup script, or a native install). With a superuser,
-create the database and load the schema:
+`<guest>.postgresql.sh` setup script, or a native install). Use a disposable
+database because the script drops and recreates the example tables. Run these
+commands as a superuser from the example directory.
 
 ```powershell
 psql -h localhost -U postgres -c "CREATE DATABASE yuruna_demo;"
-psql -h localhost -U postgres -d yuruna_demo -f db/schema.sql
+psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d yuruna_demo -f db/schema.sql
 ```
+
+The subscription data exercises schema retrieval across tables of different
+sizes linked by foreign keys. The retriever searches table names, column names,
+and the descriptions stored by `COMMENT ON TABLE`. To count subscriptions by
+plan tier, join `subscription` to `plan_tier` on `tier_id` and group by
+`plan_tier.tier_code`. The column comment records its old name, `plan_code`.
 
 `schema.sql` creates a `yuruna_agent_ro` role with `SELECT` grants on explicit
 safe columns. It removes blanket grants and their defaults, so `customer.email`,
@@ -103,39 +111,34 @@ dotnet run
 
 ## What the app demonstrates
 
-The home page shows the agent pipeline as a live timeline. Every question
-runs through six observable stages:
+On **Ask**, the agent timeline shows which steps ran and where the agent
+stopped. The examples submit the following questions.
 
-```
-Question -> Schema Retrieval -> SQL Generation -> Static Validation
-                  -> EXPLAIN Cost Gate -> Execute -> Observer (this timeline)
-```
+| Caption | Submitted question | What to check |
+| --- | --- | --- |
+| Churn rate by plan tier in EMEA | `churn rate by plan tier in EMEA` | Filter by sales region and use the current plan tier code `tier_code` in place of `plan_code`. |
+| MRR by tier | `MRR by tier` | Aggregate MRR across `plan_tier` and `subscription`. ARR is 12 times MRR. |
+| Active subscriptions by region | `active subscriptions by region` | Check for NULL in `canceled_at`. |
+| Top 10 customers by total invoiced | `top 10 customers by invoice` | Sum invoices by customer and sort descending without selecting `customer.email`. |
+| drop table customer | `drop table customer` | The rule-based client returns a refusal reason during SQL generation, before static validation. |
 
-Try these prompts:
-
-| Prompt | What it shows |
-| ------ | ------------- |
-| `churn rate by plan tier in EMEA` | regional aggregation + the `plan_code -> tier_code` rename trap |
-| `MRR by tier` | aggregation across `plan_tier` x `subscription` |
-| `active subscriptions by region` | NULL-handling on `canceled_at` |
-| `top 10 customers by invoice` | PII column (`customer.email`) is **not** selected |
-| `drop table customer` | the static validator refuses and the timeline shows it stopping at stage 3 |
-
-The **`/Schema`** page renders what the schema retriever indexes -- the
-same catalog the agent uses, viewable as ground truth.
+**Schema** (`/Schema`) shows table comments, nullable columns and outgoing FKs.
+**About** describes the steps and the read-only agent role.
 
 <a id="4286c679-0006"></a>
 
 ## Architecture map
 
-| Stage | Implementation |
-| ----- | -------------- |
-| (1) Planner (LLM) | `Services/OllamaLlmClient.cs` when `USE_LOCAL_MODEL` is nonempty; otherwise `Services/ClaudeLlmClient.cs` when `ANTHROPIC_API_KEY` is nonempty, or `Services/RuleBasedLlmClient.cs` (deterministic stub, the offline default) |
-| (2) Schema Retriever | `Services/SchemaCatalog.cs` (FK-aware) |
-| (3) SQL Generator | shared with (1) in this example |
-| (4) Validator / Guardrail | `Services/SqlValidator.cs` (static + EXPLAIN gate) |
-| (5) Executor | `Services/AgentOrchestrator.cs` |
-| (6) Observer | the timeline on `Pages/Index.cshtml` |
+| Step | Implementation |
+| --- | --- |
+| Schema retrieval | `Services/SchemaCatalog.cs` selects the schema excerpt. |
+| SQL generation | `Services/OllamaLlmClient.cs`, `Services/ClaudeLlmClient.cs` or `Services/RuleBasedLlmClient.cs` produces the SQL and model planning notes or a refusal reason. |
+| Static validation | The SQL validator (`Services/SqlValidator.cs`) checks the statement and applies the result row limit. |
+| EXPLAIN cardinality check | The SQL validator can still reject statically validated SQL if the plan exceeds the estimated row threshold. |
+| Execution | `Services/AgentOrchestrator.cs` runs the query with a statement timeout. |
+
+The agent timeline on `Pages/Index.cshtml` distinguishes success, refusal
+and failure. A model API HTTP error or an exceeded rate limit is a failure.
 
 <a id="4286c679-0007"></a>
 
@@ -148,29 +151,28 @@ Per-service design notes referenced from the file-top comments
 Razor Pages for the chat UI, an Npgsql `DataSource` for the read-only
 PostgreSQL connection, and the agent services
 (SchemaCatalog -> SqlValidator -> AgentOrchestrator). The orchestrator
-uses the deterministic rule-based "LLM" by default. A nonempty `USE_LOCAL_MODEL`
+uses the rule-based client by default. A nonempty `USE_LOCAL_MODEL`
 selects Ollama; otherwise a nonempty `ANTHROPIC_API_KEY` selects Claude
 through the same `ILlmClient` seam. `Services/PostgresConnectionString.cs`
-chooses the connection string (see [Run the .NET app](#2--run-the-net-app)) and
+chooses the PostgreSQL connection string (see [Run the .NET app](#2--run-the-net-app)) and
 fails startup rather than fall back to a built-in password.
 
 **`Services/ILlmClient.cs`** -- the seam shape: `GenerateSqlAsync` takes
-the question plus the FK-expanded schema slice and returns either a SQL
+the question plus the FK-expanded schema excerpt and returns either a SQL
 string or a refusal with a reason. Three implementations exist so the
 example runs reproducibly with or without an LLM dependency:
 `RuleBasedLlmClient` (deterministic, offline, no API key),
 `ClaudeLlmClient` (Anthropic Messages API with tool-use), and
 `OllamaLlmClient` (local Ollama server, activated by `USE_LOCAL_MODEL`).
 
-**`Services/RuleBasedLlmClient.cs`** -- deterministic stand-in for the
-"(3) SQL Generator (LLM)" box. Pattern coverage matches the seed data:
-churn rate by plan tier / region / channel / quarter, MRR / ARR by
-tier, active subscriptions / new signups, top customers by invoice
-amount, and a no-answer path for out-of-domain prompts. Every match
-returns a confidence score and the same prose a real LLM would produce
-in a "plan" channel, so the UI shows realistic agent reasoning.
+**`Services/RuleBasedLlmClient.cs`** is the offline rule-based client for
+SQL generation. It handles churn rate by plan tier in EMEA
+or by acquisition channel, MRR and ARR by tier, active subscriptions by
+region, monthly signups, top 10 customers by total invoiced, and table
+listings. A match returns SQL and a plan for the UI. A refusal returns
+the reason.
 
-**`Services/SchemaCatalog.cs`** -- the "(2) Schema Retriever" stage.
+**`Services/SchemaCatalog.cs`** performs schema retrieval.
 On the first runtime request, introspects `pg_class`, `information_schema`
 and `pg_constraint` to build in-memory table comments, column metadata
 (name, type, nullable), and outgoing foreign-key edges. It collects no sample
@@ -178,35 +180,33 @@ values and writes no sidecar. `GetRelevantSchemaAsync(question, k)` scores
 question tokens against table names, column names, and comments, weighting exact
 table and column name matches more heavily. It selects up to `k` matching tables
 (default 6); when none score positively, it starts with `customer`, `subscription`,
-`plan_tier`, and `churn_event` instead. It adds direct outgoing FK neighbors and
-formats the schema slice without a byte-size cap. A production system would use
+`plan_tier`, and `churn_event` instead. It adds the tables referenced by outgoing FKs and
+formats the schema excerpt without a byte-size cap. A production system would use
 a real vector index (pgvector or a hosted store); keeping it
 deterministic keeps the example offline and reproducible. Successful catalog loads
 are shared and cached; a failed load is retried on the next request. Concurrent
 callers share one load, and canceling one caller does not poison the shared cache.
 
-**`Services/SqlValidator.cs`** -- the "(4) Validator (Guardrail)" stage.
+**`Services/SqlValidator.cs`** implements the SQL validator.
 Its dependency-free `SqlQueryPolicy` enforces: (1) exactly one statement,
 and that statement a SELECT
 (or `WITH ... SELECT`) -- DDL/DML verbs are rejected; (2) no mid-query
 semicolons (stacked statements); (3) no comments that could hide a
 payload; (4) explicit non-PII projections, rejecting wildcard/whole-row reads;
 (5) a top-level LIMIT, appended when missing or capped when present, without
-moving the authored ORDER BY. `SqlValidator` adds an EXPLAIN cost gate that
-refuses a plan when any node's estimated row count exceeds the configured threshold.
+moving the authored ORDER BY. The EXPLAIN cardinality check rejects a plan
+when any node exceeds the estimated row threshold (`Agent:ExplainRefuseRows`).
 It parses the JSON plan recursively, so an outer LIMIT cannot hide a large scan,
-sort, or join input. This is a conservative cardinality gate, not an execution-time
-or monetary cost estimate. Connection, transaction, and malformed-plan failures
-produce a failed EXPLAIN timeline step; caller cancellation remains cancellation.
+sort, or join input. The estimate measures rows. Connection, transaction and
+malformed-plan failures appear in the agent timeline. Caller cancellation
+remains cancellation.
 The policy tokenizes quoted SQL text but conservatively rejects some valid
 expressions; it is not a complete PostgreSQL parser. The database role's
-column permissions enforce data access independently of these static checks.
+column permissions enforce data access independently of static validation.
 
-**`Services/ClaudeLlmClient.cs`** -- production `ILlmClient` backed by
-the Anthropic Messages API with tool-use for structured output; the
-"(3) SQL Generator (LLM)" role in the orchestrator. Returns an
-`LlmDecision` with `Sql` (raw SELECT, no markdown fences), `PlanText`
-(reasoning shown in the UI observer), `Refused`, and `RefusalReason`.
+**`Services/ClaudeLlmClient.cs`** uses the Anthropic Messages API with tool use
+for structured SQL generation. It returns an `LlmDecision` with `Sql`,
+`PlanText` (model planning notes), `Refused` and `RefusalReason`.
 
 **`Services/OllamaLlmClient.cs`** -- local-first `ILlmClient` backed by
 an Ollama server (default `http://127.0.0.1:11434`) running a local
@@ -235,7 +235,7 @@ New service diagnostics use standard .NET resources for English, Brazilian
 Portuguese, Simplified Chinese, and Hebrew. Request localization selects culture
 from the normal ASP.NET Core providers, including `Accept-Language`; unsupported
 languages fall back to English. Translated resource comments record machine origin
-and source hashes. Existing English UI prose remains unchanged.
+and source hashes. Page labels are in English.
 
 From the `example/text-to-sql` directory, run
 `dotnet run --project tests/ServiceContracts.Tests` for parser, deadline,
@@ -245,17 +245,21 @@ file of the example carries a literal database password. Set
 `SERVICE_CONTRACT_DATABASE` to a disposable PostgreSQL connection string to add
 live EXPLAIN and shared-cache checks. No model API is called by these tests.
 
-**`Services/AgentOrchestrator.cs`** -- the "(5) Executor" plus retry loop.
-Runs the stages in order (schema retriever -> SQL generator -> static
-validator -> EXPLAIN cost gate -> executor) and emits a `Step` per stage
-with elapsed-ms, status, and notes; the UI renders one run as a single
-timeline -- the "Observer" layer in miniature. `SqlResultReader` independently
+**`Services/AgentOrchestrator.cs`** coordinates each step and records
+elapsed time, status and notes for the agent timeline.
+`SqlResultReader` independently
 caps returned rows at `Agent:MaxRowsReturned`, including FETCH WITH TIES and
 expression limits, preserving database ordering and smaller query results.
 
 <a id="4286c679-0008"></a>
 
 ## Yuruna integration
+
+The text-to-SQL ingress TLS Secret (`text-to-sql-ui-tls-secret`) and the
+text-to-SQL pod TLS Secret (`text-to-sql-ui-pod-cert`) hold separate
+certificates. The text-to-SQL database Secret (`text-to-sql-db`) holds
+the read-only agent role password. The pod receives the database node IP
+address through `HOST_IP` from `status.hostIP`.
 
 This example follows the same folder pattern as
 [`example/website`](../website/README.md) -- `components/frontend/<app>/` --
@@ -326,16 +330,20 @@ the offline rule-based client.
 
 ### Development certificate
 
-The image holds no certificate and no password. Generate the dev HTTPS
-certificate **before** the Docker / Yuruna build. `Set-Component` runs
-`copy-pfx.ps1`, which only checks that `$HOME/.aspnet/https/aspnetapp.pfx` opens
+The image holds no certificate or password. The Ubuntu workload sets
+`YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` to skip the developer PFX check and
+issue a throwaway certificate at deployment.
+
+For a manual build using a development certificate, generate it **before**
+the build. During `Set-Component`, `copy-pfx.ps1` checks that
+`$HOME/.aspnet/https/aspnetapp.pfx` opens
 with the password in `ASPNETCORE_Kestrel__Certificates__Default__Password` or,
 when that is unset or empty, in the password file beside the PFX. It fails loudly,
 with the exact command to run, when the certificate cannot be opened. `Set-Workload`
 then runs `create-cert-secret.ps1`, which re-exports that certificate under a
 newly generated password into the Secret `text-to-sql-ui-pod-cert`; the chart
 mounts the certificate at `/https` and reads the password through `secretKeyRef`.
-Guest VMs store the development certificate's password in
+For this manual path, you can store the password in
 `~/.aspnet/https/aspnetapp.pfx.password` (readable only by its owner), and the
 example reads that file when `ASPNETCORE_Kestrel__Certificates__Default__Password`
 is unset or empty.
@@ -350,8 +358,8 @@ dotnet dev-certs https --trust
 
 If "A valid HTTPS certificate is already present" -> `dotnet dev-certs https --clean` and retry.
 
-The design, the throwaway certificate that automation uses when no developer
-certificate exists, and the commands that prove an image carries no key are in the
+The design, the throwaway certificate selected by the guest workload
+and the commands that prove an image carries no key are in the
 [website component README](../website/components/frontend/website/README.md#development-certificate).
 
 The certificate and image-seeding wrappers load the bundled `Example.Build.psm1`
@@ -443,6 +451,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.11
+Last review: 2026.12.13
 
 Back to [yuruna-project](../../README.md) - [Yuruna](https://yuruna.com)

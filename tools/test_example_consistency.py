@@ -46,10 +46,9 @@ def source_without_identity(text):
     return re.sub(r"(?m)^(?:\.GUID |# GUID: |sequenceGuid: |sequenceRevision: ).*\n", "", text)
 
 
-# --- REGION: guest_user_region
-def guest_user_region(path):
-    text = read_source(path)
-    return text.split("# --- REGION: Resolve guest user\n", 1)[1].split("\n# --- REGION:", 1)[0].strip()
+# --- REGION: shell_region
+def shell_region(text, name):
+    return text.split(f"# --- REGION: {name}\n", 1)[1].split("\n# --- REGION:", 1)[0].strip()
 
 
 # --- REGION: workloads_as_website
@@ -180,26 +179,81 @@ class ExampleConsistency(unittest.TestCase):
                     path = WEBSITE / f"test/workload.guest.ubuntu.server.{release}.k8s.website.{suffix}"
                     text = source_without_identity(read_source(path))
                     for value in (f"ubuntu.server.{release}", f"{release}.04", f"yuuser{release}",
-                                  f"yuhost{release}", f"yuwebsite{release}", f"ubuntu{release}"):
+                                  f"yuhost{release}", f"yuwebsite{release}", f"ubuntu-server-{release}"):
                         text = text.replace(value, value.replace(str(release), "RELEASE"))
                     normalized.append(text)
                 self.assertEqual(*normalized)
+
+    def test_interactive_and_unattended_sequences_share_the_same_guest_and_input_actions(self):
+        for suffix, pauses in (("", 1), (".no-break", 0)):
+            text = read_source(ROOT / f"book/test/ch02.website.k8s.dotnet{suffix}.yml")
+            self.assertIn("start.guest.ubuntu.server.24", yaml_key_block(text, "guestPrerequisites", 0))
+            actions = re.findall(r"(?m)^  - action: (.+)$", text)
+            self.assertEqual(actions.count("typeTextAndPressEnter"), 2)
+            self.assertEqual(actions.count("breakpoint"), pauses)
+            self.assertFalse(set(actions) & {"break", "typeAndEnter", "inputTextAndEnter"})
+
+    def test_sql_captions_keep_their_original_question(self):
+        pages = TEXT_TO_SQL / "components/frontend/text-to-sql-ui/Pages"
+        ask = read_source(pages / "Index.cshtml")
+        for question, caption in [
+                ("churn+rate+by+plan+tier+in+EMEA", "Churn rate by plan tier in EMEA"),
+                ("active+subscriptions+by+region", "Active subscriptions by region"),
+                ("top+10+customers+by+invoice", "Top 10 customers by total invoiced")]:
+            self.assertEqual(ask.count(f'<a href="?q={question}">{caption}</a>'), 1)
+        self.assertIn("Statically validated SQL", ask)
+        self.assertIn('class="step step-@step.Status"', ask)
+        for page, caption in (("Index", "Ask"), ("Schema", "Schema"), ("About", "About")):
+            self.assertIn(f"<h1>{caption}</h1>", read_source(pages / f"{page}.cshtml"))
+
+    def test_gui_sequences_share_login_and_kubernetes_setup(self):
+        website = WEBSITE / "test/workload.guest.ubuntu.server.24.k8s.website.yml"
+        sequences = [website, ROOT / "book/test/ch02.website.k8s.dotnet.yml",
+                     ROOT / "book/test/ch02.website.k8s.dotnet.no-break.yml",
+                     TEXT_TO_SQL / "test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml"]
+        expected = None
+        for path in sequences:
+            with self.subTest(sequence=path.name):
+                text = read_source(path)
+                start = text.index("# --- REGION: component\n")
+                end = text.index('\n\n', text.index('    text: "clear; newgrp docker"', start))
+                if expected is None:
+                    expected = text[start:end]
+                self.assertEqual(text[start:end], expected)
 
     def test_page_sequence_names_what_the_pages_render(self):
         sequence = read_source(PAGE_SEQUENCE)
         pages = WEBSITE / "components/frontend/website/Pages"
         index, privacy, layout = (read_source(pages / name) for name in ("Index.cshtml", "Privacy.cshtml", "Shared/_Layout.cshtml"))
         self.assertEqual(re.findall(r'^  - step: "(.+)"$', sequence, re.M), [
-            "open page http://localhost/Privacy", "expect heading 'Privacy Policy'",
-            "click link website", "expect heading 'Welcome to yrn42website-uxname'",
+            "open page http://localhost/Privacy", "expect heading 'Privacy'",
+            "click link 'Yuruna website example'", "expect heading 'Welcome to the Yuruna website example'",
         ])
-        self.assertIn(">Welcome to yrn42website-uxname</h1>", index)
-        self.assertIn('ViewData["Title"] = "Privacy Policy"', privacy)
+        self.assertIn(">Welcome to the Yuruna website example</h1>", index)
+        self.assertIn('ViewData["Title"] = "Privacy"', privacy)
         self.assertIn('<h1>@ViewData["Title"]</h1>', privacy)
-        self.assertEqual(layout.count(">website</a>"), 1)
+        self.assertEqual(layout.count(">Yuruna website example</a>"), 1)
+        self.assertEqual(layout.count(">Home</a>"), 1)
+        self.assertIn('asp-page="/Index">Yuruna website example</a>', layout.split('id="navbarSupportedContent"')[0])
+        self.assertIn('ViewData["Title"] = "Home"', index)
         # Two links share the name Privacy, so the sequence follows the site name instead.
         self.assertEqual(layout.count(">Privacy</a>"), 2)
         self.assertIn("\n    - workload.guest.ubuntu.server.26.k8s.website.ssh\n", sequence)
+
+    def test_navigation_and_ask_controls_have_a_minimum_size_on_all_screens(self):
+        for app, selectors in (
+            (WEBSITE / "components/frontend/website", (".navbar-toggler", ".navbar-brand", ".navbar-nav .nav-link")),
+            (TEXT_TO_SQL / "components/frontend/text-to-sql-ui", ("button", ".top-nav a", ".examples a")),
+        ):
+            css = re.sub(r"/\*.*?\*/", "", read_source(app / "wwwroot/css/site.css"), flags=re.S)
+            # A phone or coarse-pointer rule alone leaves desktop controls undersized.
+            base = re.sub(r"@media[^{]*\{(?:[^{}]|\{[^{}]*\})*\}", "", css)
+            rules = re.findall(r"([^{}]+)\{([^{}]*)\}", base)
+            for selector in selectors:
+                with self.subTest(app=app.name, selector=selector):
+                    declarations = ";".join(body for names, body in rules if selector in map(str.strip, names.split(",")))
+                    for prop in ("min-height", "min-width"):
+                        self.assertRegex(declarations, rf"{prop}:\s*44px\b")
 
     def test_snapshot_producer_and_consumer_declare_the_shared_installers(self):
         for release in (24, 26):
@@ -207,16 +261,27 @@ class ExampleConsistency(unittest.TestCase):
                 inputs = []
                 for kind in ("baseline", "warm"):
                     path = WEBSITE / f"test/workload.guest.ubuntu.server.{release}.k8s.website.{kind}.ssh.yml"
-                    source_files = yaml_key_block(read_source(path), "sourceFiles", 2)
+                    text = read_source(path)
+                    snapshot = f"ubuntu-server-{release}-04-kubernetes-baseline-snapshot"
+                    action = "saveDiskSnapshot" if kind == "baseline" else "loadDiskSnapshot"
+                    self.assertEqual(text.count(f"  - action: {action}\n    id: {snapshot}\n"), 1)
+                    if kind == "warm":
+                        self.assertEqual(yaml_key_block(text, "requiresSnapshot", 0), f"requiresSnapshot:\n  id: {snapshot}")
+                        self.assertIn("  - action: saveSystemDiagnostic\n    id: k8s.website.warm", text)
+                    verb = "Save" if kind == "baseline" else "Restore"
+                    self.assertIn(f'{verb} the Ubuntu Server {release}.04 Kubernetes baseline snapshot', text)
+                    self.assertIn("  rebuildOnMismatch: true", text)
+                    source_files = yaml_key_block(text, "sourceFiles", 2)
+                    self.assertIn(f"ubuntu.server.{release}.k8s.website.baseline.ssh.yml", source_files)
                     self.assertEqual(source_files.count("- guest/shared/ubuntu.*.sh"), 1)
                     inputs.append(source_files)
                 self.assertEqual(*inputs)
 
     def test_every_entrypoint_resolves_the_same_guest_home(self):
-        expected = guest_user_region(WORKLOADS[0])
+        expected = shell_region(read_source(WORKLOADS[0]), "Resolve guest user")
         for path in WORKLOADS + [DATABASE]:
             with self.subTest(script=path.name):
-                self.assertEqual(guest_user_region(path), expected)
+                self.assertEqual(shell_region(read_source(path), "Resolve guest user"), expected)
 
     def test_helm_deployments_share_transport_and_certificate_blocks(self):
         website, application = map(read_source, DEPLOYMENTS)
@@ -279,6 +344,7 @@ class ExampleConsistency(unittest.TestCase):
     def test_manifest_regions_name_the_next_yaml_key_exactly(self):
         standalone_service = WEBSITE / "components/frontend/website/website-service.yaml"
         paths = DEPLOYMENTS + [STANDALONE_POD, standalone_service]
+        paths += [path.parents[1] / "Chart.yaml" for path in DEPLOYMENTS]
         paths += list(WEBSITE.glob("workloads/frontend/*/templates/03-*.yml"))
         paths += list(TEXT_TO_SQL.glob("workloads/frontend/*/templates/03-*.yml"))
         for path in paths:
@@ -286,7 +352,13 @@ class ExampleConsistency(unittest.TestCase):
                 lines = read_source(path).splitlines()
                 regions = [(index, re.fullmatch(r"( *)# --- REGION: (.+)", line))
                            for index, line in enumerate(lines) if "# --- REGION:" in line]
-                self.assertGreaterEqual(len(regions), 4)
+                if path.name == "Chart.yaml":
+                    self.assertEqual([region[2] for _, region in regions], ["apiVersion", "version"])
+                else:
+                    self.assertGreaterEqual(len(regions), 4)
+                if path in DEPLOYMENTS:
+                    deployment = read_source(path).split("\n---\n", 1)[0]
+                    self.assertEqual(re.findall(r"(?m)^  # --- REGION: (\w+)$", deployment), ["selector", "template"])
                 for index, region in regions:
                     self.assertIsNotNone(region, path)
                     self.assertTrue(lines[index + 1].strip(), f"Blank line after region in {path}:{index + 1}")
@@ -315,7 +387,7 @@ class ExampleConsistency(unittest.TestCase):
     @unittest.skipUnless(BASH and os.name != "nt", "requires a POSIX Bash fixture")
     def test_failure_exits_print_the_record_the_runner_reads(self):
         source = read_source(ROOT / "tools/example-workload.sh")
-        snippet = source.split("# --- REGION: example_fail\n", 1)[1].split("\n# --- REGION:", 1)[0]
+        snippet = shell_region(source, "example_fail")
         result = subprocess.run([BASH, "-c", snippet + "\nexample_fail network_timeout 'a \"quoted\" back\\slash'"],
                                 capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 1, "the record ends the script as a failure")
@@ -336,7 +408,7 @@ class ExampleConsistency(unittest.TestCase):
     @unittest.skipUnless(BASH and os.name != "nt", "requires a POSIX Bash fixture")
     def test_cache_discovery_preserves_proxy_file_probe_precedence(self):
         source = read_source(ROOT / "tools/example-workload.sh")
-        snippet = source.split("# --- REGION: Locate caching proxy\n", 1)[1].split("\n# --- REGION:", 1)[0]
+        snippet = shell_region(source, "Locate caching proxy")
         snippet = snippet.replace("/etc/yuruna/host.env", '"$HOST_ENV_FIXTURE"')
         with tempfile.TemporaryDirectory(prefix="yuruna-example-cache-") as temporary:
             fixture = Path(temporary)
@@ -383,12 +455,22 @@ class ExampleConsistency(unittest.TestCase):
                         self.assertIn("http://yuruna-caching-proxy-service:5000/v2/", call)
 
     @unittest.skipUnless(BASH and os.name != "nt", "requires a POSIX Bash fixture")
+    def test_local_image_selection_matches_the_exact_tag_under_any_registry(self):
+        helper = shell_region(read_source(ROOT / "tools/example-workload.sh"), "find_local_image")
+        snippet = helper + '\nimage=$1\ndocker() { printf "%s\\n" "$image"; }\nfind_local_image base:RC'
+        for image in ("base:rc", "cache.test/base:rc", "base:RC", "cache.test/base:RC"):
+            with self.subTest(image=image):
+                result = subprocess.run([BASH, "-c", snippet, "bash", image], capture_output=True, text=True)
+                exact = image.endswith(":RC")
+                self.assertEqual(result.returncode, 0 if exact else 1, result.stderr)
+                self.assertEqual(result.stdout.strip(), image if exact else "")
+
+    @unittest.skipUnless(BASH and os.name != "nt", "requires a POSIX Bash fixture")
     def test_base_images_and_their_upstream_come_from_the_dockerfile(self):
         source = read_source(ROOT / "tools/example-workload.sh")
-        fail = source.split("# --- REGION: example_fail\n", 1)[1].split("\n# --- REGION:", 1)[0]
-        start = source.index("# The Dockerfile is the only place the base-image identity is written")
-        end = source.index('LOCAL_REGISTRY="localhost:5000"', start)
-        snippet = fail + "\n" + source[start:end] + 'printf "%s\\n" "$BASE_IMAGES_UPSTREAM" "${BASE_IMAGES[@]}"\n'
+        fail = shell_region(source, "example_fail")
+        parser = shell_region(source, "Read Dockerfile base images")
+        snippet = fail + "\n" + parser + '\nprintf "%s\\n" "$BASE_IMAGES_UPSTREAM" "${BASE_IMAGES[@]}"\n'
         self.assertNotIn("dotnet/", snippet, "the helper must not restate an image name")
         examples = [WEBSITE / "components/frontend/website/Dockerfile",
                     TEXT_TO_SQL / "components/frontend/text-to-sql-ui/Dockerfile"]
@@ -532,7 +614,7 @@ class ExampleConsistency(unittest.TestCase):
                     env = dict(os.environ, PATH=str(fixture) + os.pathsep + os.environ["PATH"],
                                USER="interactive", SUDO_USER=sudo_user, FIXTURE=str(fixture),
                                FIXTURE_HOME=home, GETENT_FAIL="1" if failure else "0")
-                    snippet = "set -euo pipefail\n" + guest_user_region(WORKLOADS[0]) + '\nprintf "%s\\n%s\\n" "$REAL_USER" "$REAL_HOME"\n'
+                    snippet = "set -euo pipefail\n" + shell_region(read_source(WORKLOADS[0]), "Resolve guest user") + '\nprintf "%s\\n%s\\n" "$REAL_USER" "$REAL_HOME"\n'
                     result = subprocess.run([BASH, "-c", snippet], cwd=fixture, env=env, capture_output=True, text=True)
                     self.assertEqual(result.returncode, expected_exit, result.stderr)
                     self.assertEqual(read_source(fixture / "username"), sudo_user or "interactive")

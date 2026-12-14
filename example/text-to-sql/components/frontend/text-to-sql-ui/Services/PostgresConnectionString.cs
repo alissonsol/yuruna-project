@@ -6,7 +6,7 @@ using Npgsql;
 namespace TextToSqlUi.Services;
 
 // Chooses the PostgreSQL connection string. The repository holds no credential:
-// the read-only role gets a new password for each deployment, so a connection
+// the read-only agent role gets a new password for each deployment, so a connection
 // with no source for one fails at startup instead of falling back to a value
 // that anyone who reads the repository already knows.
 internal static class PostgresConnectionString

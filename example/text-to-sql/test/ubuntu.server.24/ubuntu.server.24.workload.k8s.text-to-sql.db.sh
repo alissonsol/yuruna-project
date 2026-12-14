@@ -1,10 +1,9 @@
 #!/bin/bash
-# Version: 2026.12.11
+# Version: 2026.12.13
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 4249dfed-2f1f-40bf-b2f9-d7c3cdd04860
 # --- REGION: Initialize environment
-# See https://yuruna.link/42e220c4-0009
 set -euo pipefail
 
 export DEBIAN_FRONTEND=noninteractive
@@ -21,7 +20,9 @@ if [ -z "$REAL_HOME" ]; then
     echo "ERROR: no home directory found for guest user ${REAL_USER}." >&2
     exit 1
 fi
+
 # --- REGION: Configuration
+# See https://yuruna.link/4286c679-0008
 SCHEMA_SQL="$REAL_HOME/yuruna/project/example/text-to-sql/db/schema.sql"
 DBNAME="yuruna_demo"
 APP_ROLE="yuruna_agent_ro"
@@ -81,9 +82,10 @@ set_app_role_password() {
 }
 
 # --- REGION: app_role_tcp_login
-# Authenticates over TCP as the app role with the copy the workload step will
-# read, so a stale or unreadable copy fails here instead of inside the pod. -w
-# keeps psql from prompting on the console when the password turns out empty.
+# Authenticates over TCP as the read-only agent role with the copy the
+# workload step will read, so a stale or unreadable copy fails here instead
+# of inside the pod. -w keeps psql from prompting on the console when the
+# password turns out empty.
 app_role_tcp_login() {
   local host="$1" pw='' ok=false
   xtrace_off
@@ -107,8 +109,8 @@ fi
 # --- REGION: Configure PostgreSQL
 echo ""
 echo -e "\e[1;36m==== configure PostgreSQL cluster (ssl off, listen, pg_hba) ====\e[0m"
-# The DataServer/pod reaches PostgreSQL over the node network, so DB-socket TLS
-# is moot -- force ssl off so the 0-byte snakeoil cert can't wedge startup.
+# An empty guest certificate can prevent this demo cluster from starting.
+# See https://yuruna.link/4286c679-0008
 if grep -qE '^[[:space:]]*ssl[[:space:]]*=[[:space:]]*on' "$PGCONF"; then
   sudo sed -i 's/^[[:space:]]*ssl[[:space:]]*=[[:space:]]*on/ssl = off/' "$PGCONF"
   echo "  ssl = off"
@@ -174,8 +176,9 @@ sudo -u postgres psql -v ON_ERROR_STOP=1 -d "$DBNAME" -f - \
   < "$(dirname "$SCHEMA_SQL")/test-agent-permissions.sql" >/dev/null
 echo "  schema loaded into $DBNAME"
 
-# schema.sql creates the app role without a password, and only when it is
-# absent. Every run sets a new password, so a role that pre-existed gets one too.
+# schema.sql creates the read-only agent role without a password, and only
+# when it is absent. Every run sets a new password, so a role that pre-existed
+# gets one too.
 set_app_role_password
 
 # --- REGION: Verify database access

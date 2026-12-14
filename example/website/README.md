@@ -1,6 +1,6 @@
 <a id="42916cfc-0001"></a>
 
-# Yuruna Website Example
+# Yuruna website example
 
 A simple .NET C# website container deployed to Kubernetes.
 
@@ -32,8 +32,10 @@ the three-phase model and CLI entry points.
   `${env:contextName}.frontendIp`, `${env:contextName}.hostname`.
 - **Components** -- a .NET C# website Docker image and the NGINX Ingress
   Controller ([Helm chart](https://kubernetes.github.io/ingress-nginx/deploy/#using-helm)).
-- **Workloads** -- frontend/website and NGINX ingress routing traffic to
-  the website.
+- **Workloads** -- the website front end and NGINX ingress. The
+  website ingress TLS Secret (`website-tls-secret`) protects traffic to the
+  ingress. The website pod TLS Secret (`website-pod-cert`) provides the
+  certificate for the application inside the pod.
 
 <a id="42916cfc-0004"></a>
 
@@ -80,6 +82,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.11
+Last review: 2026.12.13
 
 Back to [yuruna-project](../../README.md) - [Yuruna](https://yuruna.com)

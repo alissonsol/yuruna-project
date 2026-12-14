@@ -7,11 +7,10 @@
     ViewData["Title"] = "Schema";
 }
 
-<h1>Schema catalog</h1>
+<h1>Schema</h1>
 <p class="muted">
-  This is what the schema retriever indexes at build time -- table comments,
-  columns, FK edges. Scaling to 1000+ tables starts here: only the relevant
-  slice ever goes into the LLM prompt.
+  The schema retriever indexes table comments, column names and foreign keys.
+  Only the schema excerpt relevant to the question goes into the model prompt.
 </p>
 
 @foreach (var t in Model.Tables)
@@ -23,7 +22,7 @@
       <p class="muted">@t.Comment</p>
     }
     <table class="schema-cols">
-      <thead><tr><th>Column</th><th>Type</th><th>Null?</th><th>Notes</th></tr></thead>
+      <thead><tr><th>Column</th><th>Type</th><th>Nullable</th><th>Notes</th></tr></thead>
       <tbody>
         @foreach (var c in t.Columns)
         {
@@ -39,7 +38,7 @@
     @if (t.FkOut.Count > 0)
     {
       <div class="fk-list">
-        <strong>FK out:</strong>
+        <strong>Outgoing FKs</strong>
         @foreach (var (n, e) in t.FkOut)
         {
           <span class="fk-pill">@e &rarr; @n</span>

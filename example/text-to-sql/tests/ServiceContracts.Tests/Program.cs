@@ -103,6 +103,10 @@ foreach (var (mode, retryRateLimit, kind, status, spendsBudget) in new[]
     {
         Check(failure.Attempts == 1 && handler.Calls == 1 && watch.Elapsed < TimeSpan.FromSeconds(2), $"{mode} was retried");
         Check(raised.Message.Contains(status.ToString()), $"{mode} message lost the status");
+        var label = status == 429 ? "Rate limit exceeded" : "HTTP error";
+        var code = status == 429 ? "rate-limit" : "http-status";
+        Check(raised.Message.Contains(label) && failure.LastErrorText == $"{code} {status}",
+            $"{mode} must give the operator a clear message and keep the diagnostic code");
     }
     var text = raised + failure.ToString();
     Check(!text.Contains("secret") && !text.Contains("querysecret"), $"{mode} leaked URL credentials");
@@ -167,7 +171,7 @@ var cultureBefore = System.Globalization.CultureInfo.CurrentUICulture;
 foreach (var tag in new[] { "en-US", "pt-BR", "zh-CN", "he-IL" })
 {
     System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(tag);
-    foreach (var key in new[] { "InvalidDecision", "RetryDeadline", "PlanMissing", "PlanRowsInvalid", "ApiError", "ParseError" })
+    foreach (var key in new[] { "InvalidDecision", "RetryDeadline", "PlanMissing", "PlanRowsInvalid", "ApiError", "RateLimitExceeded", "ParseError" })
         Check(!string.IsNullOrWhiteSpace(ServiceMessages.Get(key, "503", "fixture", "timeout", "anthropic")), "Missing localized service message");
     if (tag != "en-US") Check(ServiceMessages.Get("InvalidDecision") != "Model response has an invalid SQL/refusal decision.", "Translation fell back to English");
     // Every locale reports the attempts, elapsed time, last error and dependency the retry loop learned.
@@ -240,7 +244,7 @@ foreach (var (client, dependency, host) in new (ILlmClient, string, string)[]
         Check(PostgresConnectionString.Resolve(blank, configured, "pw") == configured, "A blank environment value must count as unset");
         Check(new NpgsqlConnectionStringBuilder(PostgresConnectionString.Resolve(blank, blank, "pw")).Host == "localhost", "A blank configuration value must count as unset");
     }
-    // The password alone selects the read-only role on localhost and survives any character in it, so a
+    // The password alone selects the read-only agent role on localhost and survives any character in it, so a
     // password cannot add or replace connection keywords.
     foreach (var password in new[] { "plain", "semi;colon", "equals=sign", "it's", "say \"hi\"", "two words", " padded ", "a;b=c'd \"e\" f",
         "x;Host=elsewhere;Username=postgres", "Password=other", "100%\\{}" })

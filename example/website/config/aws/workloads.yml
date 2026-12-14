@@ -33,7 +33,8 @@ workloads:
 - context: "yrn42website-aws"
   variables:
     _hostname: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.hostname\"))"
-    _frontendIp: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIp\"))"
+    _frontendIP: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIp\"))"
+  # --- REGION: deployments
   deployments:
     # Uninstall previous workloads: idempotent. Remove only what this
     # configuration installs, and give every namespace delete a deadline.
@@ -78,4 +79,4 @@ workloads:
     - shell: 'Write-Information "-- Waiting: kubectl wait --for=condition=Ready pods --all --all-namespaces"'
     - kubectl: "wait --for=condition=Ready pods --all --all-namespaces"
     - shell: 'Write-Information "-- Check containers started: kubectl get pods --all-namespaces"'
-    - shell: "Write-Information \">>    Test: curl -k -v http://${env:_frontendIp} -H 'Host: ${env:websiteHost}'\""
+    - shell: "Write-Information \">>    Test: curl -k -v http://${env:_frontendIP} -H 'Host: ${env:websiteHost}'\""

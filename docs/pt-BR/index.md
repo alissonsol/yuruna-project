@@ -15,11 +15,11 @@ alterado por uma tradução.
 
 | Português | Original em inglês |
 |---|---|
-| [yuruna-project](README.md) | [`README.md`](../../README.md) |
+| [Repositório do projeto Yuruna](README.md) | [`README.md`](../../README.md) |
 | [Modelo de projeto](template/README.md) | [`template/README.md`](../../template/README.md) |
 | [Exemplos](example/README.md) | [`example/README.md`](../../example/README.md) |
-| [Exemplo: website](example/website/README.md) | [`example/website/README.md`](../../example/website/README.md) |
-| [Exemplo: text-to-sql](example/text-to-sql/README.md) | [`example/text-to-sql/README.md`](../../example/text-to-sql/README.md) |
+| [Exemplo de site do Yuruna](example/website/README.md) | [`example/website/README.md`](../../example/website/README.md) |
+| [Yuruna Text-to-SQL](example/text-to-sql/README.md) | [`example/text-to-sql/README.md`](../../example/text-to-sql/README.md) |
 
 A documentação do framework tem seu próprio conjunto traduzido, no
 repositório `yuruna`, em `docs/pt-BR/`.
@@ -41,6 +41,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.11
+Última revisão: 2026.12.13
 
 Voltar para [Yuruna](https://yuruna.com)

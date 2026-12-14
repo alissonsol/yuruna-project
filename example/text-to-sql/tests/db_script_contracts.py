@@ -20,6 +20,7 @@ NODE_IP = '10.0.0.5'
 DEMO_PASSWORD = 'agent_demo_' + 'password'
 
 
+# --- REGION: find_bash
 def find_bash():
     """Git's usr/bin bash on Windows, never the bin/bash.exe wrapper, which puts the real
     /usr/bin ahead of the fixture directory so that fixture commands lose to the real ones."""
@@ -40,6 +41,7 @@ def find_bash():
 BASH = os.environ.get('DB_SCRIPT_BASH') or find_bash()
 
 
+# --- REGION: msys
 def msys(path):
     """Spelling of a path that scripts can use under Git Bash, where C:/x is /c/x. A drive
     colon would also break the script's own cut -d: on the passwd line."""
@@ -114,6 +116,7 @@ exec "$@"
 }
 
 
+# --- REGION: Sandbox
 class Sandbox:
     """A disposable root, a copy of the script confined to it, and the logs the fixtures write."""
 
@@ -185,6 +188,7 @@ class Sandbox:
         return self.sidecar.read_bytes().decode('utf-8')
 
 
+# --- REGION: StandardRuns
 class StandardRuns(unittest.TestCase):
     """Two ordinary runs in one root: the second is the rerun against a role that already exists."""
 
@@ -263,6 +267,7 @@ class StandardRuns(unittest.TestCase):
         self.assertNotIn(DEMO_PASSWORD, loaded)
 
 
+# --- REGION: OtherScenarios
 class OtherScenarios(unittest.TestCase):
     def test_a_sidecar_that_pre_existed_is_replaced_not_appended(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -363,6 +368,7 @@ class OtherScenarios(unittest.TestCase):
             self.assertFalse(box.sidecar.exists())
 
 
+# --- REGION: CommittedFiles
 class CommittedFiles(unittest.TestCase):
     def test_the_schema_creates_the_role_without_a_password_and_keeps_the_hardening(self):
         text = SCHEMA.read_text(encoding='utf-8')

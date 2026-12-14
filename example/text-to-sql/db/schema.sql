@@ -1,17 +1,10 @@
 -- LICENSEURI https://yuruna.link/license
 -- Copyright (c) 2019-2026 by Alisson Sol et al.
 -- GUID: 427b6459-4d00-4467-b121-d9bffa98c24a
--- Yuruna Text-to-SQL example schema: a small SaaS-style subscriptions
--- warehouse with intentionally diverse table sizes, a deliberate naming
--- mismatch, and a FK graph that exercises schema retrieval.
---
--- Load into a disposable demo database as its owner:
---    psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d yuruna_demo -f schema.sql
---
--- The deep-dive notes are kept inline as COMMENT ON ... so the schema
--- retriever has real prose to embed (mirrors what a production warehouse
--- catalog looks like).
+-- Run as the owner of a disposable demo database. This replaces the example tables.
+-- See https://yuruna.link/4286c679-0003
 
+-- --- REGION: Reset example tables
 DROP TABLE IF EXISTS churn_event       CASCADE;
 DROP TABLE IF EXISTS invoice           CASCADE;
 DROP TABLE IF EXISTS subscription      CASCADE;
@@ -27,8 +20,8 @@ CREATE TABLE geography (
     region        TEXT      NOT NULL,           -- EMEA, AMER, APAC, LATAM
     country_name  TEXT      NOT NULL
 );
-COMMENT ON TABLE  geography IS 'Country reference with macro region (EMEA, AMER, APAC, LATAM).';
-COMMENT ON COLUMN geography.region IS 'Macro sales region. Use this column for "EMEA / AMER / APAC / LATAM" filters.';
+COMMENT ON TABLE  geography IS 'Country reference with sales region (EMEA, AMER, APAC, LATAM).';
+COMMENT ON COLUMN geography.region IS 'Sales region. Use this column for "EMEA / AMER / APAC / LATAM" filters.';
 
 CREATE TABLE acquisition_channel (
     channel_id    SERIAL PRIMARY KEY,
@@ -39,14 +32,11 @@ COMMENT ON TABLE  acquisition_channel IS 'How customers found us: Organic, Paid 
 
 CREATE TABLE plan_tier (
     tier_id       SERIAL PRIMARY KEY,
-    -- NOTE: "tier_code" was renamed from "plan_code" in 2026-Q1 and this is
-    -- the naming-mismatch trap that the agent must navigate. A user asking
-    -- "by plan tier" should land on plan_tier.tier_code, not a fictional
-    -- subscription.plan_tier column.
+    -- Questions about plan tiers use this code after joining on tier_id.
     tier_code     TEXT      NOT NULL UNIQUE,    -- "Starter", "Pro", "Enterprise"
     monthly_usd   NUMERIC(10,2) NOT NULL
 );
-COMMENT ON TABLE  plan_tier IS 'Pricing tier dimension. tier_code values: Starter, Pro, Enterprise.';
+COMMENT ON TABLE  plan_tier IS 'Plan tier table for pricing. tier_code values: Starter, Pro, Enterprise.';
 COMMENT ON COLUMN plan_tier.tier_code IS 'Plan tier code. RENAMED 2026-Q1 from plan_code -> tier_code.';
 
 -- --- REGION: Core entities
@@ -59,8 +49,8 @@ CREATE TABLE customer (
     channel_id    INT       NOT NULL REFERENCES acquisition_channel(channel_id),
     signed_up_at  TIMESTAMPTZ NOT NULL
 );
-COMMENT ON TABLE  customer IS 'Customer (B2B account). One row per company. PII columns: email.';
-COMMENT ON COLUMN customer.email IS 'PII -- the agent role cannot select this column.';
+COMMENT ON TABLE  customer IS 'One row per B2B customer. The account email is PII.';
+COMMENT ON COLUMN customer.email IS 'PII -- the read-only agent role cannot select this column.';
 
 CREATE TABLE subscription (
     subscription_id  SERIAL PRIMARY KEY,
@@ -86,7 +76,7 @@ CREATE TABLE churn_event (
     happened_at      DATE      NOT NULL,
     reason_code      TEXT      NULL              -- "price", "missing-feature", "competitor", "consolidation"
 );
-COMMENT ON TABLE  churn_event IS 'One row per cancellation. Use this table to compute churn rate. Join via subscription_id.';
+COMMENT ON TABLE  churn_event IS 'One row per subscription cancellation. Use this table to compute churn rate. Join via subscription_id.';
 
 -- --- REGION: Indexes
 CREATE INDEX idx_subscription_tier        ON subscription(tier_id);
@@ -189,12 +179,9 @@ JOIN geography             g  ON g.geo_id     = c.geo_id
 JOIN acquisition_channel   ch ON ch.channel_id = c.channel_id
 WHERE s.canceled_at IS NULL;
 
--- --- REGION: Roles for the action-gating layer
--- A read-only role the .NET app connects as. The agent NEVER connects as
--- the schema owner. This is what action-gating looks like at the DB layer.
--- The role is created without a password, so this file carries no credential.
+-- --- REGION: Read-only agent role
+-- The application connects as this read-only agent role. Setup supplies its password.
 -- See https://yuruna.link/4286c679-0003
-
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'yuruna_agent_ro') THEN

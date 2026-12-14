@@ -1,6 +1,8 @@
 <a id="4255e584-0001"></a>
 
-# yuruna-project
+<a id="yuruna-project"></a>
+
+# Repositório do projeto Yuruna
 
 Repositório de projetos do [Yuruna](https://github.com/alissonsol/yuruna):
 contém os recursos, componentes, cargas de trabalho e sequências de
@@ -11,13 +13,12 @@ possam ser versionados e compartilhados de forma independente.
 
 ## Estrutura
 
-- [template/](../../template/) -- estrutura de pastas para iniciar um novo
-  projeto (resources / components / workloads / config).
+- [template/](../../template/) -- modelo de projeto (resources / components / workloads / config).
 - [example/](../../example/) -- exemplos de ponta a ponta que exercitam o
   framework em nuvens reais. Veja [Exemplos do Yuruna ...](../../example/README.md).
-  - [example/website/](../../example/website/) -- contêiner de site em .NET C#
+  - [Exemplo de site do Yuruna](../../example/website/) -- contêiner de site em .NET C#
     implantado no Kubernetes em localhost, Azure ou AWS.
-  - [example/text-to-sql/](../../example/text-to-sql/) -- **Versão inicial.**
+  - [Yuruna Text-to-SQL](../../example/text-to-sql/) -- **Versão inicial.**
     Text-to-SQL agêntico somente leitura em ASP.NET Core + PostgreSQL.
     Roda localmente e implanta pelo modelo completo de três fases do
     Yuruna; o Claude é ativado quando `ANTHROPIC_API_KEY` está definida,
@@ -36,12 +37,12 @@ do framework. Grave os arquivos editados com
 `[System.Text.UTF8Encoding]::new($false)`.
 
 - Declarações de software, formatos de inventário e manutenção automática: [Lista de materiais de software](../sbom/README.md).
-- Idiomas e campos traduzidos do projeto: [Texto exibido do projeto](../globalization.md). Português (Brasil): [documentos traduzidos](index.md).
+- Idiomas e campos traduzidos do projeto: [Texto exibido](../globalization.md). Português (Brasil): [documentos traduzidos](index.md).
 - Terminologia do framework: [Linha de base, Configuração, Implementação e Telemetria](https://yuruna.link/42fa6f45-0041). As declarações do projeto descrevem a Configuração; o comportamento em execução descreve a Implementação; os resultados coletados são Telemetria. As linhas de base de snapshots mantêm seu significado existente.
 - [Arquitetura](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md) do framework
 - Conectividade e configuração: [Soluções alternativas e FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md)
 - Contribuindo: [CONTRIBUTING.md](https://github.com/alissonsol/yuruna/blob/main/CONTRIBUTING.md)
-- Hook de commit: o arquivo versionado `tools/githooks/pre-commit` verifica os arquivos preparados para commit segundo o contrato de metadados de fonte do framework, cria rascunhos de tradução para novos textos exibidos do projeto e atualiza as SBOMs. Ele só é executado em um clone que o habilitou uma vez com `git config core.hooksPath tools/githooks`; os scripts de instalação do framework habilitam apenas o hook do checkout do framework.
+- Hook de commit: o arquivo versionado `tools/githooks/pre-commit` verifica os arquivos preparados para commit segundo o contrato de metadados de fonte do framework, cria rascunhos de tradução para novos textos exibidos e atualiza as SBOMs. Ele só é executado em um clone que o habilitou uma vez com `git config core.hooksPath tools/githooks`; os scripts de instalação do framework habilitam apenas o hook do checkout do framework.
 - Segurança: [SECURITY.md](https://github.com/alissonsol/yuruna/blob/main/SECURITY.md)
 
 O hook de commit encontra a verificação de metadados de fonte e o gerador de
@@ -49,7 +50,7 @@ rascunhos de tradução no checkout do framework ao lado deste repositório, ou
 por meio de `YURUNA_FRAMEWORK_ROOT`. Sem esse checkout, ele ignora os dois,
 avisa que os metadados não foram verificados e permite o commit. Problemas nos
 metadados bloqueiam o commit; a geração de rascunhos apenas emite avisos.
-Textos exibidos do projeto novos ou alterados recebem rascunhos nos idiomas
+Textos exibidos novos ou alterados recebem traduções automáticas nos idiomas
 que o manifesto do framework marca como suportados. A opção `-Fill` do gerador
 também preenche os idiomas planejados.
 
@@ -59,6 +60,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.11
+Última revisão: 2026.12.13
 
 Voltar para [Yuruna](https://yuruna.com)

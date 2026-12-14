@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.11
+.VERSION 2026.12.13
 .GUID 4225b001-c90f-4210-ba9a-b5d1da7ee415
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -16,6 +16,17 @@ $ErrorActionPreference = 'Stop'
 $module = Import-Module (Join-Path $PSScriptRoot 'Example.Build.psm1') -Force -PassThru
 $root = Split-Path -Parent $PSScriptRoot
 
+# --- REGION: Verify the Docker command timeout
+& $module {
+    $parameters = (Get-Command Invoke-BoundedDocker).Parameters
+    if (-not $parameters.ContainsKey('DockerCommandTimeoutSeconds') -or
+        $parameters.ContainsKey('TimeoutSeconds') -or
+        $parameters['DockerCommandTimeoutSeconds'].Aliases -contains 'StallSeconds') {
+        throw 'The execution and capture budget requires one Docker command timeout in seconds.'
+    }
+}
+
+# --- REGION: Verify chart metadata
 # Helm requires a three-component SemVer core even when the application uses a
 # four-component same-day CalVer patch. This check must run when helm is absent.
 $releaseVersion = [IO.File]::ReadAllText((Join-Path $root 'VERSION')).Trim()
@@ -43,6 +54,7 @@ foreach ($chartFile in @(
     }
 }
 
+# --- REGION: Verify cache discovery
 & $module {
     $ambientProxy = [Environment]::GetEnvironmentVariable('http_proxy')
     $fixture = Join-Path ([IO.Path]::GetTempPath()) ('yuruna-cache-discovery-' + [guid]::NewGuid().ToString('N'))
@@ -90,6 +102,7 @@ foreach ($chartFile in @(
     }
 }
 
+# --- REGION: Verify base image seeding
 & $module {
     # The Dockerfile is the only source of the base-image identity.
     $dockerfiles = Join-Path ([IO.Path]::GetTempPath()) ('yuruna-dockerfile-base-' + [guid]::NewGuid().ToString('N'))
@@ -146,8 +159,8 @@ foreach ($chartFile in @(
     }
     # --- REGION: Invoke-BoundedDocker
     function Invoke-BoundedDocker {
-        param([int]$TimeoutSeconds, [string[]]$DockerArgs)
-        if ($TimeoutSeconds -ne 300) { throw 'Seed command lost its deadline' }
+        param([int]$DockerCommandTimeoutSeconds, [string[]]$DockerArgs)
+        if ($DockerCommandTimeoutSeconds -ne 300) { throw 'Seed command lost its deadline' }
         $script:Calls.Add(($DockerArgs -join ' '))
         if ($DockerArgs[0] -eq 'push') { return $script:PushExit }
         if ($DockerArgs[0] -eq 'pull' -and $DockerArgs[1] -like 'cache.test:5000/*') { return $script:PullExit }
@@ -180,6 +193,19 @@ foreach ($chartFile in @(
         throw 'A push refused while the registry answers must name insecure-registries, not ask about the container'
     }
     $script:PushExit = 0
+    # --- REGION: Verify local image selection
+    # A tag that differs only in case may identify a different build.
+    $caseDockerfile = Join-Path $dockerfiles 'case.Dockerfile'
+    [IO.File]::WriteAllText($caseDockerfile, "ARG REGISTRY=registry.test/`nFROM `${REGISTRY}base:RC`n")
+    foreach ($local in 'base:rc', 'cache.test/base:rc') {
+        $script:LocalImage = $local
+        $script:Calls.Clear()
+        if ((Invoke-ExampleBaseImageSeed -DockerfilePath $caseDockerfile) -ne 0 -or
+            $script:Calls -cnotcontains 'pull registry.test/base:RC') {
+            throw "Seeding base:RC with $local on disk must pull the exact tag. Calls: $($script:Calls -join ', ')"
+        }
+    }
+    # --- REGION: Verify base image pulls
     $script:LocalImage = ''
     $script:Calls.Clear()
     if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:SdkDockerfile) -ne 0 -or
@@ -209,7 +235,7 @@ foreach ($chartFile in @(
     Remove-Item -LiteralPath $dockerfiles -Recurse -Force
 }
 
-# The ambient values would change what these tests prove; both are restored in the finally.
+# --- REGION: Preserve environment
 $ambient = @{}
 foreach ($name in 'ASPNETCORE_Kestrel__Certificates__Default__Password', 'YURUNA_EXAMPLE_SELF_SIGNED_CERT', 'PATH', 'USERPROFILE', 'HOME',
     'KUBECTL_LOG', 'KUBECTL_STDIN', 'KUBECTL_EXIT', 'DOCKER_ENV_LOG', 'DOCKER_CALL_LOG', 'YURUNA_TEST_PFX_PASSWORD') {
@@ -221,7 +247,7 @@ try {
     [Environment]::SetEnvironmentVariable('ASPNETCORE_Kestrel__Certificates__Default__Password', $null)
     [Environment]::SetEnvironmentVariable('YURUNA_EXAMPLE_SELF_SIGNED_CERT', $null)
 
-    # Certificate Secret: behavior in the module, with kubectl replaced by a recorder.
+    # --- REGION: Verify certificate Secret helper
     & $module {
         param($fixture)
         # The seed fixtures above shadow the automatic exit code with a module-scope variable;
@@ -249,8 +275,10 @@ try {
             return [Security.Cryptography.X509Certificates.X509Certificate2]::new($Bytes, $Unlock, $flags)
         }
         # --- REGION: Invoke-Scenario
-        # Runs the Secret function and returns its exit code, every other stream as one text, and the Secret it sent.
         function Invoke-Scenario {
+            <# .SYNOPSIS
+                Run the Secret helper and collect its exit code, output, kubectl calls, and submitted Secret.
+            #>
             param([hashtable]$Arguments)
             $script:Calls.Clear()
             $script:Stdin = $null
@@ -282,7 +310,7 @@ try {
             throw "Unexpected kubectl calls: $($run.Calls)"
         }
         $secret = $run.Secret
-        if ($secret.kind -ne 'Secret' -or $secret.type -ne 'Opaque' -or $secret.metadata.name -ne 'fixture-pod-cert' -or $secret.metadata.namespace -ne 'fixture-ns') {
+        if ($secret.apiVersion -ne 'v1' -or $secret.kind -ne 'Secret' -or $secret.type -ne 'Opaque' -or $secret.metadata.name -ne 'fixture-pod-cert' -or $secret.metadata.namespace -ne 'fixture-ns') {
             throw 'The Secret lost its identity'
         }
         if (((@($secret.data.PSObject.Properties.Name) | Sort-Object) -join ',') -ne 'aspnetapp.pfx,password') {
@@ -298,7 +326,7 @@ try {
         $rejected = $false
         try { Open-Pfx -Bytes $pfx -Unlock 'password' | Out-Null } catch { $rejected = $true }
         if (-not $rejected) { throw 'The Secret PFX must not open with the legacy literal password' }
-        Assert-NoLeak -Result $run -Forbidden @($generated, $secret.data.'aspnetapp.pfx') -Scenario 'Self-signed Secret'
+        Assert-NoLeak -Result $run -Forbidden @($generated, $secret.data.password, $secret.data.'aspnetapp.pfx') -Scenario 'Self-signed Secret'
 
         # Each deployment gets its own password.
         $again = Invoke-Scenario @{ Namespace = 'fixture-ns'; SecretName = 'fixture-pod-cert'; SelfSigned = $true }
@@ -320,7 +348,7 @@ try {
         $rejected = $false
         try { Open-Pfx -Bytes ([Convert]::FromBase64String($run.Secret.data.'aspnetapp.pfx')) -Unlock $sourcePassword | Out-Null } catch { $rejected = $true }
         if (-not $rejected) { throw 'The Secret PFX must not open with the developer password' }
-        Assert-NoLeak -Result $run -Forbidden @($sourcePassword, $reprotected) -Scenario 'Developer certificate Secret'
+        Assert-NoLeak -Result $run -Forbidden @($sourcePassword, $reprotected, $run.Secret.data.password, $run.Secret.data.'aspnetapp.pfx') -Scenario 'Developer certificate Secret'
 
         # A file exported without a password needs no variable.
         $plainPath = Join-Path $fixture 'passwordless.pfx'
@@ -352,8 +380,10 @@ try {
             return ($candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1)
         }
         # --- REGION: Export-GuestStylePfx
-        # The Ubuntu provisioning script's two commands; the password reaches openssl through the environment.
         function Export-GuestStylePfx {
+            <# .SYNOPSIS
+                Reproduce the Ubuntu guest certificate export with the password in the OpenSSL environment.
+            #>
             param([string]$Openssl, [string]$Directory, [string]$Unlock)
             $key = Join-Path $Directory 'aspnetapp.key'
             $crt = Join-Path $Directory 'aspnetapp.crt'
@@ -368,8 +398,10 @@ try {
             return $pfx
         }
         # --- REGION: Assert-PasswordAccepted
-        # Opens through the component phase check and through the Secret step, and carries the certificate into the Secret.
         function Assert-PasswordAccepted {
+            <# .SYNOPSIS
+                Verify that both deployment phases open the certificate and the Secret retains it.
+            #>
             param([string]$Path, [string]$Thumbprint, [string[]]$Forbidden, [string]$Scenario)
             Assert-ExampleDevelopmentCertificate -CertificatePath $Path
             $run = Invoke-Scenario @{ Namespace = 'fixture-ns'; SecretName = 'fixture-pod-cert'; CertificatePath = $Path }
@@ -381,9 +413,10 @@ try {
             Assert-NoLeak -Result $run -Forbidden (@($generated) + $Forbidden) -Scenario $Scenario
         }
         # --- REGION: Assert-PasswordRefused
-        # Stops both steps before anything reaches the cluster. The message names the variable and the file, and says
-        # which of them supplied the password that failed ($Source is the sentence it must contain).
         function Assert-PasswordRefused {
+            <# .SYNOPSIS
+                Verify that both phases reject the password before calling kubectl and identify its source.
+            #>
             param([string]$Path, [string[]]$Forbidden, [string]$Scenario, [string]$Source)
             $sidecar = "$Path.password"
             $failure = ''
@@ -528,7 +561,7 @@ try {
         $source.Dispose()
     } $fixture
 
-    # Certificate Secret: the wrapper script, with a real native kubectl stand-in.
+    # --- REGION: Prepare kubectl stand-in
     $stubDirectory = Join-Path $fixture 'stub'
     $null = [IO.Directory]::CreateDirectory($stubDirectory)
     $stubLog = Join-Path $fixture 'kubectl.log'
@@ -545,6 +578,7 @@ try {
     [Environment]::SetEnvironmentVariable('KUBECTL_LOG', $stubLog)
     [Environment]::SetEnvironmentVariable('KUBECTL_STDIN', $stubStdin)
     [Environment]::SetEnvironmentVariable('YURUNA_EXAMPLE_SELF_SIGNED_CERT', '1')
+    # --- REGION: Verify certificate Secret script
     $wrapperText = foreach ($component in 'example/website/components/frontend/website', 'example/text-to-sql/components/frontend/text-to-sql-ui') {
         [IO.File]::ReadAllText((Join-Path $root "$component/create-cert-secret.ps1")) -replace '(?m)^\.GUID .*$', '.GUID ID'
     }
@@ -569,9 +603,8 @@ try {
     [Environment]::SetEnvironmentVariable('PATH', $ambient['PATH'])
     [Environment]::SetEnvironmentVariable('YURUNA_EXAMPLE_SELF_SIGNED_CERT', $null)
 
-    # The developer run scripts hand the password to Docker by name. With the variable unset they take it from the
-    # password file beside the PFX, for that run only. A docker stand-in records its calls and the value its
-    # environment held; the batch launcher must call a .cmd stand-in and resume after it returns.
+    # --- REGION: Verify development launchers
+    # See https://yuruna.link/42e220c4-0010
     $passwordName = 'ASPNETCORE_Kestrel__Certificates__Default__Password'
     $devHome = Join-Path $fixture 'developer profile'
     $devHttps = Join-Path $devHome '.aspnet/https'
@@ -675,7 +708,7 @@ exit 0
         [Environment]::SetEnvironmentVariable($passwordName, [NullString]::Value)
     }
 
-    # A copied build context must resolve its helper without the repository.
+    # --- REGION: Verify standalone build context
     $context = Join-Path $fixture 'exported context'
     $null = [IO.Directory]::CreateDirectory($context)
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Example.Build.psm1') -Destination $context
@@ -690,7 +723,7 @@ exit 0
     if (-not $failed) { throw 'A copied context must still stop on a missing certificate' }
     Remove-Module $exported
 
-    # Nothing that ships may carry key material or a literal certificate password.
+    # --- REGION: Verify build context excludes secrets
     # This script spells out the patterns it looks for, so it is the one file left out of the scan.
     $ignoredFolder = '[\\/](bin|obj|node_modules|\.yuruna|\.git)[\\/]'
     $scanned = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force |
@@ -717,7 +750,7 @@ exit 0
         if ($tracked.Count -gt 0) { throw "Tracked key material: $($tracked -join ', ')" }
     }
 
-    # The deployment order and the chart agree on the Secret.
+    # --- REGION: Verify workload declarations
     $deployments = @(
         @{ Config = 'example/website/config/localhost/workloads.yml'; Chart = 'frontend/website'; Variable = 'websitePodCertSecret'; Component = 'website' },
         @{ Config = 'example/website/config/azure/workloads.yml'; Chart = 'frontend/website'; Variable = 'websitePodCertSecret'; Component = 'website' },
@@ -734,8 +767,11 @@ exit 0
             $steps = @($workloads.workloads[0].deployments)
             $chartIndex = [array]::FindIndex($steps, [Predicate[object]] { param($step) $step.chart -eq $deployment.Chart })
             $secretIndex = [array]::FindIndex($steps, [Predicate[object]] { param($step) $step.shell -like '*create-cert-secret.ps1*' })
+            $namespaceIndex = [array]::FindIndex($steps, [Predicate[object]] { param($step) $step.kubectl -like 'create namespace*' })
             if ($chartIndex -lt 0) { throw "$($deployment.Config) no longer installs $($deployment.Chart)" }
-            if ($secretIndex -lt 0 -or $secretIndex -gt $chartIndex) { throw "$($deployment.Config) must create the certificate Secret before installing the chart" }
+            if ($namespaceIndex -lt 0 -or $secretIndex -le $namespaceIndex -or $secretIndex -ge $chartIndex) {
+                throw "$($deployment.Config) must create the certificate Secret after the namespace and before installing the chart"
+            }
             if ($steps[$secretIndex].shell -notlike "*components/frontend/$($deployment.Component)/create-cert-secret.ps1*" -or
                 $steps[$secretIndex].shell -notlike "*-SecretName `${env:$($deployment.Variable)}*" -or
                 $steps[$secretIndex].shell -notlike '*-Namespace ${env:namespace}*') {
@@ -749,7 +785,7 @@ exit 0
         Write-Warning 'powershell-yaml is not installed; the workloads.yml ordering check was skipped.'
     }
 
-    # The rendered workloads read the Secret and hold no password.
+    # --- REGION: Verify rendered charts
     if ($yaml -and (Get-Command helm -ErrorAction SilentlyContinue)) {
         $charts = @(
             @{ Path = 'example/website/workloads/frontend/website'; Name = 'website'; Variable = 'websitePodCertSecret'; Secret = 'website-pod-cert'
@@ -792,6 +828,7 @@ exit 0
         Write-Warning 'helm or powershell-yaml is not installed; the rendered-chart checks were skipped.'
     }
 } finally {
+    # --- REGION: Restore environment
     # Only a null string removes a variable; $null would leave it defined and empty.
     foreach ($name in $ambient.Keys) { [Environment]::SetEnvironmentVariable($name, $(if ($null -eq $ambient[$name]) { [NullString]::Value } else { $ambient[$name] })) }
     Remove-Module $module -ErrorAction SilentlyContinue

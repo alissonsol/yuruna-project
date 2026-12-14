@@ -1,6 +1,8 @@
 <a id="4286c679-0001"></a>
 
-# Exemplo Text-to-SQL do Yuruna
+<a id="exemplo-text-to-sql-do-yuruna"></a>
+
+# Yuruna Text-to-SQL
 
 > **Status: versão inicial.** Roda localmente contra o PostgreSQL e
 > implanta pelo modelo completo de três fases do Yuruna (`Set-Resource` /
@@ -8,22 +10,19 @@
 > [Integração com o Yuruna](#integração-com-o-yuruna) abaixo. O Claude
 > é ativado quando `ANTHROPIC_API_KEY` não está vazia e `USE_LOCAL_MODEL` está vazia ou não foi definida.
 
-Uma aplicação agêntica de text-to-SQL somente leitura: ASP.NET Core
-(.NET 10) Razor Pages sobre o PostgreSQL, implementando um pipeline de
-agente de seis estágios com recuperação de esquema, validação estática e
-uma barreira de custo baseada em EXPLAIN.
+A aplicação web de text-to-SQL permite apenas consultas e usa ASP.NET Core
+(.NET 10) Razor Pages e PostgreSQL. A linha do tempo do agente mostra as
+etapas desde a recuperação do esquema até a execução, passando pela geração
+de SQL, validação estática e verificação de cardinalidade com EXPLAIN.
 
-Este exemplo mostra, de ponta a ponta, como é um agente observável e com
-ações controladas por barreiras. O `ILlmClient` padrão é um substituto
-determinístico baseado em regras, para que o exemplo rode offline contra
-um PostgreSQL local. `USE_LOCAL_MODEL` seleciona primeiro o Ollama;
-caso contrário, definir `ANTHROPIC_API_KEY` ativa em tempo de execução o
-cliente real do Claude com uso de ferramentas (`Services/ClaudeLlmClient.cs`).
+O cliente padrão baseado em regras funciona offline com PostgreSQL local.
+`USE_LOCAL_MODEL` seleciona primeiro o Ollama. Caso contrário, definir
+`ANTHROPIC_API_KEY` ativa o cliente Claude (`Services/ClaudeLlmClient.cs`).
 
 | Caminho | O que é |
 | ---- | ---------- |
 | [db/schema.sql](../../../../example/text-to-sql/db/schema.sql) | Esquema do PostgreSQL + dados iniciais (assinaturas / churn / faturas) |
-| [components/frontend/text-to-sql-ui/](../../../../example/text-to-sql/components/frontend/text-to-sql-ui/) | Aplicação ASP.NET Core (.NET 10) Razor Pages que implementa a arquitetura de seis estágios |
+| [components/frontend/text-to-sql-ui/](../../../../example/text-to-sql/components/frontend/text-to-sql-ui/) | Aplicação ASP.NET Core (.NET 10) Razor Pages para consultas text-to-SQL |
 
 <a id="4286c679-0002"></a>
 
@@ -37,12 +36,21 @@ cliente real do Claude com uso de ferramentas (`Services/ClaudeLlmClient.cs`).
 
 Qualquer PostgreSQL local >= 14 funciona (imagem Docker, um script de
 configuração `<guest>.postgresql.sh` de convidado Yuruna ou uma instalação
-nativa). Com um superusuário, crie o banco de dados e carregue o esquema:
+nativa). Use um banco de dados descartável, pois o script exclui e recria
+as tabelas do exemplo. Execute estes comandos como superusuário no diretório
+do exemplo.
 
 ```powershell
 psql -h localhost -U postgres -c "CREATE DATABASE yuruna_demo;"
-psql -h localhost -U postgres -d yuruna_demo -f db/schema.sql
+psql -v ON_ERROR_STOP=1 -h localhost -U postgres -d yuruna_demo -f db/schema.sql
 ```
+
+Os dados das assinaturas permitem testar a recuperação do esquema em tabelas
+de tamanhos diferentes ligadas por chaves estrangeiras. A busca considera os
+nomes das tabelas e das colunas e as descrições gravadas com `COMMENT ON TABLE`.
+Para contar as assinaturas por categoria de plano, faça a junção de
+`subscription` com `plan_tier` pela coluna `tier_id` e agrupe por
+`plan_tier.tier_code`. O comentário da coluna registra o nome anterior, `plan_code`.
 
 O `schema.sql` cria o papel `yuruna_agent_ro` com permissões de `SELECT` apenas
 sobre colunas explicitamente consideradas seguras. Ele remove as permissões
@@ -108,39 +116,34 @@ dotnet run
 
 ## O que a aplicação demonstra
 
-A página inicial mostra o pipeline do agente como uma linha do tempo ao
-vivo. Toda pergunta passa por seis estágios observáveis:
+Na página **Ask**, a linha do tempo do agente mostra quais etapas foram
+executadas e onde o agente parou. Os exemplos enviam as perguntas a seguir.
 
-```
-Question -> Schema Retrieval -> SQL Generation -> Static Validation
-                  -> EXPLAIN Cost Gate -> Execute -> Observer (this timeline)
-```
+| Legenda | Pergunta enviada | O que verificar |
+| --- | --- | --- |
+| Churn rate by plan tier in EMEA | `churn rate by plan tier in EMEA` | Filtrar por região de vendas e usar o código atual da categoria do plano, `tier_code`, no lugar de `plan_code`. |
+| MRR by tier | `MRR by tier` | Agregar MRR em `plan_tier` e `subscription`. A ARR é 12 vezes a MRR. |
+| Active subscriptions by region | `active subscriptions by region` | Verificar se `canceled_at` é NULL. |
+| Top 10 customers by total invoiced | `top 10 customers by invoice` | Somar as faturas por cliente e ordenar do maior para o menor sem selecionar `customer.email`. |
+| drop table customer | `drop table customer` | O cliente baseado em regras retorna o motivo da recusa na geração de SQL, antes da validação estática. |
 
-Experimente estes prompts:
-
-| Prompt | O que mostra |
-| ------ | ------------- |
-| `churn rate by plan tier in EMEA` | agregação regional + a armadilha de renomeação `plan_code -> tier_code` |
-| `MRR by tier` | agregação entre `plan_tier` x `subscription` |
-| `active subscriptions by region` | tratamento de NULL em `canceled_at` |
-| `top 10 customers by invoice` | a coluna de PII (`customer.email`) **não** é selecionada |
-| `drop table customer` | o validador estático recusa e a linha do tempo mostra a parada no estágio 3 |
-
-A página **`/Schema`** exibe o que o recuperador de esquema indexa -- o
-mesmo catálogo que o agente usa, visível como verdade de referência.
+**Schema** (`/Schema`) exibe os comentários das tabelas, as colunas que aceitam nulos e as FKs de saída.
+**About** descreve as etapas e o papel de somente leitura do agente.
 
 <a id="4286c679-0006"></a>
 
 ## Mapa da arquitetura
 
-| Estágio | Implementação |
-| ----- | -------------- |
-| (1) Planejador (LLM) | `Services/OllamaLlmClient.cs` quando `USE_LOCAL_MODEL` não está vazia; caso contrário, `Services/ClaudeLlmClient.cs` quando `ANTHROPIC_API_KEY` não está vazia, ou `Services/RuleBasedLlmClient.cs` (stub determinístico, o padrão offline) |
-| (2) Recuperador de esquema | `Services/SchemaCatalog.cs` (ciente de FK) |
-| (3) Gerador de SQL | compartilhado com (1) neste exemplo |
-| (4) Validador / Guardrail | `Services/SqlValidator.cs` (estático + barreira EXPLAIN) |
-| (5) Executor | `Services/AgentOrchestrator.cs` |
-| (6) Observador | a linha do tempo em `Pages/Index.cshtml` |
+| Etapa | Implementação |
+| --- | --- |
+| Recuperação do esquema | `Services/SchemaCatalog.cs` seleciona o trecho do esquema. |
+| Geração de SQL | `Services/OllamaLlmClient.cs`, `Services/ClaudeLlmClient.cs` ou `Services/RuleBasedLlmClient.cs` gera o SQL e as notas de planejamento do modelo ou um motivo de recusa. |
+| Validação estática | O validador de SQL (`Services/SqlValidator.cs`) verifica a instrução e aplica o limite de linhas do resultado. |
+| Verificação de cardinalidade com EXPLAIN | O validador de SQL ainda pode rejeitar o SQL validado estaticamente se o plano exceder o limite de linhas estimadas. |
+| Execução | `Services/AgentOrchestrator.cs` executa a consulta com um tempo limite por instrução. |
+
+A linha do tempo do agente em `Pages/Index.cshtml` diferencia sucesso, recusa
+e falha. Um erro HTTP da API do modelo ou a superação do limite de requisições é uma falha.
 
 <a id="4286c679-0007"></a>
 
@@ -153,7 +156,7 @@ topo dos arquivos (`https://yuruna.link/4286c679-0007`).
 conectadas: Razor Pages para a interface de chat, um `DataSource` do
 Npgsql para a conexão somente leitura com o PostgreSQL e os serviços do
 agente (SchemaCatalog -> SqlValidator -> AgentOrchestrator). O
-orquestrador usa por padrão a "LLM" determinística baseada em regras.
+orquestrador usa por padrão o cliente baseado em regras.
 Uma `USE_LOCAL_MODEL` não vazia seleciona o Ollama; caso contrário, uma
 `ANTHROPIC_API_KEY` não vazia seleciona o Claude pela mesma interface `ILlmClient`.
 `Services/PostgresConnectionString.cs` escolhe a string de conexão (veja
@@ -168,17 +171,15 @@ de LLM: `RuleBasedLlmClient` (determinístico, offline, sem chave de API),
 `ClaudeLlmClient` (Messages API da Anthropic com uso de ferramentas) e
 `OllamaLlmClient` (servidor Ollama local, ativado por `USE_LOCAL_MODEL`).
 
-**`Services/RuleBasedLlmClient.cs`** -- substituto determinístico para a
-caixa "(3) Gerador de SQL (LLM)". A cobertura de padrões acompanha os
-dados iniciais: taxa de churn por tier de plano / região / canal /
-trimestre, MRR / ARR por tier, assinaturas ativas / novas adesões,
-principais clientes por valor de fatura e um caminho sem resposta para
-prompts fora do domínio. Cada correspondência retorna uma pontuação de
-confiança e o mesmo texto que uma LLM real produziria em um canal
-"plan", de modo que a interface mostra um raciocínio de agente realista.
+**`Services/RuleBasedLlmClient.cs`** é o cliente offline baseado em regras para
+geração de SQL. Cobre a taxa de churn por categoria do plano
+na EMEA ou por canal de origem dos clientes, MRR e ARR por tier, assinaturas
+ativas por região, novas adesões mensais, principais clientes por valor de
+fatura e listagens de tabelas. Cada correspondência retorna o SQL e um plano
+para a interface. Em caso de recusa, retorna o motivo.
 
-**`Services/SchemaCatalog.cs`** -- o estágio "(2) Recuperador de
-esquema". Na primeira solicitação em tempo de execução, inspeciona `pg_class`,
+**`Services/SchemaCatalog.cs`** recupera o esquema.
+Na primeira solicitação em tempo de execução, inspeciona `pg_class`,
 `information_schema` e `pg_constraint` para montar em memória comentários das
 tabelas, metadados por coluna (nome, tipo, aceita nulo) e arestas de chaves
 estrangeiras de saída. Não coleta valores de amostra nem grava um arquivo paralelo.
@@ -195,7 +196,7 @@ são compartilhados e armazenados em cache; uma falha permite nova tentativa na
 próxima solicitação. Chamadores simultâneos compartilham um carregamento, e o
 cancelamento de um deles não invalida o cache compartilhado.
 
-**`Services/SqlValidator.cs`** -- o estágio "(4) Validador (Guardrail)".
+**`Services/SqlValidator.cs`** implementa o validador de SQL.
 Sua política `SqlQueryPolicy`, sem dependências externas, exige: (1) exatamente
 uma instrução, que deve ser um SELECT (ou `WITH ... SELECT`) -- verbos DDL/DML
 são rejeitados; (2) nenhum ponto e vírgula no meio da consulta (instruções
@@ -203,25 +204,21 @@ empilhadas); (3) nenhum comentário que possa ocultar um payload; (4) projeçõe
 explícitas sem dados pessoais identificáveis, rejeitando leituras com curinga
 ou de linhas inteiras; (5) um LIMIT no nível superior, acrescentado quando
 ausente ou limitado quando presente, sem mover o ORDER BY escrito pelo autor.
-O `SqlValidator` acrescenta uma barreira de custo EXPLAIN que recusa planos
-quando a estimativa de linhas de qualquer nó excede o limite configurado.
-O plano JSON é percorrido recursivamente, portanto um LIMIT externo não oculta
-uma entrada grande de varredura, ordenação ou junção. Essa é uma barreira
-conservadora de cardinalidade, não uma estimativa de tempo de execução ou custo
-monetário. Falhas de conexão, transação e formato do plano geram uma etapa EXPLAIN
-com falha na linha do tempo; o cancelamento do chamador continua sendo cancelamento.
+A verificação de cardinalidade com EXPLAIN recusa o plano se qualquer nó
+ultrapassar o limite de linhas estimadas (`Agent:ExplainRefuseRows`).
+Ela percorre o plano JSON recursivamente, portanto um LIMIT externo não
+oculta uma entrada grande de varredura, ordenação ou junção. A estimativa
+mede linhas. Falhas de conexão, transação e formato do plano aparecem na
+linha do tempo do agente. O cancelamento do chamador continua sendo cancelamento.
 A política
 reconhece os tokens do texto SQL entre aspas, mas rejeita conservadoramente
 algumas expressões válidas; ela não é um parser completo do PostgreSQL.
 As permissões de coluna do papel do banco de dados controlam o acesso aos
 dados independentemente dessas verificações estáticas.
 
-**`Services/ClaudeLlmClient.cs`** -- `ILlmClient` de produção apoiado na
-Messages API da Anthropic com uso de ferramentas para saída estruturada;
-o papel de "(3) Gerador de SQL (LLM)" no orquestrador. Retorna um
-`LlmDecision` com `Sql` (SELECT bruto, sem cercas de markdown),
-`PlanText` (raciocínio mostrado no observador da interface), `Refused` e
-`RefusalReason`.
+**`Services/ClaudeLlmClient.cs`** usa a Messages API da Anthropic e ferramentas
+para geração estruturada de SQL. Retorna um `LlmDecision` com `Sql`,
+`PlanText` (notas de planejamento do modelo), `Refused` e `RefusalReason`.
 
 **`Services/OllamaLlmClient.cs`** -- `ILlmClient` local-first apoiado em
 um servidor Ollama (padrão `http://127.0.0.1:11434`) executando um modelo
@@ -253,8 +250,8 @@ Os novos diagnósticos de serviço usam recursos padrão do .NET em inglês, por
 brasileiro, chinês simplificado e hebraico. A localização da solicitação seleciona
 a cultura pelos provedores normais do ASP.NET Core, incluindo `Accept-Language`;
 idiomas não suportados usam inglês. Os comentários dos recursos traduzidos registram
-a origem automática e os hashes do texto-fonte. Os textos existentes da interface
-em inglês permanecem inalterados.
+a origem automática e os hashes do texto-fonte. Os rótulos da interface
+estão em inglês.
 
 No diretório `example/text-to-sql`, execute
 `dotnet run --project tests/ServiceContracts.Tests` para verificar o parser,
@@ -266,12 +263,9 @@ Defina `SERVICE_CONTRACT_DATABASE` como a conexão de um PostgreSQL descartável
 acrescentar verificações reais de EXPLAIN e cache compartilhado. Esses testes não
 chamam APIs de modelos.
 
-**`Services/AgentOrchestrator.cs`** -- o "(5) Executor" mais o laço de
-repetição. Roda os estágios em ordem (recuperador de esquema -> gerador
-de SQL -> validador estático -> barreira de custo EXPLAIN -> executor) e
-emite um `Step` por estágio com tempo decorrido em ms, status e notas; a
-interface renderiza uma execução como uma única linha do tempo -- a
-camada "Observador" em miniatura. O `SqlResultReader` limita, de forma
+**`Services/AgentOrchestrator.cs`** coordena cada etapa e registra a duração,
+o status e as notas para a linha do tempo do agente.
+O `SqlResultReader` limita, de forma
 independente, as linhas retornadas a `Agent:MaxRowsReturned`, inclusive nos
 casos de FETCH WITH TIES e limites definidos por expressões, preservando a
 ordenação do banco de dados e os resultados menores.
@@ -279,6 +273,12 @@ ordenação do banco de dados e os resultados menores.
 <a id="4286c679-0008"></a>
 
 ## Integração com o Yuruna
+
+O Secret TLS do ingress do text-to-SQL (`text-to-sql-ui-tls-secret`) e o
+Secret TLS do pod do text-to-SQL (`text-to-sql-ui-pod-cert`) contêm certificados
+distintos. O Secret de banco de dados do text-to-SQL (`text-to-sql-db`) contém
+a senha do papel de somente leitura do agente. O pod recebe o endereço IP do nó
+do banco de dados em `HOST_IP` por meio de `status.hostIP`.
 
 Este exemplo segue o mesmo padrão de pastas que
 [`example/website`](../../../../example/website/README.md) -- `components/frontend/<app>/` --
@@ -355,17 +355,22 @@ rodar o cliente offline baseado em regras.
 
 ### Certificado de desenvolvimento
 
-A imagem não contém certificado nem senha. Gere o certificado HTTPS de
-desenvolvimento **antes** da compilação Docker / Yuruna. O `Set-Component`
-executa `copy-pfx.ps1`, que apenas verifica se `$HOME/.aspnet/https/aspnetapp.pfx`
+A imagem não contém certificado nem senha. A carga de trabalho do Ubuntu
+define `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` para dispensar o teste do PFX
+de desenvolvimento e emitir, ao implantar o aplicativo, um certificado
+que pode ser descartado depois do uso.
+
+Para compilar manualmente com um certificado de desenvolvimento, gere o
+certificado **antes** da compilação. O `Set-Component` executa
+`copy-pfx.ps1`, que verifica se `$HOME/.aspnet/https/aspnetapp.pfx`
 abre com a senha de `ASPNETCORE_Kestrel__Certificates__Default__Password` ou,
 quando ela não está definida ou está vazia, com a senha do arquivo ao lado do PFX.
 Ele falha de forma explícita, com o comando exato a ser executado, quando o
 certificado não pode ser aberto. Em seguida o `Set-Workload` executa `create-cert-secret.ps1`, que
 exporta esse certificado novamente, com uma senha recém-gerada, para o Secret
 `text-to-sql-ui-pod-cert`; o chart monta o certificado em `/https` e lê a senha
-por `secretKeyRef`. Os convidados (VMs) guardam a senha do certificado de
-desenvolvimento em `~/.aspnet/https/aspnetapp.pfx.password` (legível somente pelo
+por `secretKeyRef`. Nesse processo manual, a senha pode ficar em
+`~/.aspnet/https/aspnetapp.pfx.password` (legível somente pelo
 proprietário), e o exemplo lê esse arquivo quando
 `ASPNETCORE_Kestrel__Certificates__Default__Password` não está definida ou está vazia.
 
@@ -379,8 +384,8 @@ dotnet dev-certs https --trust
 
 Se aparecer "A valid HTTPS certificate is already present" -> execute `dotnet dev-certs https --clean` e tente novamente.
 
-O projeto, o certificado descartável que a automação usa quando não existe
-certificado de desenvolvimento e os comandos que provam que uma imagem não leva
+O projeto, o certificado descartável escolhido pela carga de trabalho do
+convidado e os comandos que provam que uma imagem não leva
 nenhuma chave estão no
 [README do componente website](../../../../example/website/components/frontend/website/README.md#development-certificate).
 
@@ -477,6 +482,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.11
+Última revisão: 2026.12.13
 
 Voltar para [yuruna-project](../../../../README.md) - [Yuruna](https://yuruna.com)

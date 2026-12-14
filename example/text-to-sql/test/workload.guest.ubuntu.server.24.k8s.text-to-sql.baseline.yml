@@ -6,17 +6,18 @@
 sequenceGuid: 426ca572-7dda-4e43-be71-93462c7ef6e7
 sequenceRevision: 4
 
-description: "Ubuntu Server 24.04: log in, install Kubernetes, prepare for text-to-sql deployment."
+description: "Ubuntu Server 24.04: log in, install Kubernetes and prepare to deploy Yuruna Text-to-SQL."
 descriptionLocalized:
-  pt-BR: "Servidor Ubuntu 24.04: faça login, instale Kubernetes, prepare-se para implantação de texto para sql."
-  zh-CN: "Ubuntu Server 24.04：登录，安装Kubernetes，为部署text-to-sql做好准备。"
-  he-IL: "Ubuntu Server ⁦24.04⁩: התחברו, התקינו Kubernetes והתכוננו לפריסת text-to-sql."
+  pt-BR: "Ubuntu Server 24.04: entrar, instalar o Kubernetes e preparar a implantação do Yuruna Text-to-SQL."
+  zh-CN: "Ubuntu Server 24.04：登录，安装 Kubernetes 并准备部署 Yuruna Text-to-SQL。"
+  he-IL: "Ubuntu Server ⁦24.04⁩: התחברו, התקינו את Kubernetes והתכוננו לפריסת Yuruna Text-to-SQL."
 keystrokeMechanism: gui
 
-# See https://yuruna.link/4286c679-0008
-# --- REGION: resource
-resource:
+# --- REGION: guestPrerequisites
+guestPrerequisites:
   ubuntu.server.24:
+    # Docker builds the application, so the guest can skip the Code workload.
+    # See https://yuruna.link/4286c679-0008
     - start.guest.ubuntu.server.24
 variables:
   username: yt2sqluser
@@ -78,9 +79,9 @@ workload:
     waitPattern: "FETCHED AND EXECUTED:"
     timeoutSeconds: 3000
 
-  # `&&`, not `;`: the node table must be reachable ONLY when the wait
-  # actually succeeded, so that seeing the table is itself proof of readiness.
-  - action: inputTextAndEnter
+  # Show the node table to OCR only after every node is ready.
+  # See https://yuruna.link/42e220c4-0011
+  - action: typeTextAndPressEnter
     text: "kubectl wait --for=condition=Ready nodes --all --timeout=300s && clear && kubectl get nodes"
     description: "Check node status"
     descriptionLocalized:
@@ -88,7 +89,6 @@ workload:
       zh-CN: "检查节点状态"
       he-IL: "בדקו את מצב הצומת"
 
-  # See https://yuruna.link/42e220c4-0009
   - action: waitForText
     pattern: "control-plane"
     timeoutSeconds: 360
@@ -98,7 +98,7 @@ workload:
       zh-CN: "光学字符识别：control-plane"
       he-IL: "זיהוי תווים אופטי: control-plane"
 
-  - action: inputTextAndEnter
+  - action: typeTextAndPressEnter
     text: "clear; newgrp docker"
     description: "Activate docker group"
     descriptionLocalized:
@@ -108,8 +108,8 @@ workload:
 
   - action: saveDiskSnapshot
     id: "k8s.text-to-sql"
-    description: "Snapshot before Postgres in text-to-sql workload"
+    description: "Save the Kubernetes baseline snapshot before installing PostgreSQL 18"
     descriptionLocalized:
-      pt-BR: "Imagem antes do Postgres na carga de trabalho text-to-sql"
-      zh-CN: "在text-to-sql工作负载的Postgres步骤之前创建快照"
-      he-IL: "צרו תמונת מצב לפני Postgres בעומס העבודה text-to-sql"
+      pt-BR: "Salvar o instantâneo de referência do Kubernetes antes de instalar o PostgreSQL 18"
+      zh-CN: "安装 PostgreSQL 18 前保存 Kubernetes 基线快照"
+      he-IL: "שמרו את תמונת המצב הבסיסית של Kubernetes לפני התקנת PostgreSQL 18"
