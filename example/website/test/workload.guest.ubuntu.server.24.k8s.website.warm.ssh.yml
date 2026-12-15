@@ -28,7 +28,7 @@ snapshotPolicy:
     - host/*/guest.ubuntu.server.24/*.ps1
     - host/*/modules/*UbuntuServer*.ps1
     - host/*/modules/Yuruna.Host.psm1
-    - host/*/modules/Yuruna.Host.*.ps1
+    - host/*/modules/Import-*Helper.ps1
     - host/modules/Yuruna.UbuntuImage.psm1
     - host/modules/Yuruna.Image.psm1
     - host/vmconfig/ubuntu.server.*
@@ -46,7 +46,7 @@ snapshotPolicy:
     - automation/yuruna-versions.sh
     - test/modules/Test.Ssh.psm1
     - test/modules/Test.Config.psm1
-    - test/modules/Test.CachingProxyService.psm1
+    - test/modules/Test.CachingProxy.psm1
     - test/sequences/start.guest.ubuntu.server.24*.yml
     - project/example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml
 variables:

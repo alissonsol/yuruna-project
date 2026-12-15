@@ -27,10 +27,10 @@ spec:
       containers:
       - name: text-to-sql-ui
         # See https://yuruna.link/42010605-00a3
-        {{- $regKey := printf "%s.registryLocation" (required "Helm values is missing 'registryName'. Check that resources.yml globalVariables sets registryName and that yuruna resources / components / workloads all ran in the same project_root." .Values.registryName) }}
+        {{- $regKey := printf "%s.registryLocation" (required "Helm values is missing 'registryName'. Check that resources.yml globalVariables sets registryName and that yuruna resources / components / workloads all ran in the same ProjectRoot." .Values.registryName) }}
         {{- $reg := required (printf "Helm values is missing key %q. The registry's tofu output did not reach values.yaml. Check that config/<env>/resources.output.yml has a %s block with a registryLocation.value (run 'yuruna resources <project> <env>' to (re)create it) before running 'yuruna workloads'." $regKey .Values.registryName) (index .Values $regKey) }}
-        {{- $certSecret := required "Helm values is missing 'appPodCertSecret'. Check that config/<env>/workloads.yml globalVariables names the Secret that components/frontend/text-to-sql-ui/create-cert-secret.ps1 creates before the chart is installed." .Values.appPodCertSecret }}
-        {{- $dbSecret := required "Helm values is missing 'appDbSecret'. Check that config/<env>/workloads.yml globalVariables names the Secret that components/frontend/text-to-sql-ui/create-db-secret.ps1 creates before the chart is installed." .Values.appDbSecret }}
+        {{- $certSecret := required "Helm values is missing 'appPodCertSecret'. Check that config/<env>/workloads.yml globalVariables names the Secret that components/frontend/text-to-sql-ui/Set-TlsCertificateSecret.ps1 creates before the chart is installed." .Values.appPodCertSecret }}
+        {{- $dbSecret := required "Helm values is missing 'applicationDatabaseSecret'. Check that config/<env>/workloads.yml globalVariables names the Secret that components/frontend/text-to-sql-ui/Set-DatabaseSecret.ps1 creates before the chart is installed." .Values.applicationDatabaseSecret }}
         image: {{ $reg }}/{{ required "Helm values is missing 'containerPrefix'." .Values.containerPrefix }}/text-to-sql-ui:latest
         imagePullPolicy: Always
         # --- REGION: ports

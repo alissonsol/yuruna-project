@@ -12,7 +12,7 @@
   <p class="muted">
     Ask a question about the PostgreSQL database. The agent timeline shows
     schema retrieval, SQL generation, static validation, the EXPLAIN cardinality
-    check and execution.
+    check and query execution.
   </p>
 
   <form method="post" class="ask-form">
@@ -55,7 +55,7 @@
       @foreach (var step in run.Steps)
       {
         <li class="step step-@step.Status">
-          <span class="step-stage">@step.Stage</span>
+          <span class="step-name">@step.Name</span>
           <span class="step-status">@(step.Status switch { "ok" => "success", "fail" => "failure", _ => step.Status })</span>
           <span class="step-ms">@step.ElapsedMs ms</span>
           <span class="step-note">@step.Note</span>

@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.13
+.VERSION 2026.12.14
 .GUID 42aa6d6d-83ef-4b17-b241-3a1d6bc163d8
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -187,8 +187,8 @@ function Get-ExampleDockerfileBaseImage {
     return [pscustomobject]@{ Upstream = $upstream; Image = [string[]]$images.ToArray() }
 }
 
-# --- REGION: Invoke-ExampleBaseImageSeed
-function Invoke-ExampleBaseImageSeed {
+# --- REGION: Publish-ExampleBaseImage
+function Publish-ExampleBaseImage {
     <# .SYNOPSIS
         Populate the configured local registry with the base images the Dockerfile names.
     #>
@@ -205,7 +205,7 @@ function Invoke-ExampleBaseImageSeed {
     # --- REGION: Resolve registry
     $registry = [Environment]::GetEnvironmentVariable("$($env:registryName).registryLocation")
     if ([string]::IsNullOrWhiteSpace($registry)) { $registry = 'localhost:5000' }
-    Write-Information "seed-base-images registry: ${registry}"
+    Write-Information "Publish-BaseContainerImage registry: ${registry}"
 
     $acceptHeader = 'application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json'
 
@@ -291,11 +291,12 @@ function Test-ExampleSelfSignedRequested {
     return ([Environment]::GetEnvironmentVariable('YURUNA_EXAMPLE_SELF_SIGNED_CERT') -eq '1')
 }
 
-# --- REGION: Get-ExampleRandomPassword
-function Get-ExampleRandomPassword {
+# --- REGION: New-ExamplePassword
+function New-ExamplePassword {
     <# .SYNOPSIS
         Return a new random password: 32 bytes from the operating-system generator as 64 hex characters.
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Random bytes are returned in memory only.')]
     [OutputType([string])]
     param()
     $bytes = [byte[]]::new(32)
@@ -303,11 +304,12 @@ function Get-ExampleRandomPassword {
     return (-join ($bytes | ForEach-Object { $_.ToString('x2', [Globalization.CultureInfo]::InvariantCulture) }))
 }
 
-# --- REGION: Get-ExampleSelfSignedCertificate
-function Get-ExampleSelfSignedCertificate {
+# --- REGION: New-ExampleSelfSignedCertificate
+function New-ExampleSelfSignedCertificate {
     <# .SYNOPSIS
         Create a throwaway self-signed server certificate for localhost, valid for 30 days.
     #>
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'The certificate is created in memory without changing a certificate store.')]
     [OutputType([Security.Cryptography.X509Certificates.X509Certificate2])]
     param()
     $rsa = [Security.Cryptography.RSA]::Create(2048)
@@ -334,8 +336,8 @@ function Get-ExampleSelfSignedCertificate {
     }
 }
 
-# --- REGION: Get-ExamplePfxPassword
-function Get-ExamplePfxPassword {
+# --- REGION: Resolve-ExamplePfxPassword
+function Resolve-ExamplePfxPassword {
     <# .SYNOPSIS
         Resolve the password of the developer's PFX: the environment variable when it is not empty,
         else the sidecar file beside the PFX, else none.
@@ -375,7 +377,7 @@ function Get-ExampleDevelopmentCertificate {
     if (-not (Test-Path -LiteralPath $CertificatePath -PathType Leaf)) {
         throw "Development certificate not found at '$CertificatePath'. Generate it once: dotnet dev-certs https -ep '$CertificatePath' -p <password>, then set $variable to that password or write it to '$sidecar'. Automation that has no developer certificate sets YURUNA_EXAMPLE_SELF_SIGNED_CERT=1 for a throwaway one."
     }
-    $resolved = Get-ExamplePfxPassword -CertificatePath $CertificatePath
+    $resolved = Resolve-ExamplePfxPassword -CertificatePath $CertificatePath
     $password = $resolved.Value
     $flags = [Security.Cryptography.X509Certificates.X509KeyStorageFlags]::Exportable
     $certificate = $null
@@ -426,8 +428,8 @@ function Protect-ExampleSecretText {
     return $Text
 }
 
-# --- REGION: Invoke-ExampleCertificateSecret
-function Invoke-ExampleCertificateSecret {
+# --- REGION: Set-ExampleTlsSecret
+function Set-ExampleTlsSecret {
     <# .SYNOPSIS
         Create the Kubernetes Secret that carries a pod's HTTPS certificate, protected by a new random password.
     .DESCRIPTION
@@ -435,7 +437,7 @@ function Invoke-ExampleCertificateSecret {
     .OUTPUTS
         0 when the Secret was created, 1 otherwise.
     #>
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess)]
     [OutputType([int])]
     param(
         [Parameter(Mandatory)][ValidatePattern('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')][string]$Namespace,
@@ -443,17 +445,18 @@ function Invoke-ExampleCertificateSecret {
         [string]$CertificatePath = (Join-Path $HOME '.aspnet/https/aspnetapp.pfx'),
         [switch]$SelfSigned
     )
+    if (-not $PSCmdlet.ShouldProcess("$Namespace/$SecretName", 'Replace Kubernetes certificate Secret')) { return 0 }
     $certificate = $null
     $sensitive = @()
     try {
         if ($SelfSigned -or (Test-ExampleSelfSignedRequested)) {
-            $certificate = Get-ExampleSelfSignedCertificate
+            $certificate = New-ExampleSelfSignedCertificate
             $origin = 'a throwaway self-signed certificate'
         } else {
             $certificate = Get-ExampleDevelopmentCertificate -CertificatePath $CertificatePath
             $origin = "the development certificate $($certificate.Thumbprint)"
         }
-        $password = Get-ExampleRandomPassword
+        $password = New-ExamplePassword
         $pfx = $certificate.Export([Security.Cryptography.X509Certificates.X509ContentType]::Pfx, $password)
         $encodedPfx = [Convert]::ToBase64String($pfx)
         $encodedPassword = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($password))
@@ -494,4 +497,4 @@ function Invoke-ExampleCertificateSecret {
     }
 }
 
-Export-ModuleMember -Function Invoke-ExampleBaseImageSeed, Assert-ExampleDevelopmentCertificate, Invoke-ExampleCertificateSecret
+Export-ModuleMember -Function Publish-ExampleBaseImage, Assert-ExampleDevelopmentCertificate, Set-ExampleTlsSecret

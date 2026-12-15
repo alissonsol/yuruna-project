@@ -40,7 +40,7 @@ public sealed class SchemaCatalog
     // --- REGION: Public retriever
     // Returns the k most relevant tables (by hybrid score) plus their direct
     // FK neighbors. The string form is what the SQL generator sees.
-    public async Task<RetrievalResult> GetRelevantSchemaAsync(string question, int k = 6, CancellationToken ct = default)
+    public async Task<SchemaRetrievalResult> GetRelevantSchemaAsync(string question, int k = 6, CancellationToken ct = default)
     {
         var all = await GetAllAsync(ct);
         var byName = _indexes.GetValue(all, tables => tables.ToDictionary(t => t.Name, StringComparer.Ordinal));
@@ -75,7 +75,7 @@ public sealed class SchemaCatalog
             }
         }
 
-        return new RetrievalResult(expanded.Values.ToList(), Format(expanded.Values));
+        return new SchemaRetrievalResult(expanded.Values.ToList(), Format(expanded.Values));
     }
 
     private static int ScoreTable(TableInfo t, HashSet<string> qTokens)
@@ -253,4 +253,4 @@ public sealed class TableInfo
 
 public sealed record ColumnInfo(string Name, string DataType, bool Nullable, bool IsPii);
 
-public sealed record RetrievalResult(IReadOnlyList<TableInfo> Tables, string FormattedPrompt);
+public sealed record SchemaRetrievalResult(IReadOnlyList<TableInfo> Tables, string FormattedPrompt);

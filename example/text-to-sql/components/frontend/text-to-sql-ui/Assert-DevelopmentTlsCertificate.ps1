@@ -1,6 +1,6 @@
 <#PSScriptInfo
-.VERSION 2026.12.13
-.GUID 428c708f-f1f1-4046-96d1-c612d18dbac8
+.VERSION 2026.12.14
+.GUID 42c47ff4-1be9-488e-913e-cc133c03fda5
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
 .TAGS
@@ -16,8 +16,9 @@
 
 #requires -version 7
 
+# Validate the certificate without placing it in the build context.
+# See https://yuruna.link/42f64340-0004
 # --- REGION: Import build helpers
 Import-Module (Join-Path $PSScriptRoot 'Example.Build.psm1') -Force
-# --- REGION: Seed base images
-# The Dockerfile beside this script names the images and their upstream.
-exit (Invoke-ExampleBaseImageSeed -DockerfilePath (Join-Path $PSScriptRoot 'Dockerfile'))
+# --- REGION: Validate development certificate
+Assert-ExampleDevelopmentCertificate

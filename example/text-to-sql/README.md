@@ -5,15 +5,15 @@
 # Yuruna Text-to-SQL
 
 > **Status: Early release.** Runs locally against PostgreSQL and
-> deploys through the full Yuruna three-phase model (`Set-Resource` /
-> `Set-Component` / `Set-Workload`); see
+> deploys through the full Yuruna three-phase model (`Deploy-Resource` /
+> `Publish-Component` / `Deploy-Workload`); see
 > [Yuruna integration](#yuruna-integration) below. Claude
 > activates when `ANTHROPIC_API_KEY` is nonempty and `USE_LOCAL_MODEL` is empty or unset.
 
 The read-only text-to-SQL web app uses ASP.NET Core (.NET 10) Razor Pages
 and PostgreSQL. Its agent timeline shows the steps from schema retrieval
 through SQL generation, static validation and the EXPLAIN cardinality check
-to execution.
+to query execution.
 
 The default rule-based client works offline with local PostgreSQL.
 `USE_LOCAL_MODEL` selects Ollama first. Otherwise, setting `ANTHROPIC_API_KEY`
@@ -131,11 +131,11 @@ stopped. The examples submit the following questions.
 
 | Step | Implementation |
 | --- | --- |
-| Schema retrieval | `Services/SchemaCatalog.cs` selects the schema excerpt. |
-| SQL generation | `Services/OllamaLlmClient.cs`, `Services/ClaudeLlmClient.cs` or `Services/RuleBasedLlmClient.cs` produces the SQL and model planning notes or a refusal reason. |
+| Schema retrieval | `Services/SchemaCatalog.cs` selects the schema slice. |
+| SQL generation | `Services/OllamaLlmClient.cs`, `Services/ClaudeLlmClient.cs` or `Services/RuleBasedSqlGenerator.cs` produces the SQL and model planning notes or a refusal reason. |
 | Static validation | The SQL validator (`Services/SqlValidator.cs`) checks the statement and applies the result row limit. |
 | EXPLAIN cardinality check | The SQL validator can still reject statically validated SQL if the plan exceeds the estimated row threshold. |
-| Execution | `Services/AgentOrchestrator.cs` runs the query with a statement timeout. |
+| Query execution | `Services/AgentOrchestrator.cs` runs the query with a statement timeout. |
 
 The agent timeline on `Pages/Index.cshtml` distinguishes success, refusal
 and failure. A model API HTTP error or an exceeded rate limit is a failure.
@@ -153,19 +153,19 @@ PostgreSQL connection, and the agent services
 (SchemaCatalog -> SqlValidator -> AgentOrchestrator). The orchestrator
 uses the rule-based client by default. A nonempty `USE_LOCAL_MODEL`
 selects Ollama; otherwise a nonempty `ANTHROPIC_API_KEY` selects Claude
-through the same `ILlmClient` seam. `Services/PostgresConnectionString.cs`
+through the same `ISqlGenerator` seam. `Services/PostgresConnectionString.cs`
 chooses the PostgreSQL connection string (see [Run the .NET app](#2--run-the-net-app)) and
 fails startup rather than fall back to a built-in password.
 
-**`Services/ILlmClient.cs`** -- the seam shape: `GenerateSqlAsync` takes
-the question plus the FK-expanded schema excerpt and returns either a SQL
+**`Services/ISqlGenerator.cs`** -- the seam shape: `GenerateSqlAsync` takes
+the question plus the FK-expanded schema slice and returns either a SQL
 string or a refusal with a reason. Three implementations exist so the
 example runs reproducibly with or without an LLM dependency:
-`RuleBasedLlmClient` (deterministic, offline, no API key),
+`RuleBasedSqlGenerator` (deterministic, offline, no API key),
 `ClaudeLlmClient` (Anthropic Messages API with tool-use), and
 `OllamaLlmClient` (local Ollama server, activated by `USE_LOCAL_MODEL`).
 
-**`Services/RuleBasedLlmClient.cs`** is the offline rule-based client for
+**`Services/RuleBasedSqlGenerator.cs`** is the offline rule-based SQL generator for
 SQL generation. It handles churn rate by plan tier in EMEA
 or by acquisition channel, MRR and ARR by tier, active subscriptions by
 region, monthly signups, top 10 customers by total invoiced, and table
@@ -181,7 +181,7 @@ question tokens against table names, column names, and comments, weighting exact
 table and column name matches more heavily. It selects up to `k` matching tables
 (default 6); when none score positively, it starts with `customer`, `subscription`,
 `plan_tier`, and `churn_event` instead. It adds the tables referenced by outgoing FKs and
-formats the schema excerpt without a byte-size cap. A production system would use
+formats the schema slice without a byte-size cap. A production system would use
 a real vector index (pgvector or a hosted store); keeping it
 deterministic keeps the example offline and reproducible. Successful catalog loads
 are shared and cached; a failed load is retried on the next request. Concurrent
@@ -205,16 +205,16 @@ expressions; it is not a complete PostgreSQL parser. The database role's
 column permissions enforce data access independently of static validation.
 
 **`Services/ClaudeLlmClient.cs`** uses the Anthropic Messages API with tool use
-for structured SQL generation. It returns an `LlmDecision` with `Sql`,
+for structured SQL generation. It returns an `SqlDecision` with `Sql`,
 `PlanText` (model planning notes), `Refused` and `RefusalReason`.
 
-**`Services/OllamaLlmClient.cs`** -- local-first `ILlmClient` backed by
+**`Services/OllamaLlmClient.cs`** -- local-first `ISqlGenerator` backed by
 an Ollama server (default `http://127.0.0.1:11434`) running a local
 coding model (e.g. `qwen3-coder`); activated by `USE_LOCAL_MODEL`.
 `OLLAMA_HOST` overrides the endpoint; it does not select the client. Local
 generation keeps the schema and questions on-device instead of calling a
 third-party API. Mirrors `ClaudeLlmClient`'s structured-output
-contract: a parsed `Refused=true` is a normal `LlmDecision`, and every
+contract: a parsed `Refused=true` is a normal `SqlDecision`, and every
 other failure mode throws `LlmClientException`. An accepted decision must contain
 nonblank SQL; a refusal requires a reason and no SQL. The orchestrator validates
 this contract even for alternate client implementations. Both HTTP clients share
@@ -268,13 +268,13 @@ and deploys through the Yuruna three-phase model. The pieces are in place:
 - `config/localhost/{resources,components,workloads}.yml` drive the
   three phases.
 - `components/frontend/text-to-sql-ui/Dockerfile` builds the container
-  image during `Set-Component`.
+  image during `Publish-Component`.
 - The Helm chart under
   [`workloads/frontend/text-to-sql-ui/`](workloads/frontend/text-to-sql-ui/)
-  deploys it to Kubernetes (pod + TLS ingress) during `Set-Workload`, after
-  `create-cert-secret.ps1` creates the pod's certificate Secret (see
+  deploys it to Kubernetes (pod + TLS ingress) during `Deploy-Workload`, after
+  `Set-TlsCertificateSecret.ps1` creates the pod's certificate Secret (see
   [Development certificate](#development-certificate)) and
-  `create-db-secret.ps1` creates the Secret `text-to-sql-db` that holds the
+  `Set-DatabaseSecret.ps1` creates the Secret `text-to-sql-db` that holds the
   database password. The pod reads that password through `secretKeyRef` into
   `TEXT2SQL_PG_PASSWORD`, and the deployment builds `TEXT2SQL_PG_CONN` from it,
   pointing at `status.hostIP` (the node), so the pod reaches the host's
@@ -289,7 +289,7 @@ and deploys through the Yuruna three-phase model. The pieces are in place:
   `PGPASSWORD` for the one login probe, so it appears in no argument list,
   output line, or `set -x` trace. A copy is kept in
   `~/.text-to-sql/agent_ro.password` of the guest user (directory mode 700, file
-  mode 600, one line). `create-db-secret.ps1` reads that file, or the file named
+  mode 600, one line). `Set-DatabaseSecret.ps1` reads that file, or the file named
   by its `-SidecarFile` parameter, and stops with a message naming the file and
   this setup step when it is missing or empty. To deploy from another machine,
   write the role's password on one line in that file first, using only letters,
@@ -321,10 +321,10 @@ still serve HTTP 200 while every query in the pod failed; five attempts two
 seconds apart let the restarted cluster's listener come up first, and a node
 address that cannot be determined fails the step too.
 
-The same `ILlmClient` selection applies in the deployed container:
+The same `ISqlGenerator` selection applies in the deployed container:
 a nonempty `USE_LOCAL_MODEL` selects Ollama first; otherwise set
 `ANTHROPIC_API_KEY` to run against Claude, or leave both unset to run
-the offline rule-based client.
+the offline rule-based SQL generator.
 
 <a id="4286c679-0009"></a>
 
@@ -335,12 +335,12 @@ The image holds no certificate or password. The Ubuntu workload sets
 issue a throwaway certificate at deployment.
 
 For a manual build using a development certificate, generate it **before**
-the build. During `Set-Component`, `copy-pfx.ps1` checks that
+the build. During `Publish-Component`, `Assert-DevelopmentTlsCertificate.ps1` checks that
 `$HOME/.aspnet/https/aspnetapp.pfx` opens
 with the password in `ASPNETCORE_Kestrel__Certificates__Default__Password` or,
 when that is unset or empty, in the password file beside the PFX. It fails loudly,
-with the exact command to run, when the certificate cannot be opened. `Set-Workload`
-then runs `create-cert-secret.ps1`, which re-exports that certificate under a
+with the exact command to run, when the certificate cannot be opened. `Deploy-Workload`
+then runs `Set-TlsCertificateSecret.ps1`, which re-exports that certificate under a
 newly generated password into the Secret `text-to-sql-ui-pod-cert`; the chart
 mounts the certificate at `/https` and reads the password through `secretKeyRef`.
 For this manual path, you can store the password in
@@ -377,8 +377,8 @@ repository root:
 
 ```powershell
 dotnet run --project example/text-to-sql/tests/SqlPolicy.Tests
-pwsh tools/Test-ExampleBuild.ps1
-pwsh example/text-to-sql/tests/Test-DatabaseSecret.ps1
+pwsh tools/Invoke-ExampleBuildTest.ps1
+pwsh example/text-to-sql/tests/Invoke-DatabaseSecretTest.ps1
 python example/text-to-sql/tests/db_script_contracts.py
 ```
 
@@ -432,15 +432,15 @@ example/text-to-sql/
             +-- Program.cs
             +-- Dockerfile
             +-- .dockerignore         <- keeps *.pfx and other key files out of every build stage
-            +-- copy-pfx.ps1          <- checks that the dev cert opens (nothing is copied)
-            +-- create-cert-secret.ps1 <- creates the pod certificate Secret with a generated password
-            +-- create-db-secret.ps1  <- creates the database password Secret from the file the DB setup step writes
-            +-- seed-base-images.ps1  <- pushes the Dockerfile's base images to the local registry
+            +-- Assert-DevelopmentTlsCertificate.ps1 <- checks that the dev cert opens (nothing is copied)
+            +-- Set-TlsCertificateSecret.ps1         <- creates the pod certificate Secret with a generated password
+            +-- Set-DatabaseSecret.ps1               <- creates the database password Secret from the file the DB setup step writes
+            +-- Publish-BaseContainerImage.ps1       <- pushes the Dockerfile's base images to the local registry
             +-- appsettings*.json
             +-- Properties/launchSettings.json
             +-- Pages/                <- Index - Schema - About - Error - Layout
-            +-- Services/             <- ILlmClient - SchemaCatalog - SqlValidator
-            |                            - AgentOrchestrator - RuleBasedLlmClient
+            +-- Services/             <- ISqlGenerator - SchemaCatalog - SqlValidator
+            |                            - AgentOrchestrator - RuleBasedSqlGenerator
             |                            - ClaudeLlmClient - OllamaLlmClient
             +-- wwwroot/css/site.css
 ```
@@ -451,6 +451,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [yuruna-project](../../README.md) - [Yuruna](https://yuruna.com)

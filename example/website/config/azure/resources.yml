@@ -6,14 +6,14 @@
 # TO-SET: azure registry name must be globally unique, without dashes
 # --- REGION: globalVariables
 globalVariables:
-  runId:                 "$(-join ((97..122) | Get-Random -Count 6 | %{[char]$_}))"
+  runID:                 "$(-join ((97..122) | Get-Random -Count 6 | %{[char]$_}))"
   runTag:                "azure"
   project:               "website"
   namespace:             "${env:project}"
   containerPrefix:       "${env:project}"
-  clusterDnsPrefix:      "${env:project}-${env:runId}"
-  resourceGroup:         "${env:project}-${env:runId}"
-  resourceTags:          "${env:project}-${env:runId}"
+  clusterDnsPrefix:      "${env:project}-${env:runID}"
+  resourceGroup:         "${env:project}-${env:runID}"
+  resourceTags:          "${env:project}-${env:runID}"
   registryName:          "componentsRegistry"
   # regions: az account list-locations -o table
   resourceRegion:        "westus2"
@@ -33,12 +33,12 @@ resources:
 - name:                  "componentsRegistry"
   template:              "azure/registry"
   variables:
-    uniqueName:          "${env:project}${env:runId}"
+    uniqueName:          "${env:project}${env:runID}"
 
 # cluster reference
-- name:                  "${env:runTag}-${env:project}-${env:runId}"
+- name:                  "${env:runTag}-${env:project}-${env:runID}"
   template:              "azure/aks-cluster"
   variables:
-    clusterName:         "${env:project}-${env:runId}"
-    destinationContext:  "${env:runTag}-${env:project}-${env:runId}"
+    clusterName:         "${env:project}-${env:runID}"
+    destinationContext:  "${env:runTag}-${env:project}-${env:runID}"
     nodeResourceGroup:   "${env:resourceGroup}-aks"

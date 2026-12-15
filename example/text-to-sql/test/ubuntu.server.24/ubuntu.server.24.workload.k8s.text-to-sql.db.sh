@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 2026.12.13
+# Version: 2026.12.14
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 4249dfed-2f1f-40bf-b2f9-d7c3cdd04860
@@ -26,7 +26,7 @@ fi
 SCHEMA_SQL="$REAL_HOME/yuruna/project/example/text-to-sql/db/schema.sql"
 DBNAME="yuruna_demo"
 APP_ROLE="yuruna_agent_ro"
-# Owner-only copy of the role's password, read by create-db-secret.ps1 when the
+# Owner-only copy of the role's password, read by Set-DatabaseSecret.ps1 when the
 # workload step publishes it to the cluster.
 APP_PW_DIR="$REAL_HOME/.text-to-sql"
 APP_PW_FILE="$APP_PW_DIR/agent_ro.password"

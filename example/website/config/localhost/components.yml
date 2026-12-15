@@ -20,9 +20,9 @@ components:
 - project: "website"
   buildPath: "frontend/website"
   variables:
-    # copy-pfx.ps1 only fails early when the developer certificate cannot be opened: the image
+    # Assert-DevelopmentTlsCertificate.ps1 only fails early when the developer certificate cannot be opened: the image
     # carries no certificate, and the workloads phase creates the pod's certificate Secret.
     preProcessor:   "Push-Location ${env:buildPath};
-                     ./copy-pfx.ps1;
-                     ./seed-base-images.ps1;
+                     ./Assert-DevelopmentTlsCertificate.ps1;
+                     ./Publish-BaseContainerImage.ps1;
                      Pop-Location"

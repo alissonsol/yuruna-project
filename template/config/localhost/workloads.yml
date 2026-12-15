@@ -15,7 +15,7 @@ globalVariables:
 
 # --- REGION: workloads
 workloads:
-- context: "${env:runTag}-${env:project}-${env:runId}"
+- context: "${env:runTag}-${env:project}-${env:runID}"
   # --- REGION: deployments
   deployments:
     # Idempotent cleanup + namespace setup.

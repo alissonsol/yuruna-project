@@ -6,9 +6,9 @@ and local pre-commit setup. It uses existing declarations and locks without
 restoring dependencies.
 
 `example-workload.sh` owns local registry preparation and bounded cache cleanup
-for the Ubuntu website and text-to-SQL workloads. Both examples use Set-Component
+for the Ubuntu website and text-to-SQL workloads. Both examples use Publish-Component
 as their sole build/push pipeline; the shared build/push helper remains available
-for entrypoints that do not call Set-Component. Entrypoints source it
+for entrypoints that do not call Publish-Component. Entrypoints source it
 from the extracted project checkout, pass example/component names explicitly,
 and keep deployment and readiness checks local. Preserve this file when serving
 or copying project archives. Registry, pull, build, and push failures stop before
@@ -24,7 +24,7 @@ an earlier run published on every address is created again. The registry runs
 one exact release, `registry:2.8.3`, written once as `REGISTRY_TAG`. The
 framework's caching proxy keeps that tag warm by name, so another release also
 changes the proxy's warm set and reaches the cache with a proxy rebuild.
-`Test-ExampleBuild.ps1` verifies the synchronized PowerShell build modules, the
+`Invoke-ExampleBuildTest.ps1` verifies the synchronized PowerShell build modules, the
 certificate Secret (generated password, no password in any output or argument, the
 wrapper's exit codes, and redaction when kubectl echoes the submitted Secret), the rendered charts when Helm and powershell-yaml are installed, and that no example ships key material
 or a literal certificate password. The Docker command timeout
@@ -78,6 +78,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

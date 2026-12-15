@@ -67,7 +67,7 @@ foreach (var (sql, expected) in new[]
 Check(new SqlQueryPolicy(7).Check("SELECT 1").SafeSql == "SELECT 1\nLIMIT 7", "Configured SQL cap");
 try { _ = new SqlQueryPolicy(0); Check(false, "Zero cap must fail"); } catch (ArgumentOutOfRangeException) { assertions++; }
 
-var client = new RuleBasedLlmClient(NullLogger<RuleBasedLlmClient>.Instance);
+var client = new RuleBasedSqlGenerator(NullLogger<RuleBasedSqlGenerator>.Instance);
 foreach (var prompt in new[] { "churn rate by plan tier in EMEA", "churn by channel", "MRR by tier",
     "active subscriptions by region", "top 10 customers by invoice", "new signups by month", "list tables" })
 {

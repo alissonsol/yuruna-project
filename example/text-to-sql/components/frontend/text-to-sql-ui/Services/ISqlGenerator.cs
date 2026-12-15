@@ -6,19 +6,19 @@
 
 namespace TextToSqlUi.Services;
 
-public interface ILlmClient
+public interface ISqlGenerator
 {
-    Task<LlmDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default);
+    Task<SqlDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default);
 }
 
-public sealed record LlmDecision(
+public sealed record SqlDecision(
     bool Refused,
     string? Sql,
     string? RefusalReason,
     string? PlanText        // the "thinking" we want to show in the UI
 )
 {
-    public LlmDecision Validate()
+    public SqlDecision Validate()
     {
         if (Refused ? string.IsNullOrWhiteSpace(RefusalReason) || !string.IsNullOrWhiteSpace(Sql)
                     : string.IsNullOrWhiteSpace(Sql) || !string.IsNullOrWhiteSpace(RefusalReason))
@@ -31,7 +31,7 @@ public sealed record LlmDecision(
 // the answer could not be used; Canceled means the retry budget cut off a request
 // before the service said anything. A caller's own cancellation is never a failure
 // kind: it propagates as OperationCanceledException.
-public enum LlmFailureKind { Timeout, Transport, HttpStatus, RateLimit, Canceled, Parse }
+public enum LlmFailureKind { Timeout, Transport, HttpStatus, RateLimitExceeded, Canceled, Parse }
 
 // Why a model call failed, kept as data so a log line, the run timeline and
 // telemetry report the same facts without parsing a message.
@@ -54,7 +54,7 @@ public sealed record LlmFailure(
                 LlmFailureKind.Timeout => "timeout",
                 LlmFailureKind.Transport => "transport",
                 LlmFailureKind.HttpStatus => "http-status",
-                LlmFailureKind.RateLimit => "rate-limit",
+                LlmFailureKind.RateLimitExceeded => "rate-limit",
                 LlmFailureKind.Canceled => "canceled",
                 _ => "parse",
             };
@@ -64,7 +64,7 @@ public sealed record LlmFailure(
 }
 
 // Thrown by ClaudeLlmClient for transport / HTTP / parse failures -- as opposed
-// to a legitimate model refusal, which is returned as an LlmDecision. Lets the
+// to a legitimate model refusal, which is returned as a SqlDecision. Lets the
 // orchestrator render an error step + run error, and enables retry/monitoring,
 // instead of mislabeling infrastructure trouble as the model declining.
 // Failure is set when a model call was attempted; InnerException is the last

@@ -1,7 +1,7 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 4231e854-fcb8-4fa1-8137-1099ba6367eb
-// ILlmClient backed by the Anthropic Messages API; see README service notes:
+// ISqlGenerator backed by the Anthropic Messages API; see README service notes:
 // https://yuruna.link/4286c679-0007
 
 using System.Net.Http.Headers;
@@ -11,7 +11,7 @@ using System.Text.Json.Serialization;
 
 namespace TextToSqlUi.Services;
 
-public sealed class ClaudeLlmClient : ILlmClient, IDisposable
+public sealed class ClaudeLlmClient : ISqlGenerator, IDisposable
 {
     private readonly HttpClient _http;
     private readonly ILogger<ClaudeLlmClient> _log;
@@ -32,7 +32,7 @@ public sealed class ClaudeLlmClient : ILlmClient, IDisposable
 You are a read-only SQL agent for a SaaS subscription analytics database.
 
 Your job:
-1. Receive a natural language question and a schema slice.
+1. Receive a question and a schema slice.
 2. Reason step by step about which tables and joins are needed.
 3. Return a safe, read-only SELECT statement -- or refuse if you cannot.
 
@@ -94,7 +94,7 @@ In the plan field, show your step-by-step reasoning before arriving at the SQL.
 
     public void Dispose() => _http.Dispose();
 
-    public async Task<LlmDecision> GenerateSqlAsync(
+    public async Task<SqlDecision> GenerateSqlAsync(
         string question, string schemaSlice, CancellationToken ct = default)
     {
         var userMessage = $"Question: {question}\n\nSchema:\n{schemaSlice}";
@@ -129,7 +129,7 @@ In the plan field, show your step-by-step reasoning before arriving at the SQL.
         }
     }
 
-    private static LlmDecision ParseToolUseResponse(string responseJson)
+    private static SqlDecision ParseToolUseResponse(string responseJson)
     {
         using var doc = JsonDocument.Parse(responseJson);
         var root = doc.RootElement;
@@ -146,7 +146,7 @@ In the plan field, show your step-by-step reasoning before arriving at the SQL.
             var plan = input.GetProperty("plan").GetString() ?? "";
             var refusalReason = input.GetProperty("refusal_reason").GetString() ?? "";
 
-            return new LlmDecision(
+            return new SqlDecision(
                 Refused: refused,
                 Sql: sql,
                 RefusalReason: refusalReason,

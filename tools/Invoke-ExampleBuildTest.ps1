@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.13
+.VERSION 2026.12.14
 .GUID 4225b001-c90f-4210-ba9a-b5d1da7ee415
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -62,9 +62,9 @@ foreach ($chartFile in @(
     $script:CacheProbeAvailable = $false
     # --- REGION: Invoke-WebRequest
     function Invoke-WebRequest {
-        param([string]$Uri, [string]$Method, [int]$TimeoutSec)
+        param([string]$Uri, [string]$Method, [int]$TimeoutSeconds)
         $script:CacheProbeCount++
-        if ($Uri -cne 'http://yuruna-caching-proxy-service:5000/v2/' -or $Method -cne 'Get' -or $TimeoutSec -ne 10) {
+        if ($Uri -cne 'http://yuruna-caching-proxy-service:5000/v2/' -or $Method -cne 'Get' -or $TimeoutSeconds -ne 10) {
             throw 'Cache discovery must probe the conventional registry with a ten-second bound'
         }
         if (-not $script:CacheProbeAvailable) { throw 'fixture cache unavailable' }
@@ -167,11 +167,11 @@ foreach ($chartFile in @(
         return 0
     }
     $script:AlreadyServed = $true
-    if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:SdkDockerfile) -ne 0 -or $script:Calls.Count -ne 0 -or $script:CacheDiscoveryCount -ne 0) {
+    if ((Publish-ExampleBaseImage -DockerfilePath $script:SdkDockerfile) -ne 0 -or $script:Calls.Count -ne 0 -or $script:CacheDiscoveryCount -ne 0) {
         throw 'A served manifest must skip Docker work'
     }
     $script:AlreadyServed = $false
-    if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:SdkDockerfile) -ne 0 -or
+    if ((Publish-ExampleBaseImage -DockerfilePath $script:SdkDockerfile) -ne 0 -or
         $script:CacheDiscoveryCount -ne 0 -or
         -not ($script:Calls | Where-Object { $_ -like 'tag mcr.microsoft.com/dotnet/sdk:10.0 *' }) -or
         -not ($script:Calls | Where-Object { $_ -like 'push */dotnet/sdk:10.0' })) {
@@ -180,7 +180,7 @@ foreach ($chartFile in @(
     $script:PushExit = 17
     $script:RegistryAnswers = $false
     $seedWarnings = @()
-    if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:SdkDockerfile -WarningAction SilentlyContinue -WarningVariable seedWarnings) -ne 1 -or
+    if ((Publish-ExampleBaseImage -DockerfilePath $script:SdkDockerfile -WarningAction SilentlyContinue -WarningVariable seedWarnings) -ne 1 -or
         "$seedWarnings" -notlike '*is the registry container up*') {
         throw 'Push failure with a silent registry must fail the seed step and ask about the registry container'
     }
@@ -188,7 +188,7 @@ foreach ($chartFile in @(
     # shape Docker Engine 29.10 gives a loopback registry it no longer trusts.
     $script:RegistryAnswers = $true
     $seedWarnings = @()
-    if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:SdkDockerfile -WarningAction SilentlyContinue -WarningVariable seedWarnings) -ne 1 -or
+    if ((Publish-ExampleBaseImage -DockerfilePath $script:SdkDockerfile -WarningAction SilentlyContinue -WarningVariable seedWarnings) -ne 1 -or
         "$seedWarnings" -notlike '*insecure-registries*' -or "$seedWarnings" -like '*is the registry container up*') {
         throw 'A push refused while the registry answers must name insecure-registries, not ask about the container'
     }
@@ -200,7 +200,7 @@ foreach ($chartFile in @(
     foreach ($local in 'base:rc', 'cache.test/base:rc') {
         $script:LocalImage = $local
         $script:Calls.Clear()
-        if ((Invoke-ExampleBaseImageSeed -DockerfilePath $caseDockerfile) -ne 0 -or
+        if ((Publish-ExampleBaseImage -DockerfilePath $caseDockerfile) -ne 0 -or
             $script:Calls -cnotcontains 'pull registry.test/base:RC') {
             throw "Seeding base:RC with $local on disk must pull the exact tag. Calls: $($script:Calls -join ', ')"
         }
@@ -208,19 +208,19 @@ foreach ($chartFile in @(
     # --- REGION: Verify base image pulls
     $script:LocalImage = ''
     $script:Calls.Clear()
-    if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:SdkDockerfile) -ne 0 -or
+    if ((Publish-ExampleBaseImage -DockerfilePath $script:SdkDockerfile) -ne 0 -or
         -not ($script:Calls | Where-Object { $_ -like 'pull */dotnet/sdk:10.0' })) {
         throw 'A missing local image must be pulled before being pushed'
     }
     $script:CacheHost = 'cache.test'
     $script:Calls.Clear()
-    if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:SdkDockerfile) -ne 0 -or
+    if ((Publish-ExampleBaseImage -DockerfilePath $script:SdkDockerfile) -ne 0 -or
         ($script:Calls | Where-Object { $_ -like 'pull *' }) -cne 'pull cache.test:5000/dotnet/sdk:10.0') {
         throw 'An assigned cache must be the first source and a successful cached pull must skip upstream'
     }
     $script:PullExit = 17
     $script:Calls.Clear()
-    if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:SdkDockerfile) -ne 0 -or
+    if ((Publish-ExampleBaseImage -DockerfilePath $script:SdkDockerfile) -ne 0 -or
         (($script:Calls | Where-Object { $_ -like 'pull *' }) -join '|') -cne 'pull cache.test:5000/dotnet/sdk:10.0|pull mcr.microsoft.com/dotnet/sdk:10.0') {
         throw 'A failed cache pull must preserve the existing bounded upstream fallback'
     }
@@ -228,7 +228,7 @@ foreach ($chartFile in @(
     foreach ($cache in 'cache.test', '') {
         $script:CacheHost = $cache
         $script:CacheDiscoveryCount = 0
-        if ((Invoke-ExampleBaseImageSeed -DockerfilePath $script:BothDockerfile) -ne 0 -or $script:CacheDiscoveryCount -ne 1) {
+        if ((Publish-ExampleBaseImage -DockerfilePath $script:BothDockerfile) -ne 0 -or $script:CacheDiscoveryCount -ne 1) {
             throw 'A seed run must discover the cache only once for all missing base images, including when no cache exists'
         }
     }
@@ -282,7 +282,7 @@ try {
             param([hashtable]$Arguments)
             $script:Calls.Clear()
             $script:Stdin = $null
-            $all = @(Invoke-ExampleCertificateSecret @Arguments *>&1)
+            $all = @(Set-ExampleTlsSecret @Arguments *>&1)
             $exitCodes = @($all | Where-Object { $_ -is [int] })
             $text = ($all | Where-Object { $_ -isnot [int] } | ForEach-Object { "$_" }) -join "`n"
             $secret = if ($script:Stdin) { $script:Stdin | ConvertFrom-Json } else { $null }
@@ -293,8 +293,8 @@ try {
             param($Secret)
             return [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Secret.data.password))
         }
-        # --- REGION: Assert-NoLeak
-        function Assert-NoLeak {
+        # --- REGION: Assert-SecretRedacted
+        function Assert-SecretRedacted {
             param($Result, [string[]]$Forbidden, [string]$Scenario)
             foreach ($value in $Forbidden) {
                 if ($Result.Text.Contains($value) -or $Result.Calls.Contains($value)) {
@@ -302,6 +302,9 @@ try {
                 }
             }
         }
+
+        $preview = Invoke-Scenario @{ Namespace = 'fixture-ns'; SecretName = 'fixture-pod-cert'; SelfSigned = $true; WhatIf = $true }
+        if ($preview.Exit -ne 0 -or $preview.Calls -or $preview.Secret) { throw 'A preview must leave the cluster Secret untouched' }
 
         # A throwaway certificate: the Secret holds a usable key under a generated password nothing else shows.
         $run = Invoke-Scenario @{ Namespace = 'fixture-ns'; SecretName = 'fixture-pod-cert'; SelfSigned = $true }
@@ -326,15 +329,15 @@ try {
         $rejected = $false
         try { Open-Pfx -Bytes $pfx -Unlock 'password' | Out-Null } catch { $rejected = $true }
         if (-not $rejected) { throw 'The Secret PFX must not open with the legacy literal password' }
-        Assert-NoLeak -Result $run -Forbidden @($generated, $secret.data.password, $secret.data.'aspnetapp.pfx') -Scenario 'Self-signed Secret'
+        Assert-SecretRedacted -Result $run -Forbidden @($generated, $secret.data.password, $secret.data.'aspnetapp.pfx') -Scenario 'Self-signed Secret'
 
         # Each deployment gets its own password.
         $again = Invoke-Scenario @{ Namespace = 'fixture-ns'; SecretName = 'fixture-pod-cert'; SelfSigned = $true }
         if ((Get-SecretPassword -Secret $again.Secret) -eq $generated) { throw 'Passwords must differ between deployments' }
 
         # The developer's certificate: the same certificate, re-protected under a new password.
-        $sourcePassword = Get-ExampleRandomPassword
-        $source = Get-ExampleSelfSignedCertificate
+        $sourcePassword = New-ExamplePassword
+        $source = New-ExampleSelfSignedCertificate
         $sourcePath = Join-Path $fixture 'developer certificate.pfx'
         [IO.File]::WriteAllBytes($sourcePath, $source.Export([Security.Cryptography.X509Certificates.X509ContentType]::Pfx, $sourcePassword))
         [Environment]::SetEnvironmentVariable($variable, $sourcePassword)
@@ -348,7 +351,7 @@ try {
         $rejected = $false
         try { Open-Pfx -Bytes ([Convert]::FromBase64String($run.Secret.data.'aspnetapp.pfx')) -Unlock $sourcePassword | Out-Null } catch { $rejected = $true }
         if (-not $rejected) { throw 'The Secret PFX must not open with the developer password' }
-        Assert-NoLeak -Result $run -Forbidden @($sourcePassword, $reprotected, $run.Secret.data.password, $run.Secret.data.'aspnetapp.pfx') -Scenario 'Developer certificate Secret'
+        Assert-SecretRedacted -Result $run -Forbidden @($sourcePassword, $reprotected, $run.Secret.data.password, $run.Secret.data.'aspnetapp.pfx') -Scenario 'Developer certificate Secret'
 
         # A file exported without a password needs no variable.
         $plainPath = Join-Path $fixture 'passwordless.pfx'
@@ -360,11 +363,11 @@ try {
         # A protected file whose password is not supplied stops before anything reaches the cluster.
         $run = Invoke-Scenario @{ Namespace = 'fixture-ns'; SecretName = 'fixture-pod-cert'; CertificatePath = $sourcePath }
         if ($run.Exit -ne 1 -or $run.Text -notlike "*$variable*" -or $run.Calls) { throw "A missing password must stop the deployment: $($run.Text)" }
-        Assert-NoLeak -Result $run -Forbidden @($sourcePassword) -Scenario 'Missing password'
+        Assert-SecretRedacted -Result $run -Forbidden @($sourcePassword) -Scenario 'Missing password'
         [Environment]::SetEnvironmentVariable($variable, 'not-the-password')
         $run = Invoke-Scenario @{ Namespace = 'fixture-ns'; SecretName = 'fixture-pod-cert'; CertificatePath = $sourcePath }
         if ($run.Exit -ne 1 -or $run.Calls) { throw 'A wrong password must stop the deployment' }
-        Assert-NoLeak -Result $run -Forbidden @($sourcePassword, 'not-the-password') -Scenario 'Wrong password'
+        Assert-SecretRedacted -Result $run -Forbidden @($sourcePassword, 'not-the-password') -Scenario 'Wrong password'
         [Environment]::SetEnvironmentVariable($variable, $null)
 
         # The password file beside the PFX ('<pfx>.password') supplies the password when the variable is
@@ -410,7 +413,7 @@ try {
             $opened = Open-Pfx -Bytes ([Convert]::FromBase64String($run.Secret.data.'aspnetapp.pfx')) -Unlock $generated
             if ($opened.Thumbprint -ne $Thumbprint -or -not $opened.HasPrivateKey) { throw "$Scenario did not carry the certificate into the Secret" }
             $opened.Dispose()
-            Assert-NoLeak -Result $run -Forbidden (@($generated) + $Forbidden) -Scenario $Scenario
+            Assert-SecretRedacted -Result $run -Forbidden (@($generated) + $Forbidden) -Scenario $Scenario
         }
         # --- REGION: Assert-PasswordRefused
         function Assert-PasswordRefused {
@@ -426,15 +429,15 @@ try {
             if ($run.Exit -ne 1 -or $run.Calls -or -not $run.Text.Contains($variable) -or -not $run.Text.Contains($sidecar) -or -not $run.Text.Contains($Source)) {
                 throw "$Scenario must stop before kubectl, name both password sources, and report '$Source': $($run.Text)"
             }
-            Assert-NoLeak -Result $run -Forbidden $Forbidden -Scenario $Scenario
+            Assert-SecretRedacted -Result $run -Forbidden $Forbidden -Scenario $Scenario
             foreach ($value in $Forbidden) { if ($failure.Contains($value)) { throw "$Scenario leaked a password into the failure message" } }
         }
         $guestDirectory = Join-Path $fixture 'guest style'
         $null = [IO.Directory]::CreateDirectory($guestDirectory)
         $guestPfx = Join-Path $guestDirectory 'aspnetapp.pfx'
         $guestSidecar = "$guestPfx.password"
-        $guestPassword = Get-ExampleRandomPassword
-        $wrongPassword = Get-ExampleRandomPassword
+        $guestPassword = New-ExamplePassword
+        $wrongPassword = New-ExamplePassword
         $bothPasswords = @($guestPassword, $wrongPassword)
         $pfxContent = [Security.Cryptography.X509Certificates.X509ContentType]::Pfx
         # [NullString]::Value removes the variable; $null would leave it defined and empty.
@@ -460,7 +463,7 @@ try {
         Assert-PasswordAccepted -Path $guestPfx -Thumbprint $source.Thumbprint -Forbidden $bothPasswords -Scenario 'An empty variable beside a password file'
         [Environment]::SetEnvironmentVariable($variable, $unset)
         # Only trailing line breaks are removed: spaces belong to the password.
-        $spacedPassword = "  $(Get-ExampleRandomPassword)  "
+        $spacedPassword = "  $(New-ExamplePassword)  "
         $spacedPfx = Join-Path $guestDirectory 'spaced.pfx'
         [IO.File]::WriteAllBytes($spacedPfx, $source.Export($pfxContent, $spacedPassword))
         [IO.File]::WriteAllText("$spacedPfx.password", "$spacedPassword`r`n")
@@ -485,7 +488,7 @@ try {
         $openssl = Find-Openssl
         $opensslDirectory = Join-Path $fixture 'openssl guest'
         $null = [IO.Directory]::CreateDirectory($opensslDirectory)
-        $opensslPassword = Get-ExampleRandomPassword
+        $opensslPassword = New-ExamplePassword
         if ($openssl) {
             $opensslPfx = Export-GuestStylePfx -Openssl $openssl -Directory $opensslDirectory -Unlock $opensslPassword
         } else {
@@ -550,13 +553,13 @@ try {
         $script:KubectlFailOn = 'create'
         $run = Invoke-Scenario @{ Namespace = 'fixture-ns'; SecretName = 'fixture-pod-cert'; SelfSigned = $true }
         if ($run.Exit -ne 1 -or $run.Text -notlike '*fixture denial*' -or $run.Text -notlike '*<redacted>*') { throw 'A create refusal must retain its cause while redacting the submitted Secret' }
-        Assert-NoLeak -Result $run -Forbidden @((Get-SecretPassword -Secret $run.Secret), $run.Secret.data.password, $run.Secret.data.'aspnetapp.pfx') -Scenario 'A create refusal echoing the Secret'
+        Assert-SecretRedacted -Result $run -Forbidden @((Get-SecretPassword -Secret $run.Secret), $run.Secret.data.password, $run.Secret.data.'aspnetapp.pfx') -Scenario 'A create refusal echoing the Secret'
         $script:KubectlExit = 0
         $script:KubectlFailOn = ''
 
         # Names are checked before they reach kubectl.
         $rejected = $false
-        try { Invoke-ExampleCertificateSecret -Namespace 'Bad_Namespace' -SecretName 'fixture-pod-cert' -SelfSigned | Out-Null } catch { $rejected = $true }
+        try { Set-ExampleTlsSecret -Namespace 'Bad_Namespace' -SecretName 'fixture-pod-cert' -SelfSigned | Out-Null } catch { $rejected = $true }
         if (-not $rejected) { throw 'An invalid namespace must be rejected' }
         $source.Dispose()
     } $fixture
@@ -580,11 +583,11 @@ try {
     [Environment]::SetEnvironmentVariable('YURUNA_EXAMPLE_SELF_SIGNED_CERT', '1')
     # --- REGION: Verify certificate Secret script
     $wrapperText = foreach ($component in 'example/website/components/frontend/website', 'example/text-to-sql/components/frontend/text-to-sql-ui') {
-        [IO.File]::ReadAllText((Join-Path $root "$component/create-cert-secret.ps1")) -replace '(?m)^\.GUID .*$', '.GUID ID'
+        [IO.File]::ReadAllText((Join-Path $root "$component/Set-TlsCertificateSecret.ps1")) -replace '(?m)^\.GUID .*$', '.GUID ID'
     }
     if ($wrapperText[0] -cne $wrapperText[1]) { throw 'The certificate Secret wrappers must stay identical across the examples' }
     foreach ($component in 'example/website/components/frontend/website', 'example/text-to-sql/components/frontend/text-to-sql-ui') {
-        $wrapper = Join-Path $root "$component/create-cert-secret.ps1"
+        $wrapper = Join-Path $root "$component/Set-TlsCertificateSecret.ps1"
         [Environment]::SetEnvironmentVariable('KUBECTL_EXIT', '0')
         & pwsh -NoProfile -File $wrapper -Namespace fixture-ns -SecretName fixture-pod-cert 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "$component wrapper failed with a working kubectl" }
@@ -647,7 +650,7 @@ exit 0
         $value = if ($logged.StartsWith("$passwordName=")) { $logged.Substring($passwordName.Length + 1) } else { $null }
         return [pscustomobject]@{ Exit = $exit; Output = $output; Calls = ($calls -join ','); Value = $value }
     }
-    $devCertificate = & $module { Get-ExampleSelfSignedCertificate }
+    $devCertificate = & $module { New-ExampleSelfSignedCertificate }
     $devPassword = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant()
     $otherPassword = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant()
     $devPfx = Join-Path $devHttps 'aspnetapp.pfx'
@@ -655,7 +658,7 @@ exit 0
     $devPfxType = [Security.Cryptography.X509Certificates.X509ContentType]::Pfx
     $homeName = if ($IsWindows) { 'USERPROFILE' } else { 'HOME' }
     $websiteComponent = Join-Path $root 'example/website/components/frontend/website'
-    $devPs1 = Join-Path $websiteComponent 'docker-run-dev.ps1'
+    $devPs1 = Join-Path $websiteComponent 'Start-WebsiteFrontendContainer.ps1'
     $devCmd = Join-Path $websiteComponent 'docker-run-dev.cmd'
     [Environment]::SetEnvironmentVariable($homeName, $devHome)
     [Environment]::SetEnvironmentVariable('PATH', $devStub + [IO.Path]::PathSeparator + $ambient['PATH'])
@@ -665,25 +668,25 @@ exit 0
         [IO.File]::WriteAllBytes($devPfx, $devCertificate.Export($devPfxType, $devPassword))
         [IO.File]::WriteAllText($devSidecar, "$devPassword`n")
         $run = Invoke-DeveloperScript -Path $devPs1 -VariableValue $null
-        if ($run.Exit -ne 0 -or $run.Calls -ne 'build,run' -or $run.Value -cne $devPassword) { throw "docker-run-dev.ps1 must pass the password file's value to Docker by name (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
-        if ($run.Output.Contains($devPassword)) { throw 'docker-run-dev.ps1 echoed the password' }
-        if ($run.Output -notmatch 'variable-after-run: True') { throw 'docker-run-dev.ps1 left the password in the environment of the shell that ran it' }
+        if ($run.Exit -ne 0 -or $run.Calls -ne 'build,run' -or $run.Value -cne $devPassword) { throw "Start-WebsiteFrontendContainer.ps1 must pass the password file's value to Docker by name (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
+        if ($run.Output.Contains($devPassword)) { throw 'Start-WebsiteFrontendContainer.ps1 echoed the password' }
+        if ($run.Output -notmatch 'variable-after-run: True') { throw 'Start-WebsiteFrontendContainer.ps1 left the password in the environment of the shell that ran it' }
         $run = Invoke-DeveloperScript -Path $devPs1 -VariableValue ''
-        if ($run.Exit -ne 0 -or $run.Value -cne $devPassword) { throw "docker-run-dev.ps1 must treat an empty variable as unset (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
+        if ($run.Exit -ne 0 -or $run.Value -cne $devPassword) { throw "Start-WebsiteFrontendContainer.ps1 must treat an empty variable as unset (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
 
         [IO.File]::WriteAllText($devSidecar, "$otherPassword`n")
         $run = Invoke-DeveloperScript -Path $devPs1 -VariableValue $devPassword
-        if ($run.Exit -ne 0 -or $run.Value -cne $devPassword) { throw "docker-run-dev.ps1 must prefer the variable to the password file (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
+        if ($run.Exit -ne 0 -or $run.Value -cne $devPassword) { throw "Start-WebsiteFrontendContainer.ps1 must prefer the variable to the password file (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
 
         foreach ($content in @($null, '', "`r`n")) {
             if ($null -eq $content) { Remove-Item -LiteralPath $devSidecar -Force -ErrorAction SilentlyContinue } else { [IO.File]::WriteAllText($devSidecar, $content) }
             $run = Invoke-DeveloperScript -Path $devPs1 -VariableValue $null
-            if ($run.Exit -eq 0 -or $run.Calls -or $run.Output -notlike "*$passwordName*") { throw "docker-run-dev.ps1 must stop before building when no password opens the PFX (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
+            if ($run.Exit -eq 0 -or $run.Calls -or $run.Output -notlike "*$passwordName*") { throw "Start-WebsiteFrontendContainer.ps1 must stop before building when no password opens the PFX (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
         }
 
         [IO.File]::WriteAllBytes($devPfx, $devCertificate.Export($devPfxType))
         $run = Invoke-DeveloperScript -Path $devPs1 -VariableValue $null
-        if ($run.Exit -ne 0 -or $run.Calls -ne 'build,run' -or $null -ne $run.Value) { throw "docker-run-dev.ps1 must not invent a password for a passwordless PFX (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
+        if ($run.Exit -ne 0 -or $run.Calls -ne 'build,run' -or $null -ne $run.Value) { throw "Start-WebsiteFrontendContainer.ps1 must not invent a password for a passwordless PFX (exit $($run.Exit), calls '$($run.Calls)'): $($run.Output)" }
 
         if ($IsWindows) {
             foreach ($case in @(
@@ -714,7 +717,7 @@ exit 0
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Example.Build.psm1') -Destination $context
     $exported = Import-Module (Join-Path $context 'Example.Build.psm1') -Force -PassThru
     $exportedFunctions = ($exported.ExportedFunctions.Keys | Sort-Object) -join ','
-    if ($exportedFunctions -ne 'Assert-ExampleDevelopmentCertificate,Invoke-ExampleBaseImageSeed,Invoke-ExampleCertificateSecret') {
+    if ($exportedFunctions -ne 'Assert-ExampleDevelopmentCertificate,Publish-ExampleBaseImage,Set-ExampleTlsSecret') {
         throw "The bundled module exports $exportedFunctions"
     }
     $failed = $false
@@ -727,7 +730,7 @@ exit 0
     # This script spells out the patterns it looks for, so it is the one file left out of the scan.
     $ignoredFolder = '[\\/](bin|obj|node_modules|\.yuruna|\.git)[\\/]'
     $scanned = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force |
-        Where-Object { $_.FullName -notmatch $ignoredFolder -and $_.Name -ne 'Test-ExampleBuild.ps1' } |
+        Where-Object { $_.FullName -notmatch $ignoredFolder -and $_.Name -ne 'Invoke-ExampleBuildTest.ps1' } |
         Where-Object { $_.Extension -in '.yml', '.yaml', '.cmd', '.ps1', '.psm1', '.md', '.sh', '.json', '.cs' -or $_.Name -in 'Dockerfile', '.dockerignore' })
     if ($scanned.Count -lt 50) { throw "The scan found only $($scanned.Count) files; the repository layout changed" }
     $literalAssignment = '(?i)Certificates__Default__Password["'']?\s*=\s*["''][^"''$%(\r\n{<]+["'']'
@@ -766,18 +769,18 @@ exit 0
             if (-not $workloads.globalVariables.Contains($deployment.Variable)) { throw "$($deployment.Config) does not name the pod certificate Secret in $($deployment.Variable)" }
             $steps = @($workloads.workloads[0].deployments)
             $chartIndex = [array]::FindIndex($steps, [Predicate[object]] { param($step) $step.chart -eq $deployment.Chart })
-            $secretIndex = [array]::FindIndex($steps, [Predicate[object]] { param($step) $step.shell -like '*create-cert-secret.ps1*' })
+            $secretIndex = [array]::FindIndex($steps, [Predicate[object]] { param($step) $step.shell -like '*Set-TlsCertificateSecret.ps1*' })
             $namespaceIndex = [array]::FindIndex($steps, [Predicate[object]] { param($step) $step.kubectl -like 'create namespace*' })
             if ($chartIndex -lt 0) { throw "$($deployment.Config) no longer installs $($deployment.Chart)" }
             if ($namespaceIndex -lt 0 -or $secretIndex -le $namespaceIndex -or $secretIndex -ge $chartIndex) {
                 throw "$($deployment.Config) must create the certificate Secret after the namespace and before installing the chart"
             }
-            if ($steps[$secretIndex].shell -notlike "*components/frontend/$($deployment.Component)/create-cert-secret.ps1*" -or
+            if ($steps[$secretIndex].shell -notlike "*components/frontend/$($deployment.Component)/Set-TlsCertificateSecret.ps1*" -or
                 $steps[$secretIndex].shell -notlike "*-SecretName `${env:$($deployment.Variable)}*" -or
                 $steps[$secretIndex].shell -notlike '*-Namespace ${env:namespace}*') {
                 throw "$($deployment.Config) runs the certificate Secret step with unexpected arguments"
             }
-            if (-not (Test-Path -LiteralPath (Join-Path $root "example/$example/components/frontend/$($deployment.Component)/create-cert-secret.ps1"))) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root "example/$example/components/frontend/$($deployment.Component)/Set-TlsCertificateSecret.ps1"))) {
                 throw "$($deployment.Config) names a certificate Secret script that does not exist"
             }
         }
@@ -791,7 +794,7 @@ exit 0
             @{ Path = 'example/website/workloads/frontend/website'; Name = 'website'; Variable = 'websitePodCertSecret'; Secret = 'website-pod-cert'
                Values = "namespace: fixture-ns`nregistryName: componentsRegistry`ncomponentsRegistry.registryLocation: localhost:5000`ncontainerPrefix: website`ningressClass: nginx`nwebsiteHost: localhost`nwebsiteTlsSecret: website-tls-secret`n" },
             @{ Path = 'example/text-to-sql/workloads/frontend/text-to-sql-ui'; Name = 'text-to-sql-ui'; Variable = 'appPodCertSecret'; Secret = 'text-to-sql-ui-pod-cert'
-               Values = "namespace: fixture-ns`nregistryName: componentsRegistry`ncomponentsRegistry.registryLocation: localhost:5000`ncontainerPrefix: text-to-sql`ningressClass: nginx`nappHost: localhost`nappTlsSecret: text-to-sql-ui-tls-secret`nappDbSecret: text-to-sql-db`n" }
+               Values = "namespace: fixture-ns`nregistryName: componentsRegistry`ncomponentsRegistry.registryLocation: localhost:5000`ncontainerPrefix: text-to-sql`ningressClass: nginx`nappHost: localhost`nappTlsSecret: text-to-sql-ui-tls-secret`napplicationDatabaseSecret: text-to-sql-db`n" }
         )
         foreach ($chart in $charts) {
             $chartPath = Join-Path $root $chart.Path

@@ -15,9 +15,9 @@ section of [Workarounds and FAQ](https://github.com/alissonsol/yuruna/blob/main/
 From the `automation/` folder (in `pwsh`):
 
 ```shell
-Set-Resource.ps1  website localhost
-Set-Component.ps1 website localhost
-Set-Workload.ps1  website localhost
+Deploy-Resource.ps1  website localhost
+Publish-Component.ps1 website localhost
+Deploy-Workload.ps1  website localhost
 ```
 
 See [architecture.md](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md) for
@@ -29,7 +29,7 @@ the three-phase model and CLI entry points.
 
 - **Resources** -- a Kubernetes cluster, a container registry, a public
   IP. OpenTofu outputs `${env:registryName}.registryLocation`,
-  `${env:contextName}.frontendIp`, `${env:contextName}.hostname`.
+  `${env:contextName}.frontendIP`, `${env:contextName}.hostname`.
 - **Components** -- a .NET C# website Docker image and the NGINX Ingress
   Controller ([Helm chart](https://kubernetes.github.io/ingress-nginx/deploy/#using-helm)).
 - **Workloads** -- the website front end and NGINX ingress. The
@@ -49,18 +49,18 @@ The certificate and image-seeding wrappers use `Example.Build.psm1`, bundled
 beside the Dockerfile so this build context remains independent. Edit its
 canonical source at [`tools/Example.Build.psm1`](../../tools/Example.Build.psm1),
 then run `pwsh tools/Sync-ExampleBuildModule.ps1` from the repository root.
-Use `-Check` to detect drift and `pwsh tools/Test-ExampleBuild.ps1` for isolated
+Use `-Check` to detect drift and `pwsh tools/Invoke-ExampleBuildTest.ps1` for isolated
 helper tests that do not contact Docker or a registry.
 
 <a id="42916cfc-0005"></a>
 
 ## Cloud
 
-Before `Set-Workload.ps1`, confirm the `yrn42website-domain` DNS entry
-(e.g. `www.yrn42.com`) points to the `frontendIp` that `Set-Resource.ps1`
+Before `Deploy-Workload.ps1`, confirm the `yrn42website-domain` DNS entry
+(e.g. `www.yrn42.com`) points to the `frontendIP` that `Deploy-Resource.ps1`
 output. Alternatives:
 
-- `curl -v http://{frontendIp} -H 'Host: {yrn42website-domain}'`
+- `curl -v http://{frontendIP} -H 'Host: {yrn42website-domain}'`
 - A temporary entry in `/etc/hosts`.
 
 <a id="42916cfc-0006"></a>
@@ -72,7 +72,7 @@ output. Alternatives:
 - If `EXTERNAL-IP` on `nginx-ingress` never appears and events mention
   `Error syncing load balancer: failed to ensure load balancer:
   ensurePublicIPExists ...`, verify `azure-dns-label-name` in the Helm
-  deployment matches the `frontendIp` label (the cluster name).
+  deployment matches the `frontendIP` label (the cluster name).
 - Re-running `workloads` may drop the IP; lock the resource as
   described in [this issue](https://stackoverflow.com/questions/66435282/how-to-make-azure-not-delete-public-ip-when-deleting-service-ingress-controlle).
 
@@ -82,6 +82,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [yuruna-project](../../README.md) - [Yuruna](https://yuruna.com)

@@ -86,12 +86,12 @@ também funciona, inclusive com senha vazia (deixe a variável e o arquivo de se
 
 | Execução | Certificado | Senha |
 | --- | --- | --- |
-| `docker-run-dev.ps1`, `docker-run-dev.cmd` | `~/.aspnet/https` montado somente para leitura em `/https` | a variável acima, passada ao Docker pelo nome; obtida de `aspnetapp.pfx.password` quando a variável não está definida ou está vazia |
-| Cluster, `Set-Workload.ps1` | Secret do Kubernetes `website-pod-cert`, montado em `/https` | aleatória a cada implantação, lida por `secretKeyRef` |
+| `Start-WebsiteFrontendContainer.ps1`, `docker-run-dev.cmd` | `~/.aspnet/https` montado somente para leitura em `/https` | a variável acima, passada ao Docker pelo nome; obtida de `aspnetapp.pfx.password` quando a variável não está definida ou está vazia |
+| Cluster, `Deploy-Workload.ps1` | Secret do Kubernetes `website-pod-cert`, montado em `/https` | aleatória a cada implantação, lida por `secretKeyRef` |
 | Automação sem certificado de desenvolvimento (`YURUNA_EXAMPLE_SELF_SIGNED_CERT=1`) | o mesmo Secret, contendo um certificado autoassinado descartável | a mesma |
 
 Em um cluster, cada `config/<cloud>/workloads.yml` executa
-[create-cert-secret.ps1](../../../../../../../example/website/components/frontend/website/create-cert-secret.ps1) imediatamente antes de instalar o
+[Set-TlsCertificateSecret.ps1](../../../../../../../example/website/components/frontend/website/Set-TlsCertificateSecret.ps1) imediatamente antes de instalar o
 chart. O chart não pode ser instalado primeiro: `helm upgrade --install --atomic` espera pelo
 pod, e o pod não pode iniciar sem seu Secret. O script abre seu PFX com
 a senha do ambiente ou, quando ela não está definida ou está vazia, do arquivo de senha ao lado do PFX
@@ -117,8 +117,8 @@ O projeto mantém a senha fora de tudo que persiste ou é registrado em logs:
 - `.dockerignore` exclui `*.pfx`, `*.p12`, `*.pem` e `*.key`, para que uma chave esquecida
   na árvore de trabalho não alcance nenhuma etapa de compilação.
 
-Apesar do nome, `copy-pfx.ps1` não copia nada (os testes do framework verificam o nome do arquivo);
-ele apenas falha logo no início quando o certificado não pode ser usado. A automação define
+`Assert-DevelopmentTlsCertificate.ps1` verifica se é possível abrir o certificado de
+desenvolvimento e se ele contém a chave privada. A automação define
 `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` quando não existe certificado de desenvolvimento ou sua senha
 é desconhecida, como fazem as cargas de trabalho dos convidados Ubuntu; o certificado descartável vale por 30 dias.
 
@@ -128,7 +128,7 @@ ele apenas falha logo no início quando o certificado não pode ser usado. A aut
 
 ### Verificação de uma imagem e de uma implantação
 
-A imagem não deve conter chave nem senha. Após `Set-Component.ps1 website localhost`
+A imagem não deve conter chave nem senha. Após `Publish-Component.ps1 website localhost`
 (ou o script de carga de trabalho), com `IMAGE=localhost:5000/website/website:latest`:
 
 ```bash
@@ -197,10 +197,10 @@ o tráfego para o backend usa HTTPS.
 ### Docker
 
 - Inicie a compilação Docker pelo depurador do VS -- executa como `website:dev`, com o nome `website`. Parar o depurador pode deixar o contêiner em execução; faça a limpeza.
-- Ou use [docker-run-dev.ps1](../../../../../../../example/website/components/frontend/website/docker-run-dev.ps1): compila `yrn42website-prefix/website:latest`, executa como `yrn42website-prefix-example-website` e monta `~/.aspnet/https` somente para leitura. Ele para antes da compilação quando o certificado não pode ser aberto com a senha de `ASPNETCORE_Kestrel__Certificates__Default__Password` ou, quando ela não está definida ou está vazia, de `~/.aspnet/https/aspnetapp.pfx.password`; quando a variável não está definida ou está vazia, cada script lê esse arquivo para seu próprio ambiente durante a execução, para que o Docker continue recebendo a senha pelo nome, sem exibir nenhum valor. [docker-run-dev.cmd](../../../../../../../example/website/components/frontend/website/docker-run-dev.cmd) faz o mesmo sem a verificação inicial. Abra `http://localhost:8000/` ou `https://localhost:8001/`.
+- Ou use [Start-WebsiteFrontendContainer.ps1](../../../../../../../example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1): compila `yrn42website-prefix/website:latest`, executa como `yrn42website-prefix-example-website` e monta `~/.aspnet/https` somente para leitura. Ele para antes da compilação quando o certificado não pode ser aberto com a senha de `ASPNETCORE_Kestrel__Certificates__Default__Password` ou, quando ela não está definida ou está vazia, de `~/.aspnet/https/aspnetapp.pfx.password`; quando a variável não está definida ou está vazia, cada script lê esse arquivo para seu próprio ambiente durante a execução, para que o Docker continue recebendo a senha pelo nome, sem exibir nenhum valor. [docker-run-dev.cmd](../../../../../../../example/website/components/frontend/website/docker-run-dev.cmd) faz o mesmo sem a verificação inicial. Abra `http://localhost:8000/` ou `https://localhost:8001/`.
   Ambos compilam a partir de seu próprio diretório e param quando essa compilação
   falha; uma falha na execução do contêiner também retorna um erro ao shell chamador.
-- Ou compile com `Set-Component.ps1 website localhost` e depois execute de forma interativa (a variável de senha é passada pelo nome, portanto seu valor não é digitado aqui):
+- Ou compile com `Publish-Component.ps1 website localhost` e depois execute de forma interativa (a variável de senha é passada pelo nome, portanto seu valor não é digitado aqui):
 
   ```
   docker run --rm -it -p 8000:80 -p 8001:443 --name "test-website" \
@@ -218,8 +218,8 @@ o tráfego para o backend usa HTTPS.
 ### Kubernetes (cluster docker-desktop)
 
 ```bash
-# After Set-Component.ps1 website localhost
-pwsh ./create-cert-secret.ps1 -Namespace default -SecretName website-pod-cert
+# After Publish-Component.ps1 website localhost
+pwsh ./Set-TlsCertificateSecret.ps1 -Namespace default -SecretName website-pod-cert
 kubectl apply -f website-pod.yaml
 kubectl apply -f website-service.yaml
 kubectl port-forward services/website-service 8000:80 8001:443 -n default
@@ -235,6 +235,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [Website example](../../../../../../../example/website/README.md) - [yuruna-project](../../../../../../../README.md) - [Yuruna](https://yuruna.com)

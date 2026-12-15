@@ -1,7 +1,7 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42a675db-3ca2-4a07-b45f-5bbf91f3ca4d
-// ILlmClient backed by a local Ollama server; see README service notes:
+// ISqlGenerator backed by a local Ollama server; see README service notes:
 // https://yuruna.link/4286c679-0007
 
 using System.Text;
@@ -9,7 +9,7 @@ using System.Text.Json;
 
 namespace TextToSqlUi.Services;
 
-public sealed class OllamaLlmClient : ILlmClient, IDisposable
+public sealed class OllamaLlmClient : ISqlGenerator, IDisposable
 {
     private readonly HttpClient _http;
     private readonly ILogger<OllamaLlmClient> _log;
@@ -34,7 +34,7 @@ public sealed class OllamaLlmClient : ILlmClient, IDisposable
 You are a read-only SQL agent for a SaaS subscription analytics database.
 
 Your job:
-1. Receive a natural language question and a schema slice.
+1. Receive a question and a schema slice.
 2. Reason step by step about which tables and joins are needed.
 3. Return a safe, read-only SELECT statement -- or refuse if you cannot.
 
@@ -63,7 +63,7 @@ after -- with EXACTLY these keys:
 
     public void Dispose() => _http.Dispose();
 
-    public async Task<LlmDecision> GenerateSqlAsync(
+    public async Task<SqlDecision> GenerateSqlAsync(
         string question, string schemaSlice, CancellationToken ct = default)
     {
         var userMessage = $"Question: {question}\n\nSchema:\n{schemaSlice}";
@@ -98,7 +98,7 @@ after -- with EXACTLY these keys:
         }
     }
 
-    private static LlmDecision ParseChatResponse(string responseJson)
+    private static SqlDecision ParseChatResponse(string responseJson)
     {
         using var envelope = JsonDocument.Parse(responseJson);
 
@@ -122,7 +122,7 @@ after -- with EXACTLY these keys:
         var plan = root.GetProperty("plan").GetString() ?? "";
         var refusalReason = root.GetProperty("refusal_reason").GetString() ?? "";
 
-        return new LlmDecision(
+        return new SqlDecision(
             Refused: refused,
             Sql: sql,
             RefusalReason: refusalReason,

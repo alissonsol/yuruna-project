@@ -151,7 +151,7 @@ button:hover { background: var(--bg-deep); }
 .step-ok      { border-left-color: var(--good); }
 .step-refused { border-left-color: var(--warn); background: var(--warn-soft); }
 .step-fail    { border-left-color: var(--bad);  background: var(--bad-soft); }
-.step-stage   { font-weight: 700; }
+.step-name   { font-weight: 700; }
 .step-status  { font-weight: 700; font-size: 12px; color: var(--fg-muted); }
 .step-ms      { color: var(--fg-muted); font-variant-numeric: tabular-nums; }
 .step-note    { color: var(--fg); }

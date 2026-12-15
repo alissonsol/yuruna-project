@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.13
+.VERSION 2026.12.14
 .GUID 42c24de4-88ac-4ec2-9218-d13eb66b10cd
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -16,5 +16,5 @@
 
 #requires -version 7
 
-$param1=$args[0]
-Write-Information "Parameter: $param1"
+$parameterValue=$args[0]
+Write-Information "Parameter: $parameterValue"

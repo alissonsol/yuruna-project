@@ -80,12 +80,12 @@ works too, including one with an empty password (leave the variable and password
 
 | Run | Certificate | Password |
 | --- | --- | --- |
-| `docker-run-dev.ps1`, `docker-run-dev.cmd` | `~/.aspnet/https` mounted read-only at `/https` | the variable above, passed to Docker by name; taken from `aspnetapp.pfx.password` when the variable is unset or empty |
-| Cluster, `Set-Workload.ps1` | Kubernetes Secret `website-pod-cert`, mounted at `/https` | random per deployment, read through `secretKeyRef` |
+| `Start-WebsiteFrontendContainer.ps1`, `docker-run-dev.cmd` | `~/.aspnet/https` mounted read-only at `/https` | the variable above, passed to Docker by name; taken from `aspnetapp.pfx.password` when the variable is unset or empty |
+| Cluster, `Deploy-Workload.ps1` | Kubernetes Secret `website-pod-cert`, mounted at `/https` | random per deployment, read through `secretKeyRef` |
 | Automation with no developer certificate (`YURUNA_EXAMPLE_SELF_SIGNED_CERT=1`) | the same Secret, holding a throwaway self-signed certificate | the same |
 
 For a cluster, every `config/<cloud>/workloads.yml` runs
-[create-cert-secret.ps1](create-cert-secret.ps1) immediately before it installs the
+[Set-TlsCertificateSecret.ps1](Set-TlsCertificateSecret.ps1) immediately before it installs the
 chart. The chart cannot install first: `helm upgrade --install --atomic` waits for
 the pod, and the pod cannot start without its Secret. The script opens your PFX with
 the password in the environment or, when that is unset or empty, in the password file beside it
@@ -111,8 +111,8 @@ The design keeps the password out of everything that persists or is logged:
 - `.dockerignore` excludes `*.pfx`, `*.p12`, `*.pem`, and `*.key`, so a stray key in the
   working tree cannot reach any build stage.
 
-Despite its name, `copy-pfx.ps1` copies nothing (the framework's tests check the file name);
-it only fails early when the certificate cannot be used. Automation sets
+`Assert-DevelopmentTlsCertificate.ps1` checks that the development certificate opens
+and contains its private key. Automation sets
 `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` when no developer certificate exists or its password
 is not known, as the Ubuntu guest workloads do; the throwaway certificate lives 30 days.
 
@@ -120,7 +120,7 @@ is not known, as the Ubuntu guest workloads do; the throwaway certificate lives 
 
 ### Checking an image and a deployment
 
-The image must hold no key and no password. After `Set-Component.ps1 website localhost`
+The image must hold no key and no password. After `Publish-Component.ps1 website localhost`
 (or the workload script), with `IMAGE=localhost:5000/website/website:latest`:
 
 ```bash
@@ -183,10 +183,10 @@ HTTP smoke check receives 200 directly while upstream traffic uses HTTPS.
 ### Docker
 
 - Start the Docker build via VS debugger -- runs as `website:dev` named `website`. Stopping the debugger may leave it running; clean up.
-- Or use [docker-run-dev.ps1](docker-run-dev.ps1): builds `yrn42website-prefix/website:latest`, runs as `yrn42website-prefix-example-website`, and mounts `~/.aspnet/https` read-only. It stops before building when the certificate cannot be opened with the password in `ASPNETCORE_Kestrel__Certificates__Default__Password` or, when that is unset or empty, in `~/.aspnet/https/aspnetapp.pfx.password`; either script reads that file into its own environment for the run when the variable is unset or empty, so Docker still receives the password by name and nothing is echoed. [docker-run-dev.cmd](docker-run-dev.cmd) does the same without the early check. Open `http://localhost:8000/` or `https://localhost:8001/`.
+- Or use [Start-WebsiteFrontendContainer.ps1](Start-WebsiteFrontendContainer.ps1): builds `yrn42website-prefix/website:latest`, runs as `yrn42website-prefix-example-website`, and mounts `~/.aspnet/https` read-only. It stops before building when the certificate cannot be opened with the password in `ASPNETCORE_Kestrel__Certificates__Default__Password` or, when that is unset or empty, in `~/.aspnet/https/aspnetapp.pfx.password`; either script reads that file into its own environment for the run when the variable is unset or empty, so Docker still receives the password by name and nothing is echoed. [docker-run-dev.cmd](docker-run-dev.cmd) does the same without the early check. Open `http://localhost:8000/` or `https://localhost:8001/`.
   Both launchers build from their own directory and stop when that build fails;
   a failed container run also returns a failure to the calling shell.
-- Or build via `Set-Component.ps1 website localhost` then run interactively (the password variable is passed by name, so its value is not typed here):
+- Or build via `Publish-Component.ps1 website localhost` then run interactively (the password variable is passed by name, so its value is not typed here):
   ```
   docker run --rm -it -p 8000:80 -p 8001:443 --name "test-website" \
     -e ASPNETCORE_URLS="https://+;http://+" -e ASPNETCORE_HTTPS_PORT=8001 \
@@ -201,8 +201,8 @@ HTTP smoke check receives 200 directly while upstream traffic uses HTTPS.
 ### Kubernetes (docker-desktop cluster)
 
 ```bash
-# After Set-Component.ps1 website localhost
-pwsh ./create-cert-secret.ps1 -Namespace default -SecretName website-pod-cert
+# After Publish-Component.ps1 website localhost
+pwsh ./Set-TlsCertificateSecret.ps1 -Namespace default -SecretName website-pod-cert
 kubectl apply -f website-pod.yaml
 kubectl apply -f website-service.yaml
 kubectl port-forward services/website-service 8000:80 8001:443 -n default
@@ -218,6 +218,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [Website example](../../../README.md) - [yuruna-project](../../../../../README.md) - [Yuruna](https://yuruna.com)

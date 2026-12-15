@@ -14,7 +14,7 @@ globalVariables:
   websiteHost:           "localhost"
   websiteTlsSecret:      "website-tls-secret"
   # Secret holding the pod's HTTPS certificate and its generated password; created
-  # by create-cert-secret.ps1 below and mounted by the chart.
+  # by Set-TlsCertificateSecret.ps1 below and mounted by the chart.
   websitePodCertSecret:  "website-pod-cert"
   certManagerIssuerEmail: "certificates@yrn42.com"
   _registryLocation:     "$($([Environment]::GetEnvironmentVariable(\"${env:registryName}.registryLocation\")) -replace '[.]azurecr[.]io$','')"
@@ -29,10 +29,10 @@ globalVariables:
 
 # --- REGION: workloads
 workloads:
-- context: "${env:runTag}-${env:project}-${env:runId}"
+- context: "${env:runTag}-${env:project}-${env:runID}"
   variables:
     _hostname: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.hostname\"))"
-    _frontendIP: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIp\"))"
+    _frontendIP: "$([Environment]::GetEnvironmentVariable(\"${env:contextName}.frontendIP\"))"
     tls-crt: "$(Join-Path -Path ${env:workFolder} -ChildPath \"website-tls.crt\")"
     tls-key: "$(Join-Path -Path ${env:workFolder} -ChildPath \"website-tls.key\")"
   # --- REGION: deployments
@@ -75,10 +75,10 @@ workloads:
     - kubectl: "create secret docker-registry registry-credential --docker-server=${env:dockerServer} --docker-username=${env:dockerUsername} --docker-password=${env:dockerPassword}"
     # The pod needs this Secret to start, so it precedes the chart. The password is generated
     # inside the script and never passes through a variable, a command line or a log.
-    - shell: "& '${env:project_root}/components/frontend/website/create-cert-secret.ps1' -Namespace ${env:namespace} -SecretName ${env:websitePodCertSecret}"
+    - shell: "& '${env:ProjectRoot}/components/frontend/website/Set-TlsCertificateSecret.ps1' -Namespace ${env:namespace} -SecretName ${env:websitePodCertSecret}"
     - chart: "frontend/website"
       variables:
-        installName: "website-${env:runId}"
+        installName: "website-${env:runID}"
     - shell: 'Write-Information ">> Endpoint: https://${env:websiteHost}"'
     - shell: 'Write-Information "-- Check containers started: kubectl get pods --all-namespaces"'
     - shell: 'Write-Information "-- Check services: kubectl get svc --all-namespaces"'

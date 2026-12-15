@@ -27,10 +27,10 @@ public sealed class SqlValidator
         _estimatedRowThreshold = cfg.GetValue("Agent:ExplainRefuseRows", 1_000_000);
     }
 
-    public StaticCheckResult StaticCheck(string sql) => _policy.Check(sql);
+    public StaticCheckResult ValidateStaticSql(string sql) => _policy.Check(sql);
 
     // --- REGION: EXPLAIN cardinality check
-    public async Task<ExplainResult> ExplainAsync(string sql, CancellationToken ct = default)
+    public async Task<ExplainResult> CheckCardinalityAsync(string sql, CancellationToken ct = default)
     {
         NpgsqlConnection? conn = null;
         NpgsqlTransaction? tx = null;
@@ -42,12 +42,12 @@ public sealed class SqlValidator
                 await st.ExecuteNonQueryAsync(ct);
             await using var cmd = new NpgsqlCommand("EXPLAIN (FORMAT JSON) " + sql, conn, tx);
             var raw = (string?)await cmd.ExecuteScalarAsync(ct) ?? "[]";
-            var planRows = MaximumPlanRows(raw);
+            var estimatedRowCount = GetMaxEstimatedRowCount(raw);
             await tx.RollbackAsync(ct);
-            return planRows > _estimatedRowThreshold
-                ? ExplainResult.Refuse(planRows,
-                    $"The plan estimates {planRows:N0} rows, above the estimated row threshold of {_estimatedRowThreshold:N0}.")
-                : ExplainResult.Allow(planRows);
+            return estimatedRowCount > _estimatedRowThreshold
+                ? ExplainResult.Refuse(estimatedRowCount,
+                    $"The plan estimates {estimatedRowCount:N0} rows, above the estimated row threshold of {_estimatedRowThreshold:N0}.")
+                : ExplainResult.Allow(estimatedRowCount);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex) when (ex is NpgsqlException or IOException or TimeoutException
@@ -68,7 +68,7 @@ public sealed class SqlValidator
         }
     }
 
-    internal static long MaximumPlanRows(string raw)
+    internal static long GetMaxEstimatedRowCount(string raw)
     {
         using var document = JsonDocument.Parse(raw);
         var root = document.RootElement;
@@ -88,7 +88,7 @@ public sealed class SqlValidator
     }
 }
 
-public sealed record ExplainResult(bool Allowed, long PlanRows, string? Reason, bool ParseFailed)
+public sealed record ExplainResult(bool Allowed, long EstimatedRowCount, string? Reason, bool ParseFailed)
 {
     public static ExplainResult Allow(long rows)            => new(true, rows, null, false);
     public static ExplainResult Refuse(long rows, string r) => new(false, rows, r, false);

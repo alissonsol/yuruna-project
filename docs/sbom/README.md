@@ -1,6 +1,8 @@
 <a id="4225cd3d-0001"></a>
 
-# Software bill of materials
+<a id="software-bill-of-materials"></a>
+
+# SBOM
 
 The three inventories describe software declared by this repository: project
 applications and their dependencies, host software, and guest software. The

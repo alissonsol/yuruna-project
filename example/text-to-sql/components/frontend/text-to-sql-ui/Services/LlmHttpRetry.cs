@@ -59,7 +59,7 @@ internal static class LlmHttpRetry
                     var body = await response.Content.ReadAsStringAsync(token);
                     if (response.IsSuccessStatusCode) return new LlmHttpResult(body, dependency, host, attempt, watch.Elapsed);
                     var status = (int)response.StatusCode;
-                    Record(status == 429 ? LlmFailureKind.RateLimit : LlmFailureKind.HttpStatus,
+                    Record(status == 429 ? LlmFailureKind.RateLimitExceeded : LlmFailureKind.HttpStatus,
                         new HttpRequestException($"HTTP {status} ({response.ReasonPhrase}) from {dependency}", null, response.StatusCode),
                         status);
                     if (!(status >= 500 && status <= 599 || retryRateLimit && status == 429))

@@ -37,19 +37,19 @@ foreach (var sql in new string?[] { null, "", "   " })
             ? JsonSerializer.Serialize(new { content = new[] { new { type = "tool_use", name = "generate_sql", input } } })
             : JsonSerializer.Serialize(new { message = new { content = JsonSerializer.Serialize(input) } });
         var method = type.GetMethod(type == typeof(ClaudeLlmClient) ? "ParseToolUseResponse" : "ParseChatResponse", BindingFlags.NonPublic | BindingFlags.Static)!;
-        try { ((LlmDecision)method.Invoke(null, new object[] { payload })!).Validate(); Check(false, "Invalid SQL accepted"); }
+        try { ((SqlDecision)method.Invoke(null, new object[] { payload })!).Validate(); Check(false, "Invalid SQL accepted"); }
         catch (LlmClientException) { assertions++; }
         catch (TargetInvocationException e) when (e.InnerException is LlmClientException) { assertions++; }
     }
 }
-Check(new LlmDecision(false, "SELECT 1", null, "test").Validate().Sql == "SELECT 1", "Valid decision");
-Check(new LlmDecision(true, null, "Not supported", "test").Validate().Refused, "Valid refusal");
-try { new LlmDecision(true, "SELECT 1", "No", "").Validate(); Check(false, "Contradictory refusal"); }
+Check(new SqlDecision(false, "SELECT 1", null, "test").Validate().Sql == "SELECT 1", "Valid decision");
+Check(new SqlDecision(true, null, "Not supported", "test").Validate().Refused, "Valid refusal");
+try { new SqlDecision(true, "SELECT 1", "No", "").Validate(); Check(false, "Contradictory refusal"); }
 catch (LlmClientException) { assertions++; }
-Check(SqlValidator.MaximumPlanRows("[{\"Plan\":{\"Plan Rows\":200,\"Plans\":[{\"Plan Rows\":5000000}]}}]") == 5000000, "Child estimate must not be hidden by LIMIT");
+Check(SqlValidator.GetMaxEstimatedRowCount("[{\"Plan\":{\"Plan Rows\":200,\"Plans\":[{\"Plan Rows\":5000000}]}}]") == 5000000, "Child estimate must not be hidden by LIMIT");
 foreach (var bad in new[] { "[]", "{}", "[{\"Plan\":{}}]", "[{\"Plan\":{\"Plan Rows\":-1}}]" })
 {
-    try { SqlValidator.MaximumPlanRows(bad); Check(false, "Malformed plan accepted"); }
+    try { SqlValidator.GetMaxEstimatedRowCount(bad); Check(false, "Malformed plan accepted"); }
     catch (JsonException) { assertions++; }
 }
 foreach (var mode in new[] { "hung", "retry" })
@@ -80,8 +80,8 @@ foreach (var mode in new[] { "hung", "retry" })
 foreach (var (mode, retryRateLimit, kind, status, spendsBudget) in new[]
 {
     ("bad-request", true, LlmFailureKind.HttpStatus, 400, false),
-    ("rate-limit", false, LlmFailureKind.RateLimit, 429, false),
-    ("rate-limit", true, LlmFailureKind.RateLimit, 429, true),
+    ("rate-limit", false, LlmFailureKind.RateLimitExceeded, 429, false),
+    ("rate-limit", true, LlmFailureKind.RateLimitExceeded, 429, true),
 })
 {
     using var handler = new FixtureHandler(mode);
@@ -159,8 +159,8 @@ var cfg = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string
 await using (var unavailable = NpgsqlDataSource.Create("Host=127.0.0.1;Port=1;Username=fixture;Database=fixture;Timeout=1"))
 {
     var validator = new SqlValidator(unavailable, NullLogger<SqlValidator>.Instance, cfg);
-    Check((await validator.ExplainAsync("SELECT 1")).ParseFailed, "Connection error must become a gate failure");
-    try { await validator.ExplainAsync("SELECT 1", new CancellationToken(true)); Check(false, "Canceled database operation accepted"); }
+    Check((await validator.CheckCardinalityAsync("SELECT 1")).ParseFailed, "Connection error must become a gate failure");
+    try { await validator.CheckCardinalityAsync("SELECT 1", new CancellationToken(true)); Check(false, "Canceled database operation accepted"); }
     catch (OperationCanceledException) { assertions++; }
     var catalog = new SchemaCatalog(unavailable, NullLogger<SchemaCatalog>.Instance);
     var first = catalog.GetAllAsync(); try { await first; } catch (NpgsqlException) { }
@@ -187,7 +187,7 @@ foreach (var client in new IDisposable[] { new ClaudeLlmClient("fixture", NullLo
     catch (ObjectDisposedException) { assertions++; }
 }
 // A response that arrives but cannot be used reports what getting it cost, through the real clients.
-foreach (var (client, dependency, host) in new (ILlmClient, string, string)[]
+foreach (var (client, dependency, host) in new (ISqlGenerator, string, string)[]
 {
     (new ClaudeLlmClient("fixture-key", NullLogger<ClaudeLlmClient>.Instance), "anthropic", "api.anthropic.com"),
     (new OllamaLlmClient(NullLogger<OllamaLlmClient>.Instance, "http://user:secret@127.0.0.1:11434/?key=querysecret"), "ollama", "127.0.0.1:11434"),
@@ -221,7 +221,7 @@ foreach (var (client, dependency, host) in new (ILlmClient, string, string)[]
     var run = await new AgentOrchestrator(catalog, validator, new FailingLlm(new LlmClientException("deadline", failure, inner)), ds, log, cfg)
         .RunAsync("how many customers");
     Check(!run.Succeeded && run.Error is not null && run.Failure == failure, "The run lost the structured failure");
-    Check(run.Steps[^1] is { Stage: "SQL generation", Status: "fail", Note: "deadline" }, "The timeline lost the failed step");
+    Check(run.Steps[^1] is { Name: "SQL generation", Status: "fail", Note: "deadline" }, "The timeline lost the failed step");
     var entry = log.Entries.Single(e => e.Level == LogLevel.Error);
     Check(entry.Error is LlmClientException { InnerException: var seen } && ReferenceEquals(seen, inner), "The log lost the last inner exception");
     Check((string?)entry.State["Dependency"] == "fixture-llm" && (string?)entry.State["Host"] == "fixture:8443" && (string?)entry.State["LastError"] == "http-status 503" &&
@@ -294,10 +294,10 @@ if (!string.IsNullOrEmpty(database))
 {
     await using var ds = NpgsqlDataSource.Create(database);
     var validator = new SqlValidator(ds, NullLogger<SqlValidator>.Instance, cfg);
-    Check((await validator.ExplainAsync("SELECT g FROM generate_series(1,50000) g LIMIT 200")) is { Allowed: false, ParseFailed: false }, "Live LIMIT hides expensive input");
-    Check((await validator.ExplainAsync("SELECT 1" )).Allowed, "Cheap query refused");
-    Check((await validator.ExplainAsync("SELECT * FROM missing_fixture_table")).ParseFailed, "SQL error escaped");
-    Check((await validator.ExplainAsync("SELECT 1")).Allowed, "Failed transaction poisoned next request");
+    Check((await validator.CheckCardinalityAsync("SELECT g FROM generate_series(1,50000) g LIMIT 200")) is { Allowed: false, ParseFailed: false }, "Live LIMIT hides expensive input");
+    Check((await validator.CheckCardinalityAsync("SELECT 1" )).Allowed, "Cheap query refused");
+    Check((await validator.CheckCardinalityAsync("SELECT * FROM missing_fixture_table")).ParseFailed, "SQL error escaped");
+    Check((await validator.CheckCardinalityAsync("SELECT 1")).Allowed, "Failed transaction poisoned next request");
     var catalog = new SchemaCatalog(ds, NullLogger<SchemaCatalog>.Instance);
     var first = catalog.GetAllAsync(); var second = catalog.GetAllAsync();
     await Task.WhenAll(first, second);
@@ -332,15 +332,15 @@ sealed class FixtureHandler(string mode) : HttpMessageHandler
         return new HttpResponseMessage(status) { Content = Content };
     }
 }
-sealed class FailingLlm(Exception error) : ILlmClient
+sealed class FailingLlm(Exception error) : ISqlGenerator
 {
-    public Task<LlmDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default) =>
-        Task.FromException<LlmDecision>(error);
+    public Task<SqlDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default) =>
+        Task.FromException<SqlDecision>(error);
 }
 // Cancels the caller's token while "calling the model", as a user abandoning the request would.
-sealed class CancelingLlm(CancellationTokenSource source) : ILlmClient
+sealed class CancelingLlm(CancellationTokenSource source) : ISqlGenerator
 {
-    public Task<LlmDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default)
+    public Task<SqlDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default)
     {
         source.Cancel();
         ct.ThrowIfCancellationRequested();

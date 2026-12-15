@@ -19,9 +19,9 @@ then from the framework's `automation/` folder (in your local clone of
 [yuruna](https://github.com/alissonsol/yuruna), not this project repo):
 
 ```shell
-Set-Resource.ps1  TO-SET localhost
-Set-Component.ps1 TO-SET localhost
-Set-Workload.ps1  TO-SET localhost
+Deploy-Resource.ps1  TO-SET localhost
+Publish-Component.ps1 TO-SET localhost
+Deploy-Workload.ps1  TO-SET localhost
 ```
 
 <a id="42ae9029-0003"></a>
@@ -45,6 +45,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

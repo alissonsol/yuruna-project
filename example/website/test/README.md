@@ -1,4 +1,6 @@
-# Website test cycles
+<a id="website-test-cycles"></a>
+
+# Website cycles
 
 The website example supports full installation and warm cycles
 for both Ubuntu releases. The default cycle sequence list (`sequences`) in
@@ -75,6 +77,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [Website example](../README.md) - [yuruna-project](../../../README.md) - [Yuruna](https://yuruna.com)

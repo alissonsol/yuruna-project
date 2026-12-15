@@ -31,7 +31,7 @@ LOCAL_WORKLOADS = [WEBSITE / "config/localhost/workloads.yml", TEXT_TO_SQL / "co
 TEXT_TO_SQL_ONLY_DEPLOYMENTS = """    # Same ordering and secrecy rules for the database password: the script reads the
     # owner-only file that the database setup step wrote and sends the Secret to kubectl
     # on standard input.
-    - shell: "& '${env:project_root}/components/frontend/website/create-db-secret.ps1' -Namespace ${env:namespace} -SecretName ${env:appDbSecret}"
+    - shell: "& '${env:ProjectRoot}/components/frontend/website/Set-DatabaseSecret.ps1' -Namespace ${env:namespace} -SecretName ${env:applicationDatabaseSecret}"
 """
 PWSH = shutil.which("pwsh")
 
@@ -107,7 +107,7 @@ class ExampleConsistency(unittest.TestCase):
         ])
 
     def test_build_wrappers_share_the_same_contract(self):
-        for name in ("copy-pfx.ps1", "create-cert-secret.ps1", "seed-base-images.ps1"):
+        for name in ("Assert-DevelopmentTlsCertificate.ps1", "Set-TlsCertificateSecret.ps1", "Publish-BaseContainerImage.ps1"):
             with self.subTest(wrapper=name):
                 website = read_source(WEBSITE / "components/frontend/website" / name)
                 application = read_source(TEXT_TO_SQL / "components/frontend/text-to-sql-ui" / name)

@@ -34,13 +34,13 @@ PowerShell sources are ASCII without a byte-order mark: the analyzer's Unicode
 BOM rule and the framework's BOM prohibition cannot both be satisfied by adding
 a BOM. Write edited files with `[System.Text.UTF8Encoding]::new($false)`.
 
-- Software declarations, inventory formats, and automatic maintenance: [Software bill of materials](docs/sbom/README.md).
+- Software declarations, inventory formats, and automatic maintenance: [SBOM](docs/sbom/README.md).
 - Languages and translated project fields: [Display text](docs/globalization.md). Portuguese (Brazil): [translated documents](docs/pt-BR/index.md).
 - Framework terminology: [Baseline, Configuration, Implementation, and Telemetry](https://yuruna.link/42fa6f45-0041). Project declarations describe Configuration; running behavior describes Implementation; collected results are Telemetry. Snapshot baselines keep their existing meaning.
 - Framework [architecture](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md)
 - Connectivity & setup: [Workarounds and FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md)
 - Contributing: [CONTRIBUTING.md](https://github.com/alissonsol/yuruna/blob/main/CONTRIBUTING.md)
-- Commit hook: the tracked `tools/githooks/pre-commit` holds staged files to the framework's source-metadata contract, drafts translations for new display text and refreshes the SBOMs. It runs only in a clone that enabled it once with `git config core.hooksPath tools/githooks`; the framework's install scripts enable only the framework checkout's hook.
+- Commit hook: the tracked `tools/githooks/pre-commit` holds staged files to the framework's source-metadata contract, drafts translations for new display text and refreshes the SBOMs. It runs only in a clone that enabled it once with `git config core.hooksPath tools/githooks`; the framework's host installation scripts enable only the framework checkout's hook.
 - Security: [SECURITY.md](https://github.com/alissonsol/yuruna/blob/main/SECURITY.md)
 
 The commit hook finds the source-metadata gate and translation drafter in the
@@ -57,6 +57,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [Yuruna](https://yuruna.com)

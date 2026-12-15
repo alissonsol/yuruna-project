@@ -1,7 +1,7 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42d034d7-a14d-4727-8aef-4b8b80e773e2
-// Planner + retry loop for the agent pipeline; stage map in README service
+// Planner + retry loop for the agent pipeline; step map in README service
 // notes: https://yuruna.link/4286c679-0007
 
 using System.Diagnostics;
@@ -13,7 +13,7 @@ public sealed class AgentOrchestrator
 {
     private readonly SchemaCatalog _catalog;
     private readonly SqlValidator  _validator;
-    private readonly ILlmClient    _llm;
+    private readonly ISqlGenerator _generator;
     private readonly NpgsqlDataSource _ds;
     private readonly ILogger<AgentOrchestrator> _log;
     private readonly int _timeoutMs;
@@ -22,14 +22,14 @@ public sealed class AgentOrchestrator
     public AgentOrchestrator(
         SchemaCatalog catalog,
         SqlValidator validator,
-        ILlmClient llm,
+        ISqlGenerator generator,
         NpgsqlDataSource ds,
         ILogger<AgentOrchestrator> log,
         IConfiguration cfg)
     {
         _catalog   = catalog;
         _validator = validator;
-        _llm       = llm;
+        _generator = generator;
         _ds        = ds;
         _log       = log;
         _timeoutMs = cfg.GetValue("Agent:StatementTimeoutMs", 5000);
@@ -45,7 +45,7 @@ public sealed class AgentOrchestrator
 
         // --- REGION: Schema retrieval
         var swSchema = Stopwatch.StartNew();
-        RetrievalResult retrieval;
+        SchemaRetrievalResult retrieval;
         try
         {
             retrieval = await _catalog.GetRelevantSchemaAsync(question, k: 6, ct: ct);
@@ -59,15 +59,15 @@ public sealed class AgentOrchestrator
         }
         run.Steps.Add(Step.Ok("Schema retrieval", swSchema,
             $"Picked {retrieval.Tables.Count} tables (FK-expanded). " +
-            $"Schema excerpt ~ {retrieval.FormattedPrompt.Length} chars."));
+            $"Schema slice ~ {retrieval.FormattedPrompt.Length} chars."));
         run.SchemaSlice = retrieval.FormattedPrompt;
 
         // --- REGION: SQL generation
         var swGen = Stopwatch.StartNew();
-        LlmDecision decision;
+        SqlDecision decision;
         try
         {
-            decision = (await _llm.GenerateSqlAsync(question, retrieval.FormattedPrompt, ct)).Validate();
+            decision = (await _generator.GenerateSqlAsync(question, retrieval.FormattedPrompt, ct)).Validate();
         }
         catch (LlmClientException ex)
         {
@@ -94,7 +94,7 @@ public sealed class AgentOrchestrator
 
         // --- REGION: Static validation
         var swStatic = Stopwatch.StartNew();
-        var st = _validator.StaticCheck(draftSql);
+        var st = _validator.ValidateStaticSql(draftSql);
         if (!st.Allowed)
         {
             run.Steps.Add(Step.Refused("Static validation", swStatic, st.Reason ?? "rejected"));
@@ -116,7 +116,7 @@ public sealed class AgentOrchestrator
         }
         else
         {
-            var gate = await _validator.ExplainAsync(safeSql, ct);
+            var gate = await _validator.CheckCardinalityAsync(safeSql, ct);
             if (gate.ParseFailed)
             {
                 run.Steps.Add(Step.Fail("EXPLAIN cardinality check", swExp, gate.Reason ?? "parse failed"));
@@ -129,10 +129,10 @@ public sealed class AgentOrchestrator
                 run.Complete(refusal: gate.Reason);
                 return run;
             }
-            run.Steps.Add(Step.Ok("EXPLAIN cardinality check", swExp, $"Plan rows ~ {gate.PlanRows:N0}. Allowed."));
+            run.Steps.Add(Step.Ok("EXPLAIN cardinality check", swExp, $"Estimated rows ~ {gate.EstimatedRowCount:N0}. Allowed."));
         }
 
-        // --- REGION: Execute
+        // --- REGION: Query execution
         var swExec = Stopwatch.StartNew();
         try
         {
@@ -153,20 +153,20 @@ public sealed class AgentOrchestrator
             await rdr.DisposeAsync();
             await tx.RollbackAsync(ct);
 
-            run.Steps.Add(Step.Ok("Execute", swExec,
+            run.Steps.Add(Step.Ok("Query execution", swExec,
                 $"{run.ResultRows.Count} rows in {swExec.ElapsedMilliseconds} ms."));
             run.Complete();
         }
         catch (PostgresException pex) when (pex.SqlState == "57014")  // statement_timeout
         {
-            run.Steps.Add(Step.Refused("Execute", swExec, $"Statement timeout at {_timeoutMs} ms."));
+            run.Steps.Add(Step.Refused("Query execution", swExec, $"Statement timeout at {_timeoutMs} ms."));
             run.Complete(refusal:
                 "The generated query exceeded the statement timeout. " +
                 "Mitigations: add a date filter, request a smaller LIMIT, or try a materialized view.");
         }
         catch (Exception execEx)
         {
-            run.Steps.Add(Step.Fail("Execute", swExec, execEx.Message));
+            run.Steps.Add(Step.Fail("Query execution", swExec, execEx.Message));
             run.Complete(error: execEx.Message);
         }
         return run;
@@ -212,9 +212,9 @@ public sealed class AgentRun
     }
 }
 
-public sealed record Step(string Stage, string Status, long ElapsedMs, string Note)
+public sealed record Step(string Name, string Status, long ElapsedMs, string Note)
 {
-    internal static Step Ok      (string stage, Stopwatch sw, string note) => new(stage, "ok",      sw.ElapsedMilliseconds, note);
-    internal static Step Refused (string stage, Stopwatch sw, string note) => new(stage, "refused", sw.ElapsedMilliseconds, note);
-    internal static Step Fail    (string stage, Stopwatch sw, string note) => new(stage, "fail",    sw.ElapsedMilliseconds, note);
+    internal static Step Ok      (string name, Stopwatch sw, string note) => new(name, "ok",      sw.ElapsedMilliseconds, note);
+    internal static Step Refused (string name, Stopwatch sw, string note) => new(name, "refused", sw.ElapsedMilliseconds, note);
+    internal static Step Fail    (string name, Stopwatch sw, string note) => new(name, "fail",    sw.ElapsedMilliseconds, note);
 }

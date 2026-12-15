@@ -21,7 +21,7 @@ Connectivity section of the
 - [Yuruna Text-to-SQL](text-to-sql/README.md) -- **Early release.** Read-only
   text-to-SQL web app on ASP.NET Core + PostgreSQL. Runs locally
   and deploys through the full Yuruna three-phase model
-  (`Set-Resource` / `Set-Component` / `Set-Workload`); Claude
+  (`Deploy-Resource` / `Publish-Component` / `Deploy-Workload`); Claude
   activates when `ANTHROPIC_API_KEY` is set.
 
 <a id="42b9e3dc-0004"></a>
@@ -38,6 +38,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.13
+Last review: 2026.12.14
 
 Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

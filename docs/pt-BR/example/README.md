@@ -21,7 +21,7 @@ de ingress. Consulte a seção Connectivity do
 - [Yuruna Text-to-SQL](../../../example/text-to-sql/README.md) -- **Versão inicial.** Text-to-SQL
   agêntico somente leitura em ASP.NET Core + PostgreSQL. Executa
   localmente e implanta pelo modelo completo de três fases do Yuruna
-  (`Set-Resource` / `Set-Component` / `Set-Workload`); o Claude é
+  (`Deploy-Resource` / `Publish-Component` / `Deploy-Workload`); o Claude é
   ativado quando `ANTHROPIC_API_KEY` está definida.
 
 <a id="42b9e3dc-0004"></a>
@@ -38,6 +38,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.13
+Última revisão: 2026.12.14
 
 Voltar para [yuruna-project](../../../README.md) - [Yuruna](https://yuruna.com)

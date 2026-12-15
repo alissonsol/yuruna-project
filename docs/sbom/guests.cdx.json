@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:bf73e5b7-7e3d-5377-9531-28be140f3eb3",
+  "serialNumber": "urn:uuid:1d893032-60d4-55e2-838e-fdae2feb5a14",
   "version": 1,
   "metadata": {
     "component": {
@@ -11,14 +11,14 @@
       "properties": [
         {
           "name": "yuruna:source-inputs-sha256",
-          "value": "c74c31e2e6a79de220608ab82bdd7687f9b72d437ea1e896548dfe1d6af7a08f"
+          "value": "8fdf053dd868e600d790fde5324c02f05291031b9aee82e9cc2e8a719761d215"
         },
         {
           "name": "yuruna:inventory-kind",
           "value": "declared-source"
         }
       ],
-      "version": "2026.12.13"
+      "version": "2026.12.14"
     }
   },
   "components": [
@@ -91,7 +91,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container run; reference=yrn42website-prefix/website:latest; tags may move; transitive image contents unresolved\", \"line\": 42, \"path\": \"example/website/components/frontend/website/docker-run-dev.ps1\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"latest\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container run; reference=yrn42website-prefix/website:latest; tags may move; transitive image contents unresolved\", \"line\": 42, \"path\": \"example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"latest\"}"
         }
       ],
       "group": "yuruna-project:guests:shared-or-configured"

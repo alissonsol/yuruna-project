@@ -32,18 +32,18 @@ builder.Services.AddSingleton<SqlValidator>();
 var useLocalModel = Environment.GetEnvironmentVariable("USE_LOCAL_MODEL");
 var anthropicApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
 if (!string.IsNullOrEmpty(useLocalModel))
-    builder.Services.AddSingleton<ILlmClient>(sp =>
+    builder.Services.AddSingleton<ISqlGenerator>(sp =>
         new OllamaLlmClient(
             sp.GetRequiredService<ILogger<OllamaLlmClient>>(),
             Environment.GetEnvironmentVariable("OLLAMA_HOST"),
             Environment.GetEnvironmentVariable("OLLAMA_MODEL")));
 else if (!string.IsNullOrEmpty(anthropicApiKey))
-    builder.Services.AddSingleton<ILlmClient>(sp =>
+    builder.Services.AddSingleton<ISqlGenerator>(sp =>
         new ClaudeLlmClient(
             anthropicApiKey,
             sp.GetRequiredService<ILogger<ClaudeLlmClient>>()));
 else
-    builder.Services.AddSingleton<ILlmClient, RuleBasedLlmClient>();
+    builder.Services.AddSingleton<ISqlGenerator, RuleBasedSqlGenerator>();
 
 builder.Services.AddSingleton<AgentOrchestrator>();
 

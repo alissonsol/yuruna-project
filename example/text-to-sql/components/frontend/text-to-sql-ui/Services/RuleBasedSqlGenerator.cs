@@ -1,19 +1,19 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42270e13-adb7-421f-aec8-7b8a2e5af1c6
-// Offline rule-based client; see README service notes:
+// Offline rule-based SQL generator; see README service notes:
 // https://yuruna.link/4286c679-0007
 
 using System.Text.RegularExpressions;
 
 namespace TextToSqlUi.Services;
 
-public sealed class RuleBasedLlmClient : ILlmClient
+public sealed class RuleBasedSqlGenerator : ISqlGenerator
 {
-    private readonly ILogger<RuleBasedLlmClient> _log;
-    public RuleBasedLlmClient(ILogger<RuleBasedLlmClient> log) => _log = log;
+    private readonly ILogger<RuleBasedSqlGenerator> _log;
+    public RuleBasedSqlGenerator(ILogger<RuleBasedSqlGenerator> log) => _log = log;
 
-    public Task<LlmDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default)
+    public Task<SqlDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default)
     {
         var q = question.ToLowerInvariant();
 
@@ -155,9 +155,9 @@ Try one of: ""Churn rate by plan tier in EMEA"", ""MRR by tier"",
 ""Active subscriptions by region"", ""Top 10 customers by total invoiced"".");
     }
 
-    private static Task<LlmDecision> Sql(string sql, string plan) =>
-        Task.FromResult(new LlmDecision(false, sql.Trim(), null, plan));
+    private static Task<SqlDecision> Sql(string sql, string plan) =>
+        Task.FromResult(new SqlDecision(false, sql.Trim(), null, plan));
 
-    private static Task<LlmDecision> Refuse(string reason) =>
-        Task.FromResult(new LlmDecision(true, null, reason, null));
+    private static Task<SqlDecision> Refuse(string reason) =>
+        Task.FromResult(new SqlDecision(true, null, reason, null));
 }

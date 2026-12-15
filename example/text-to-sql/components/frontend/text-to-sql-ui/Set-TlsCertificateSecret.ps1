@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.13
+.VERSION 2026.12.14
 .GUID 429aa0aa-bf8e-4bcf-9ec1-0f829370c031
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -27,4 +27,4 @@ param(
 # --- REGION: Import build helpers
 Import-Module (Join-Path $PSScriptRoot 'Example.Build.psm1') -Force
 # --- REGION: Create certificate Secret
-exit (Invoke-ExampleCertificateSecret -Namespace $Namespace -SecretName $SecretName)
+exit (Set-ExampleTlsSecret -Namespace $Namespace -SecretName $SecretName)

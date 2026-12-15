@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 2026.12.13
+# Version: 2026.12.14
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 4222b02c-6cda-4d22-b89d-b9a92f868485
@@ -31,23 +31,23 @@ export YURUNA_EXAMPLE_SELF_SIGNED_CERT=1
 
 # --- REGION: Set resource
 echo ""
-echo -e "\e[1;36m==== Set-Resource ====\e[0m"
+echo -e "\e[1;36m==== Deploy-Resource ====\e[0m"
 cd "$REAL_HOME/yuruna/project/example"
-pwsh ../../automation/Set-Resource.ps1 website localhost
+pwsh ../../automation/Deploy-Resource.ps1 website localhost
 
 CONTEXT=$(grep 'clusterDnsPrefix' "$REAL_HOME/yuruna/project/example/website/config/localhost/resources.output.yml" | awk '{print $2}' | tr -d '"')
 kubectl config rename-context docker-desktop "localhost-${CONTEXT}" 2>/dev/null || true
 
 # --- REGION: Set component
 echo ""
-echo -e "\e[1;36m==== Set-Component ====\e[0m"
-pwsh ../../automation/Set-Component.ps1 website localhost
+echo -e "\e[1;36m==== Publish-Component ====\e[0m"
+pwsh ../../automation/Publish-Component.ps1 website localhost
 example_prune_build_cache
 
 # --- REGION: Set workload
 echo ""
-echo -e "\e[1;36m==== Set-Workload ====\e[0m"
-pwsh ../../automation/Set-Workload.ps1 website localhost
+echo -e "\e[1;36m==== Deploy-Workload ====\e[0m"
+pwsh ../../automation/Deploy-Workload.ps1 website localhost
 
 # --- REGION: Wait for readiness
 # See https://yuruna.link/42a76c30-000b
