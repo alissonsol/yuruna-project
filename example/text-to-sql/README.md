@@ -4,11 +4,8 @@
 
 # Yuruna Text-to-SQL
 
-> **Status: Early release.** Runs locally against PostgreSQL and
-> deploys through the full Yuruna three-phase model (`Deploy-Resource` /
-> `Publish-Component` / `Deploy-Workload`); see
-> [Yuruna integration](#yuruna-integration) below. Claude
-> activates when `ANTHROPIC_API_KEY` is nonempty and `USE_LOCAL_MODEL` is empty or unset.
+> **Early release.** Run the application locally with PostgreSQL or deploy it in 3 phases.
+> See [Yuruna integration](#yuruna-integration) for `Deploy-Resource`, `Publish-Component`, and `Deploy-Workload`.
 
 The read-only text-to-SQL web app uses ASP.NET Core (.NET 10) Razor Pages
 and PostgreSQL. Its agent timeline shows the steps from schema retrieval
@@ -56,11 +53,12 @@ wildcard reads containing that column, and whole-customer-row reads are denied
 by PostgreSQL. Future columns receive no automatic access. The .NET app must
 connect as this role, never as the database owner.
 
-The role is created without a password, so no file in the repository holds a
-credential. A login role with no password cannot authenticate over `scram-sha-256`
-or `md5` (a `trust` rule in `pg_hba.conf` would still admit it, so keep one out of
-reach of this role). Set a password before the app connects; the prompt keeps it
-out of the shell history:
+The schema creates the role without a password. The repository contains no credentials.
+A role without a password cannot use `scram-sha-256` or `md5` for authentication.
+Keep `trust` rules in `pg_hba.conf` away from this role. A `trust` rule lets the role connect without a password.
+
+Before the application connects, set a password at the prompt.
+The prompt keeps the password out of the shell history.
 
 ```powershell
 psql -h localhost -U postgres -d yuruna_demo -c "\password yuruna_agent_ro"
@@ -96,7 +94,13 @@ none is:
    password, whatever characters it holds.
 
 ```powershell
-$env:TEXT2SQL_PG_PASSWORD = Read-Host -MaskInput "yuruna_agent_ro password"
+$passwordLabel = switch -Wildcard ($PSUICulture) {
+    'pt*' { 'Senha' }
+    'zh*' { '密码' }
+    'he*' { 'סיסמה' }
+    default { 'Password' }
+}
+$env:TEXT2SQL_PG_PASSWORD = Read-Host -MaskInput "yuruna_agent_ro`n$passwordLabel"
 dotnet run
 ```
 
@@ -144,98 +148,101 @@ and failure. A model API HTTP error or an exceeded rate limit is a failure.
 
 ### Service notes
 
-Per-service design notes referenced from the file-top comments
-(`https://yuruna.link/4286c679-0007`).
+The comments in each service refer to these descriptions (`https://yuruna.link/4286c679-0007`).
 
-**`Program.cs`** -- minimal Razor Pages host. Three things are wired up:
-Razor Pages for the chat UI, an Npgsql `DataSource` for the read-only
-PostgreSQL connection, and the agent services
-(SchemaCatalog -> SqlValidator -> AgentOrchestrator). The orchestrator
-uses the rule-based client by default. A nonempty `USE_LOCAL_MODEL`
-selects Ollama; otherwise a nonempty `ANTHROPIC_API_KEY` selects Claude
-through the same `ISqlGenerator` seam. `Services/PostgresConnectionString.cs`
-chooses the PostgreSQL connection string (see [Run the .NET app](#2--run-the-net-app)) and
-fails startup rather than fall back to a built-in password.
+**`Program.cs`** connects the Razor Pages interface, the Npgsql `DataSource` for read-only access to PostgreSQL,
+and the agent services (`SchemaCatalog`, `SqlValidator`, and `AgentOrchestrator`).
+If `USE_LOCAL_MODEL` has a value, the orchestrator uses Ollama.
+If only `ANTHROPIC_API_KEY` has a value, it uses Claude.
+The default client uses local rules.
 
-**`Services/ISqlGenerator.cs`** -- the seam shape: `GenerateSqlAsync` takes
-the question plus the FK-expanded schema slice and returns either a SQL
-string or a refusal with a reason. Three implementations exist so the
-example runs reproducibly with or without an LLM dependency:
-`RuleBasedSqlGenerator` (deterministic, offline, no API key),
-`ClaudeLlmClient` (Anthropic Messages API with tool-use), and
-`OllamaLlmClient` (local Ollama server, activated by `USE_LOCAL_MODEL`).
+**`Services/PostgresConnectionString.cs`** selects the connection string
+(see [Run the .NET app](#2--run-the-net-app)).
+The application has no default password. If the connection settings are missing, startup fails.
 
-**`Services/RuleBasedSqlGenerator.cs`** is the offline rule-based SQL generator for
-SQL generation. It handles churn rate by plan tier in EMEA
-or by acquisition channel, MRR and ARR by tier, active subscriptions by
-region, monthly signups, top 10 customers by total invoiced, and table
-listings. A match returns SQL and a plan for the UI. A refusal returns
-the reason.
+**`Services/ISqlGenerator.cs`** defines the interface for 3 generators.
+The `GenerateSqlAsync` method gets a question and a schema slice.
+The slice includes the tables that foreign keys (FKs) identify.
+The method returns SQL or a refusal with a reason.
 
-**`Services/SchemaCatalog.cs`** performs schema retrieval.
-On the first runtime request, introspects `pg_class`, `information_schema`
-and `pg_constraint` to build in-memory table comments, column metadata
-(name, type, nullable), and outgoing foreign-key edges. It collects no sample
-values and writes no sidecar. `GetRelevantSchemaAsync(question, k)` scores
-question tokens against table names, column names, and comments, weighting exact
-table and column name matches more heavily. It selects up to `k` matching tables
-(default 6); when none score positively, it starts with `customer`, `subscription`,
-`plan_tier`, and `churn_event` instead. It adds the tables referenced by outgoing FKs and
-formats the schema slice without a byte-size cap. A production system would use
-a real vector index (pgvector or a hosted store); keeping it
-deterministic keeps the example offline and reproducible. Successful catalog loads
-are shared and cached; a failed load is retried on the next request. Concurrent
-callers share one load, and canceling one caller does not poison the shared cache.
+**`Services/RuleBasedSqlGenerator.cs`** uses rules to generate SQL offline without an API key.
+It returns SQL and a plan for the interface or the reason for a refusal.
+It accepts questions about these items.
+
+- Churn rate by plan tier in EMEA or by acquisition channel
+- MRR and ARR by tier
+- Active subscriptions by region
+- New accounts by month
+- The 10 customers with the highest invoice totals
+- The list of tables
+
+**`Services/SchemaCatalog.cs`** reads `pg_class`, `information_schema`, and `pg_constraint` on the first request.
+It keeps table comments, column names, types, nullability, and outgoing FKs in memory.
+It collects no sample values and writes no sidecar file.
+
+The `GetRelevantSchemaAsync(question, k)` method scores question tokens against names and comments.
+An exact match with a table or column name gives a higher score.
+The method selects a maximum of `k` tables. The default is 6.
+If no score is more than 0, it starts with `customer`, `subscription`, `plan_tier`, and `churn_event`.
+It adds tables from outgoing FKs and formats the schema slice without a byte limit.
+
+The example uses the same rules offline for each request.
+A production system can use a vector index such as pgvector or a hosted service.
+If the service gets requests at the same time, it loads the database schema metadata one time. If the load is satisfactory, the cache keeps the result.
+If the load fails, the next request tries again. Cancellation by one caller does not invalidate the cache.
 
 **`Services/SqlValidator.cs`** implements the SQL validator.
-Its dependency-free `SqlQueryPolicy` enforces: (1) exactly one statement,
-and that statement a SELECT
-(or `WITH ... SELECT`) -- DDL/DML verbs are rejected; (2) no mid-query
-semicolons (stacked statements); (3) no comments that could hide a
-payload; (4) explicit non-PII projections, rejecting wildcard/whole-row reads;
-(5) a top-level LIMIT, appended when missing or capped when present, without
-moving the authored ORDER BY. The EXPLAIN cardinality check rejects a plan
-when any node exceeds the estimated row threshold (`Agent:ExplainRefuseRows`).
-It parses the JSON plan recursively, so an outer LIMIT cannot hide a large scan,
-sort, or join input. The estimate measures rows. Connection, transaction and
-malformed-plan failures appear in the agent timeline. Caller cancellation
-remains cancellation.
-The policy tokenizes quoted SQL text but conservatively rejects some valid
-expressions; it is not a complete PostgreSQL parser. The database role's
-column permissions enforce data access independently of static validation.
+For static validation, `SqlQueryPolicy` uses no external dependencies.
+It accepts one `SELECT` or `WITH ... SELECT` statement.
+
+- The policy rejects DDL and DML commands that change data or the schema.
+- It rejects comments and semicolons between statements.
+- The query must name the columns. These columns must contain no personal information. The policy rejects wildcards and complete rows.
+- It adds a top-level `LIMIT` or decreases an existing limit as necessary. It keeps the initial `ORDER BY`.
+
+The EXPLAIN cardinality check compares the estimated row count of each node in the JSON plan with `Agent:ExplainRefuseRows`.
+If the estimate for a node is more than this threshold, the validator rejects the plan.
+An outer `LIMIT` cannot hide the size of a scan, sort, or join input.
+The timeline shows errors in connections, transactions, and plans.
+A cancellation by the caller stays a cancellation.
+
+The policy reads quoted SQL tokens. It can reject correct expressions because it implements only part of the PostgreSQL syntax.
+The database role also controls access to columns independently of static validation.
 
 **`Services/ClaudeLlmClient.cs`** uses the Anthropic Messages API with tool use
 for structured SQL generation. It returns an `SqlDecision` with `Sql`,
 `PlanText` (model planning notes), `Refused` and `RefusalReason`.
 
-**`Services/OllamaLlmClient.cs`** -- local-first `ISqlGenerator` backed by
-an Ollama server (default `http://127.0.0.1:11434`) running a local
-coding model (e.g. `qwen3-coder`); activated by `USE_LOCAL_MODEL`.
-`OLLAMA_HOST` overrides the endpoint; it does not select the client. Local
-generation keeps the schema and questions on-device instead of calling a
-third-party API. Mirrors `ClaudeLlmClient`'s structured-output
-contract: a parsed `Refused=true` is a normal `SqlDecision`, and every
-other failure mode throws `LlmClientException`. An accepted decision must contain
-nonblank SQL; a refusal requires a reason and no SQL. The orchestrator validates
-this contract even for alternate client implementations. Both HTTP clients share
-a total retry deadline (Claude 90 seconds, Ollama 240 seconds), including body
-reads and backoff, while retaining their respective transient-status policies.
-Per-attempt messages are disposed, and singleton shutdown disposes the owned client.
-A failed call is never reduced to a deadline: `LlmClientException.Failure` records
-the dependency (`anthropic` or `ollama`) and its host, the last error kind (timeout,
-transport, HTTP status, rate limit, canceled by the budget, or parse) with the last
-HTTP status, the attempt count, the elapsed time, and whether the budget ran out,
-and the last exception stays as `InnerException`. Each retried attempt is logged as
-a warning; the orchestrator logs the final failure once and keeps it on the run as
-`AgentRun.Failure`. A caller's own cancellation is never converted: it propagates as
-`OperationCanceledException`. Host names exclude any credentials or query in a
-configured URL.
+**`Services/OllamaLlmClient.cs`** uses a local Ollama server and a coding model such as `qwen3-coder`.
+The default address is `http://127.0.0.1:11434`.
+The `USE_LOCAL_MODEL` variable selects this client. The `OLLAMA_HOST` variable changes only the address.
+With a local model, the schema and questions stay on the device.
 
-New service diagnostics use standard .NET resources for English, Brazilian
-Portuguese, Simplified Chinese, and Hebrew. Request localization selects culture
-from the normal ASP.NET Core providers, including `Accept-Language`; unsupported
-languages fall back to English. Translated resource comments record machine origin
-and source hashes. Page labels are in English.
+The orchestrator examines each `SqlDecision` from each implementation of `ISqlGenerator`.
+If the client accepts the question, it must give a SQL statement.
+A refusal (`Refused=true`) must include a reason and no SQL.
+If a model request fails, the client throws `LlmClientException`.
+
+The retry budget is the total time for requests, response reads, and intervals between attempts.
+Claude has 90 seconds. Ollama has 240 seconds.
+The clients use different rules for temporary HTTP errors.
+It releases messages after each attempt and releases its HTTP client at shutdown.
+
+If the model API returns HTTP 429, the last error code is `rate-limit`.
+The error can also identify a timeout, a transport problem, a different HTTP status, an expired budget, or a parse error.
+The `LlmClientException.Failure` record gives the dependency (`anthropic` or `ollama`), host, last error, and last HTTP status.
+It also gives the request count, elapsed time, and expiration status of the budget.
+The host field does not include credentials or URL queries. The `InnerException` field keeps the last exception.
+
+The client logs a warning for each retry.
+The orchestrator makes one log entry for the last failure. It saves the failure in `AgentRun.Failure`.
+If the caller cancels a request, the client throws `OperationCanceledException`.
+
+The .NET resources give service messages in English, Brazilian Portuguese, Simplified Chinese, and Hebrew.
+ASP.NET Core selects the language from the request. One source is `Accept-Language`.
+For other languages, it uses English.
+The resource comments identify machine translations and source hashes.
+Page labels stay in English.
 
 From the `example/text-to-sql` directory, run
 `dotnet run --project tests/ServiceContracts.Tests` for parser, deadline,
@@ -261,70 +268,70 @@ certificates. The text-to-SQL database Secret (`text-to-sql-db`) holds
 the read-only agent role password. The pod receives the database node IP
 address through `HOST_IP` from `status.hostIP`.
 
-This example follows the same folder pattern as
-[`example/website`](../website/README.md) -- `components/frontend/<app>/` --
-and deploys through the Yuruna three-phase model. The pieces are in place:
+As in [the website example](../website/README.md), the application is in `components/frontend/<app>/`.
+The files in `config/localhost/{resources,components,workloads}.yml` control the 3 deployment phases.
 
-- `config/localhost/{resources,components,workloads}.yml` drive the
-  three phases.
-- `components/frontend/text-to-sql-ui/Dockerfile` builds the container
-  image during `Publish-Component`.
-- The Helm chart under
-  [`workloads/frontend/text-to-sql-ui/`](workloads/frontend/text-to-sql-ui/)
-  deploys it to Kubernetes (pod + TLS ingress) during `Deploy-Workload`, after
-  `Set-TlsCertificateSecret.ps1` creates the pod's certificate Secret (see
-  [Development certificate](#development-certificate)) and
-  `Set-DatabaseSecret.ps1` creates the Secret `text-to-sql-db` that holds the
-  database password. The pod reads that password through `secretKeyRef` into
-  `TEXT2SQL_PG_PASSWORD`, and the deployment builds `TEXT2SQL_PG_CONN` from it,
-  pointing at `status.hostIP` (the node), so the pod reaches the host's
-  PostgreSQL over the pod network.
-- `test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.db.sh`
-  brings up the host database: it forces `ssl = off`, opens
-  `listen_addresses`/`pg_hba` for the pod CIDR, creates `yuruna_demo`, and
-  loads [`db/schema.sql`](db/schema.sql) (which also creates the read-only
-  `yuruna_agent_ro` role the app connects as, without a password). Each run
-  then generates a new random password (`openssl rand -hex 24`) for that role.
-  The password reaches `psql` on standard input when it is set, and through
-  `PGPASSWORD` for the one login probe, so it appears in no argument list,
-  output line, or `set -x` trace. A copy is kept in
-  `~/.text-to-sql/agent_ro.password` of the guest user (directory mode 700, file
-  mode 600, one line). `Set-DatabaseSecret.ps1` reads that file, or the file named
-  by its `-SidecarFile` parameter, and stops with a message naming the file and
-  this setup step when it is missing or empty. To deploy from another machine,
-  write the role's password on one line in that file first, using only letters,
-  digits, and `. _ ~ + / -`: Kubernetes substitutes it into the connection
-  string, where other characters would add or change connection keywords.
-- The [`test/`](test/) workload exercises the whole cycle on a guest
-  Kubernetes node -- the `.baseline` sequence installs Kubernetes and
-  checkpoints it; the `.test` sequence restores that checkpoint, sets up
-  PostgreSQL, deploys, and asserts `HTTP 200`. Both run unattended.
+A software container runs Text-to-SQL in a Kubernetes pod.
+The container image contains the application and its dependencies.
+During `Publish-Component`, Docker builds the image from `components/frontend/text-to-sql-ui/Dockerfile`.
 
-The baseline chains `start.guest` directly. The general guest workload also
-installs a JDK, .NET SDK, and VS Code. This deployment builds its application
-inside Docker and does not need those tools on the guest. The update phase
-already leaves PowerShell and the framework/project checkouts available.
+During `Deploy-Workload`, `Set-TlsCertificateSecret.ps1` creates the Secret for the pod certificate.
+See [Development certificate](#development-certificate).
+Then `Set-DatabaseSecret.ps1` creates `text-to-sql-db` for the database password.
+The [Helm chart](workloads/frontend/text-to-sql-ui/) deploys the pod and TLS ingress.
 
-Database setup disables xtrace while handling passwords and restores the caller's
-trace state afterward. Passwords travel through shell builtins, standard input,
-and owner-only files. Before `ALTER ROLE`, the PostgreSQL session disables
-statement, duration, and error-statement logging; errors from `psql` are captured
-and redacted because they may echo the submitted SQL. Every run replaces the
-password file and tightens an existing directory to mode 700, with ownership
-returned to the harness user even when setup runs as root.
+The pod uses `secretKeyRef` to read the password into `TEXT2SQL_PG_PASSWORD`.
+The deployment uses this password and `status.hostIP` to build `TEXT2SQL_PG_CONN`.
+The pod connects to PostgreSQL on the host through the pod network.
 
-The authentication rules admit the Flannel pod CIDR and directly connected
-networks (`samenet`) using `scram-sha-256`, covering both pod-IP and node-IP source
-addresses. The final TCP probe follows the pod's `status.hostIP:5432` route
-with the stored password. A failed probe stops the step, because the UI would
-still serve HTTP 200 while every query in the pod failed; five attempts two
-seconds apart let the restarted cluster's listener come up first, and a node
-address that cannot be determined fails the step too.
+The script `test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.db.sh` prepares the database.
+It sets `ssl = off` and configures `listen_addresses` and `pg_hba` for the pod CIDR.
+It creates `yuruna_demo` and loads [the schema](db/schema.sql).
+The schema creates the read-only role `yuruna_agent_ro` without a password.
+Each run then creates a random password for the role with `openssl rand -hex 24`.
 
-The same `ISqlGenerator` selection applies in the deployed container:
-a nonempty `USE_LOCAL_MODEL` selects Ollama first; otherwise set
-`ANTHROPIC_API_KEY` to run against Claude, or leave both unset to run
-the offline rule-based SQL generator.
+The script sends the password to `psql` on standard input.
+Only the login test uses `PGPASSWORD`.
+No command argument, output line, or `set -x` trace contains the password.
+The script saves one line in `~/.text-to-sql/agent_ro.password` for the guest user.
+The directory has mode 700 and the file has mode 600.
+
+The `Set-DatabaseSecret.ps1` script reads this file or the file from `-SidecarFile`.
+If the file is missing or empty, the script stops and identifies the file and the setup step.
+
+For deployment from a different machine, first write the role password on one line in that file.
+Use only letters, digits, and `. _ ~ + / -`.
+Kubernetes puts the password in the connection string.
+Other characters can add or change connection keywords.
+
+The [test workload](test/) runs a complete cycle on a guest node without operator input.
+The `.baseline` sequence installs Kubernetes and saves a snapshot.
+The `.test` sequence restores the snapshot, configures PostgreSQL, deploys the application, and tests for `HTTP 200`.
+
+The baseline uses the start sequence (`start.guest`) directly.
+The general guest workload also installs a JDK, the .NET SDK, and VS Code.
+Docker builds this application without these tools on the guest.
+The update phase supplies PowerShell and the framework and project checkouts.
+
+Database setup disables xtrace for password operations. Then it restores the previous trace setting.
+The script sends the password through shell builtins, standard input, and files with access only for the owner.
+
+Before `ALTER ROLE`, the PostgreSQL session disables logs for statements, duration, and statements with errors.
+The script removes the password from `psql` errors because these errors can include SQL.
+Each run replaces the password file and sets mode 700 on the directory.
+The test user gets ownership. This also applies when setup runs as root.
+
+The authentication rules use `scram-sha-256` for the Flannel pod CIDR and directly connected networks (`samenet`).
+The source address can be the IP address of the pod or the node.
+The last TCP test uses the saved password and the route to `status.hostIP:5432`.
+After the cluster restarts, the test makes a maximum of 5 attempts at intervals of 2 seconds.
+If the address is unknown or login fails, the step stops.
+If all queries fail, the page can give HTTP 200.
+
+The container uses the same `ISqlGenerator` selection as a local run.
+A value in `USE_LOCAL_MODEL` selects Ollama first.
+If only `ANTHROPIC_API_KEY` has a value, the application uses Claude.
+If the 2 variables have no value, the generator uses local rules offline.
 
 <a id="4286c679-0009"></a>
 
@@ -334,19 +341,16 @@ The image holds no certificate or password. The Ubuntu workload sets
 `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` to skip the developer PFX check and
 issue a throwaway certificate at deployment.
 
-For a manual build using a development certificate, generate it **before**
-the build. During `Publish-Component`, `Assert-DevelopmentTlsCertificate.ps1` checks that
-`$HOME/.aspnet/https/aspnetapp.pfx` opens
-with the password in `ASPNETCORE_Kestrel__Certificates__Default__Password` or,
-when that is unset or empty, in the password file beside the PFX. It fails loudly,
-with the exact command to run, when the certificate cannot be opened. `Deploy-Workload`
-then runs `Set-TlsCertificateSecret.ps1`, which re-exports that certificate under a
-newly generated password into the Secret `text-to-sql-ui-pod-cert`; the chart
-mounts the certificate at `/https` and reads the password through `secretKeyRef`.
-For this manual path, you can store the password in
-`~/.aspnet/https/aspnetapp.pfx.password` (readable only by its owner), and the
-example reads that file when `ASPNETCORE_Kestrel__Certificates__Default__Password`
-is unset or empty.
+For a manual build with a development certificate, create the certificate **before** the build.
+During `Publish-Component`, `Assert-DevelopmentTlsCertificate.ps1` tries to open `$HOME/.aspnet/https/aspnetapp.pfx`.
+It uses the password from `ASPNETCORE_Kestrel__Certificates__Default__Password`.
+If the variable has no value, it reads `~/.aspnet/https/aspnetapp.pfx.password`.
+Only the owner can read this file.
+If the certificate does not open, the script stops and shows the command to run.
+
+The `Deploy-Workload` command runs `Set-TlsCertificateSecret.ps1`.
+This script exports the certificate with a new password to the Secret `text-to-sql-ui-pod-cert`.
+The chart mounts the certificate at `/https` and reads the password through `secretKeyRef`.
 
 ```powershell
 dotnet dev-certs https --check --trust              # check
@@ -358,16 +362,15 @@ dotnet dev-certs https --trust
 
 If "A valid HTTPS certificate is already present" -> `dotnet dev-certs https --clean` and retry.
 
-The design, the throwaway certificate selected by the guest workload
-and the commands that prove an image carries no key are in the
-[website component README](../website/components/frontend/website/README.md#development-certificate).
+The [website component README](../website/components/frontend/website/README.md#development-certificate)
+gives the design and the commands to make sure that an image contains no key.
+It also gives information about the temporary certificate for the guest workload.
 
-The certificate and image-seeding wrappers load the bundled `Example.Build.psm1`
-from their own build context. Its canonical source is
-[`tools/Example.Build.psm1`](../../tools/Example.Build.psm1); run
-`pwsh tools/Sync-ExampleBuildModule.ps1` from the repository root after editing it.
-`-Check` verifies both bundles without writing. Each example can still be copied
-and built independently.
+Each example uses the copy of `Example.Build.psm1` in its build context for certificates and base images.
+You can copy and build each example independently.
+After a change to [the source module](../../tools/Example.Build.psm1),
+run `pwsh tools/Sync-ExampleBuildModule.ps1` from the repository root.
+Use `-Check` to compare the 2 copies without changes.
 
 **Local verification**
 
@@ -382,22 +385,23 @@ pwsh example/text-to-sql/tests/Invoke-DatabaseSecretTest.ps1
 python example/text-to-sql/tests/db_script_contracts.py
 ```
 
-The last two check the database password flow with stand-ins for `kubectl`,
-`sudo`, and `psql`: the password must differ on every run and stay out of every
-argument list, output stream, and `set -x` trace, reach `psql` only on standard
-input (or in `PGPASSWORD` for the login probe), and be stored in an owner-only
-file that the Secret script reads back.
-They need `pwsh` and `python` (on Windows, Git for Windows' `usr\bin\bash.exe`),
-and add the chart checks when `helm` and the `powershell-yaml` module are
-installed. No cluster or PostgreSQL is needed.
+The last 2 tests use substitutes for `kubectl`, `sudo`, and `psql` to examine database passwords.
+Each run must use a different password.
+The password must stay out of arguments, output streams, and `set -x` traces.
+Only standard input and `PGPASSWORD` for the login test can supply the password to `psql`.
+The script for the Secret must read the password from a file with access only for the owner.
 
-The Python database fixture copies the real guest script into a disposable root
-and rewrites its absolute paths there. Stand-ins for `sudo`, `psql`, `getent`,
-`chmod`, and related commands record arguments and standard input; `openssl`
-runs normally. On Windows it uses Git for Windows' `usr/bin/bash.exe`; the
-`bin/bash.exe` wrapper would put real commands before the fixtures on `PATH`.
-Set `DB_SCRIPT_BASH` to select another Bash executable or `TEXT_TO_SQL_ROOT`
-to select an altered copy of `example/text-to-sql` when checking the contracts.
+The tests use `pwsh` and `python`. They run without a cluster or PostgreSQL.
+If `helm` and `powershell-yaml` are available, the tests also examine the chart.
+
+The Python fixture copies the guest script to a temporary root and changes the absolute paths to use this root.
+Substitutes for `sudo`, `psql`, `getent`, `chmod`, and related commands record arguments and standard input.
+The fixture runs `openssl` without a substitute.
+On Windows, it uses `usr/bin/bash.exe` from Git for Windows.
+The `bin/bash.exe` wrapper puts system commands before fixtures on `PATH`.
+
+To select a different Bash executable, set `DB_SCRIPT_BASH`.
+To test a different copy of `example/text-to-sql`, set `TEXT_TO_SQL_ROOT`.
 
 After loading the schema in a disposable PostgreSQL database, verify the role's
 permissions and readable schema as the database owner:
@@ -451,6 +455,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.14
+Last review: 2026.12.18
 
 Back to [yuruna-project](../../README.md) - [Yuruna](https://yuruna.com)

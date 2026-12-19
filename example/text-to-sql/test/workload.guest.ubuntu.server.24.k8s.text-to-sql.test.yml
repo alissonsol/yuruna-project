@@ -1,18 +1,18 @@
-# yaml-language-server: $schema=../../../../yuruna/test/schemas/sequence.schema.yml
+# yaml-language-server: $schema=../../../../yuruna/framework/runner/schemas/sequence.schema.yml
 
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 #
-# Unattended by design: no `breakpoint` steps, so no operator Continue is required.
+# The sequence has no breakpoint. The sequence runs without input from the operator.
 
 sequenceGuid: 42ed7613-c319-4d8f-9391-66001c258b2d
 sequenceRevision: 3
 
-description: "Ubuntu Server 24.04: restore the snapshot, set up PostgreSQL 18, deploy Yuruna Text-to-SQL and verify HTTP 200."
+description: "The test restores the snapshot of Ubuntu Server 24.04. It configures PostgreSQL 18 and deploys Yuruna Text-to-SQL. It then tests for HTTP 200."
 descriptionLocalized:
-  pt-BR: "Ubuntu Server 24.04: restaurar o instantâneo, configurar o PostgreSQL 18, implantar o Yuruna Text-to-SQL e verificar o HTTP 200."
-  zh-CN: "Ubuntu Server 24.04：还原快照，配置 PostgreSQL 18，部署 Yuruna Text-to-SQL 并验证 HTTP 200。"
-  he-IL: "Ubuntu Server ⁦24.04⁩: שחזרו את תמונת המצב, הגדירו את PostgreSQL 18, פרסו את Yuruna Text-to-SQL וודאו שמתקבל HTTP 200."
+  pt-BR: "O teste restaura o snapshot do Ubuntu Server 24.04. Configura o PostgreSQL 18 e implanta o Yuruna Text-to-SQL. Depois, verifica o código HTTP 200."
+  zh-CN: "测试还原 Ubuntu Server 24.04 快照，配置 PostgreSQL 18 并部署 Yuruna Text-to-SQL。然后检查是否返回 HTTP 200。"
+  he-IL: "הבדיקה משחזרת את תמונת המצב של ⁦Ubuntu Server 24.04⁩, מגדירה את ⁦PostgreSQL 18⁩ ופורסת את ⁦Yuruna Text-to-SQL⁩. לאחר מכן היא בודקת אם התקבל ⁦HTTP 200⁩."
 keystrokeMechanism: gui
 
 # --- REGION: guestPrerequisites
@@ -38,11 +38,11 @@ component:
 
   - action: retry
     maxAttempts: 2
-    description: "Login + retry"
+    description: "Log in. If necessary, try again."
     descriptionLocalized:
-      pt-BR: "Login + tentar novamente"
-      zh-CN: "登录并重试"
-      he-IL: "התחברות + ניסיון חוזר"
+      pt-BR: "Faça login. Se necessário, tente novamente."
+      zh-CN: "登录。必要时重试。"
+      he-IL: "היכנסו למערכת. אם צריך, נסו שוב."
     steps:
       - snippet: firstLoginPrime
 
@@ -61,7 +61,7 @@ component:
         text: "${ext:authentication.GetPassword(${username})}"
         description: "OCR: Password:"
         descriptionLocalized:
-          pt-BR: "OCR: Senha:"
+          pt-BR: "OCR: Password:"
           zh-CN: "光学字符识别：Password:"
           he-IL: "זיהוי תווים אופטי: Password:"
 
@@ -80,7 +80,7 @@ component:
 # --- REGION: workload
 workload:
   - action: fetchAndExecute
-    text: "/usr/local/lib/yuruna/fetch-and-execute.sh guest/ubuntu.server.24/ubuntu.server.24.postgresql.sh"
+    text: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/ubuntu.server.24/ubuntu.server.24.postgresql.sh"
     description: "ubuntu.server.24.postgresql.sh (install PostgreSQL 18)"
     descriptionLocalized:
       pt-BR: "ubuntu.server.24.postgresql.sh (instalar PostgreSQL 18)"
@@ -90,39 +90,39 @@ workload:
     timeoutSeconds: 900
 
   - action: fetchAndExecute
-    text: "/usr/local/lib/yuruna/fetch-and-execute.sh project/example/text-to-sql/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.db.sh"
-    description: "text-to-sql DB bring-up (ssl off, create yuruna_demo, load schema, open pg_hba)"
+    text: "/usr/local/lib/yuruna/fetch-and-execute.sh data/work/project/example/text-to-sql/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.db.sh"
+    description: "Disable SSL. Configure access in pg_hba.conf. Create yuruna_demo. Load the schema."
     descriptionLocalized:
-      pt-BR: "text-to-sql DB track-up (ssl off, create yuruna demo, load schema, open pg hba)"
-      zh-CN: "初始化text-to-sql数据库（关闭ssl，创建yuruna_demo，加载模式，在pg_hba中放行连接）"
-      he-IL: "הקמת מסד הנתונים של text-to-sql (השביתו ssl, צרו yuruna_demo, טענו סכמה, אפשרו גישה דרך pg_hba)"
+      pt-BR: "Desative o SSL. Configure o acesso no arquivo pg_hba.conf. Crie o banco yuruna_demo. Carregue o esquema."
+      zh-CN: "禁用 SSL。在 pg_hba.conf 中配置访问权限。创建 yuruna_demo。加载数据库架构。"
+      he-IL: "השביתו את ⁦SSL⁩. הגדירו את הגישה בקובץ ⁦pg_hba.conf⁩. צרו את ⁦yuruna_demo⁩. טענו את הסכמה."
     waitPattern: "FETCHED AND EXECUTED:"
     timeoutSeconds: 600
 
   - action: fetchAndExecute
-    text: "/usr/local/lib/yuruna/fetch-and-execute.sh project/example/text-to-sql/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.sh"
-    description: "ubuntu.server.24.workload.k8s.text-to-sql.sh (build image, deploy pod + ingress)"
+    text: "/usr/local/lib/yuruna/fetch-and-execute.sh data/work/project/example/text-to-sql/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.sh"
+    description: "Run ubuntu.server.24.workload.k8s.text-to-sql.sh to build the container image and deploy the pod and Kubernetes Ingress."
     descriptionLocalized:
-      pt-BR: "ubuntu.server.24.workload.k8s.text-to-sql.sh (build image, implante pod + ingress)"
-      zh-CN: "ubuntu.server.24.workload.k8s.text-to-sql.sh（构建镜像，部署pod和ingress）"
-      he-IL: "⁦ubuntu.server.24.workload.k8s.text-to-sql.sh⁩ (בנו דמות, פרסו pod + ingress)"
+      pt-BR: "Execute ubuntu.server.24.workload.k8s.text-to-sql.sh para criar a imagem do contêiner e implantar o pod e o Ingress do Kubernetes."
+      zh-CN: "运行 ubuntu.server.24.workload.k8s.text-to-sql.sh，构建容器镜像并部署 Pod 和 Kubernetes Ingress。"
+      he-IL: "הפעילו את ⁦ubuntu.server.24.workload.k8s.text-to-sql.sh⁩ לבניית תמונת הקונטיינר ולפריסת ה־⁦Pod⁩ ו־⁦Kubernetes Ingress⁩."
     waitPattern: "FETCHED AND EXECUTED:"
     timeoutSeconds: 3000
 
   - action: fetchAndExecute
-    text: "clear; /usr/local/lib/yuruna/fetch-and-execute.sh test/test-localhost.sh"
-    description: "test-localhost.sh (expect HTTP 200)"
+    text: "clear; /usr/local/lib/yuruna/fetch-and-execute.sh framework/runner/test-localhost.sh"
+    description: "Run test-localhost.sh. Make sure that the result is HTTP 200."
     descriptionLocalized:
-      pt-BR: "test-localhost.sh (espera HTTP 200)"
-      zh-CN: "test-localhost.sh（预期返回HTTP 200）"
-      he-IL: "⁦test-localhost.sh⁩ (צפו לקבל HTTP 200)"
+      pt-BR: "Execute test-localhost.sh. Confirme que o resultado é HTTP 200."
+      zh-CN: "运行 test-localhost.sh。确保结果为 HTTP 200。"
+      he-IL: "הפעילו את ⁦test-localhost.sh⁩. ודאו שהתוצאה היא ⁦HTTP 200⁩."
     waitPattern: "200 OK"
     timeoutSeconds: 900
 
   - action: saveSystemDiagnostic
     id: k8s.text-to-sql
-    description: "Capture diagnostics after the deploy comes up"
+    description: "After the application starts, save the diagnostic data."
     descriptionLocalized:
-      pt-BR: "Capturar diagnósticos após a implantação estar pronta"
-      zh-CN: "部署启动后采集诊断信息"
-      he-IL: "אספו נתוני אבחון לאחר שהפריסה מתחילה לפעול"
+      pt-BR: "Depois que o aplicativo iniciar, salve os dados de diagnóstico."
+      zh-CN: "应用程序启动后，保存诊断数据。"
+      he-IL: "לאחר הפעלת היישום, שמרו את נתוני האבחון."

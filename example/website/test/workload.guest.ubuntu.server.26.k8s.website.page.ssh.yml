@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../../yuruna/test/schemas/sequence.schema.yml
+# yaml-language-server: $schema=../../../../yuruna/framework/runner/schemas/sequence.schema.yml
 
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
@@ -6,18 +6,18 @@
 sequenceGuid: 42fc40f3-2c75-4821-b149-335141637597
 sequenceRevision: 1
 
-description: "Ubuntu Server 26.04 website browser test: deploy over SSH and check the pages inside the guest."
+description: "The test uses SSH to deploy the website on Ubuntu Server 26.04. A browser in the guest tests the pages."
 descriptionLocalized:
-  pt-BR: "Teste do site no navegador do Ubuntu Server 26.04: implantar por SSH e verificar as páginas no convidado."
-  zh-CN: "Ubuntu Server 26.04 网站浏览器测试：通过 SSH 部署并在客户机中检查页面。"
-  he-IL: "בדיקת האתר בדפדפן ב-Ubuntu Server ⁦26.04⁩: פרסו דרך SSH ובדקו את הדפים באורח."
+  pt-BR: "O teste usa SSH para implantar o site no Ubuntu Server 26.04. Um navegador no convidado testa as páginas."
+  zh-CN: "测试使用 SSH 在 Ubuntu Server 26.04 上部署网站。客户机中的浏览器测试各页面。"
+  he-IL: "הבדיקה משתמשת ב־⁦SSH⁩ לפריסת האתר ב־⁦Ubuntu Server 26.04⁩. דפדפן במערכת האורחת בודק את הדפים."
 keystrokeMechanism: ssh
 
 # --- REGION: guestPrerequisites
 guestPrerequisites:
   ubuntu.server.26:
-    # The SSH deployment installs Kubernetes, deploys the website and waits
-    # for HTTP 200, so the page steps start against a site that answers.
+    # The SSH sequence installs Kubernetes and deploys the website.
+    # It waits for HTTP 200 before the page tests start.
     - workload.guest.ubuntu.server.26.k8s.website.ssh
 variables:
   username: yuuser26
@@ -33,9 +33,9 @@ component:
       zh-CN: "在页面检查前等待sshd就绪"
       he-IL: "המתינו ל-sshd לפני בדיקת הדפים"
 
-  # The page steps drive a browser inside the guest; the host needs none.
+  # The page tests use a browser only in the guest.
   - action: sshFetchAndExecute
-    command: "/usr/local/lib/yuruna/fetch-and-execute.sh guest/shared/ubuntu.browser.sh"
+    command: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/shared/ubuntu.browser.sh"
     timeoutSeconds: 1800
     description: "ubuntu.browser.sh"
     descriptionLocalized:
@@ -46,34 +46,34 @@ component:
 # --- REGION: workload
 # See https://yuruna.link/428e4df6-003c
 workload:
-  # These names are unique at every window width: the layout shows Privacy
-  # twice and hides Home on a narrow window.
+  # At all window widths, each of these names identifies only one item.
+  # The page has 2 Privacy links. A small window hides the Home link.
   - step: "open page http://localhost/Privacy"
     on: page
     timeoutSeconds: 60
-    description: "Open Privacy through the ingress"
+    description: "Open the Privacy page through the Kubernetes Ingress."
     descriptionLocalized:
-      pt-BR: "Abrir Privacidade pelo ingress"
-      zh-CN: "通过 ingress 打开隐私页面"
-      he-IL: "פתחו את דף הפרטיות דרך ה-ingress"
+      pt-BR: "Abra a página Privacy pelo Ingress do Kubernetes."
+      zh-CN: "通过 Kubernetes Ingress 打开 Privacy 页面。"
+      he-IL: "פתחו את הדף ⁦Privacy⁩ דרך ⁦Kubernetes Ingress⁩."
 
   - step: "expect heading 'Privacy'"
     on: page
     timeoutSeconds: 30
-    description: "Check the Privacy heading"
+    description: "Make sure that the heading is “Privacy”."
     descriptionLocalized:
-      pt-BR: "Verificar o título Privacidade"
-      zh-CN: "检查隐私页面的标题"
-      he-IL: "בדקו את כותרת דף הפרטיות"
+      pt-BR: "Verifique se o título é “Privacy”."
+      zh-CN: "确认标题为“Privacy”。"
+      he-IL: "ודאו שהכותרת היא ״⁦Privacy⁩״."
 
   - step: "click link 'Yuruna website example'"
     on: page
     timeoutSeconds: 30
-    description: "Follow the site name to the home page"
+    description: "Click the website name to open the home page."
     descriptionLocalized:
-      pt-BR: "Siga o nome do site até a página inicial"
-      zh-CN: "点击站点名称进入首页"
-      he-IL: "עקבו אחר שם האתר אל דף הבית"
+      pt-BR: "Clique no nome do site para abrir a página inicial."
+      zh-CN: "点击网站名称以打开主页。"
+      he-IL: "לחצו על שם האתר כדי לפתוח את דף הבית."
 
   - step: "expect heading 'Welcome to the Yuruna website example'"
     on: page

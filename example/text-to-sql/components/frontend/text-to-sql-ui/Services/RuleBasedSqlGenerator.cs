@@ -1,8 +1,8 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42270e13-adb7-421f-aec8-7b8a2e5af1c6
-// Offline rule-based SQL generator; see README service notes:
-// https://yuruna.link/4286c679-0007
+// This generator uses rules to make SQL queries offline.
+// See https://yuruna.link/4286c679-0007
 
 using System.Text.RegularExpressions;
 

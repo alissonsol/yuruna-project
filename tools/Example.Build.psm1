@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.14
+.VERSION 2026.12.18
 .GUID 42aa6d6d-83ef-4b17-b241-3a1d6bc163d8
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -8,9 +8,8 @@
 #>
 #requires -version 7
 
-# Each example bundles this module beside its Dockerfile so copying only that
-# build context retains the same base-image preparation and certificate Secret
-# contract.
+# Each example includes this module in the same directory as its Dockerfile.
+# A copy of the build context can prepare the same base images and certificate Secret.
 
 # --- REGION: Invoke-BoundedDocker
 function Invoke-BoundedDocker {
@@ -23,8 +22,8 @@ function Invoke-BoundedDocker {
         [Parameter(Mandatory)][ValidateRange(1, [int]::MaxValue)][int]$DockerCommandTimeoutSeconds,
         [Parameter(Mandatory)][AllowEmptyString()][string[]]$DockerArgs
     )
-    # Tree enumeration and pipe disposal can themselves wait on a child. Keep
-    # them off the caller so inherited handles cannot defeat the deadline.
+    # A child process can increase the time for the scan of the process tree and the release of pipes.
+    # The caller must stop at the time limit. A child can keep a handle open.
     if (-not ('Yuruna.ExampleDockerCleanup' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
@@ -117,7 +116,7 @@ namespace Yuruna {
         $remaining = [Math]::Max(0L, $capMs - $clock.ElapsedMilliseconds)
         if ($remaining -gt 0) { $null = $cleanup.Wait([int][Math]::Min(1000L, $remaining)) }
     }
-    # Keep output off the success stream: seed callers compare one scalar code.
+    # Callers compare one code. The success stream must contain only this code.
     foreach ($text in $captured) {
         $reader = [IO.StringReader]::new($text.ToString())
         while ($null -ne ($line = $reader.ReadLine())) { Write-Information $line -InformationAction Continue }
@@ -162,11 +161,11 @@ function Get-ExampleCachingProxyHost {
 # --- REGION: Get-ExampleDockerfileBaseImage
 function Get-ExampleDockerfileBaseImage {
     <# .SYNOPSIS
-        Read the base images a Dockerfile names through its REGISTRY prefix, and the upstream REGISTRY defaults to.
+        Read the base images and the default registry from the Dockerfile.
     .DESCRIPTION
-        The Dockerfile is the only place the base-image identity is written:
-        its FROM ${REGISTRY}<image> lines name the images and its
-        ARG REGISTRY=<upstream>/ line names where a bare build takes them.
+        Only the Dockerfile identifies the base images.
+        Each FROM ${REGISTRY}<image> line gives an image name.
+        The ARG REGISTRY=<upstream>/ line gives the default source for a build.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
@@ -342,10 +341,10 @@ function Resolve-ExamplePfxPassword {
         Resolve the password of the developer's PFX: the environment variable when it is not empty,
         else the sidecar file beside the PFX, else none.
     .DESCRIPTION
-        The sidecar is '<CertificatePath>.password'. Only trailing CR and LF characters are removed
-        from its text, and a file that is empty after that counts as absent. Value is the password
-        (or $null) and is never written to a stream; Description says, without the value, which
-        source supplied it so a failure can report it.
+        The password file is '<CertificatePath>.password'. The function removes only CR and LF characters at the end of the file.
+        If the file is then empty, the function ignores it.
+        The Value field contains the password or $null. The function writes no password to a stream.
+        The Description field identifies the source for error reports.
     #>
     [OutputType([pscustomobject])]
     param([Parameter(Mandatory)][string]$CertificatePath)
@@ -472,8 +471,8 @@ function Set-ExampleTlsSecret {
             }
         } | ConvertTo-Json -Depth 4 -Compress
 
-        # Delete first so a repeated run replaces the Secret; create, unlike apply, keeps the
-        # data out of a last-applied-configuration annotation.
+        # The delete operation removes the previous Secret. The create operation keeps the data
+        # out of the last-applied-configuration annotation.
         $deleted = & kubectl delete secret $SecretName --namespace $Namespace --ignore-not-found=true 2>&1
         if ($LASTEXITCODE -ne 0) {
             $detail = Protect-ExampleSecretText -Text ($deleted -join ' ') -Sensitive $sensitive

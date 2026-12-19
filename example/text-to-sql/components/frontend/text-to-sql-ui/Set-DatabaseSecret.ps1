@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.14
+.VERSION 2026.12.18
 .GUID 428a1651-f4d0-45c5-9d0a-9adbc129e83c
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -52,8 +52,8 @@ try {
         throw "the database password file '$SidecarFile' must hold the password on exactly one line, but it holds $($lines.Count) lines. Run the database setup step ($setupStep) again to rewrite it."
     }
     $password = $lines[0]
-    # The pod's connection string is the password substituted into Key=Value;Key=Value text,
-    # so a value holding ; = quotes or whitespace would add or change connection keywords.
+    # The pod uses the password in a PostgreSQL connection string.
+    # Special characters or spaces in the password can add or change connection keywords.
     if ($password -notmatch '^[A-Za-z0-9._~+/-]+$') {
         throw "the password in '$SidecarFile' contains characters that cannot be placed in a PostgreSQL connection string. Use only letters, digits and . _ ~ + / - (the database setup step ($setupStep) writes hexadecimal digits)."
     }
@@ -67,8 +67,8 @@ try {
         data       = [ordered]@{ password = $encoded }
     } | ConvertTo-Json -Depth 4 -Compress
 
-    # Delete first so a repeated run replaces the Secret; create, unlike apply, keeps the
-    # data out of a last-applied-configuration annotation.
+    # The delete operation removes the previous Secret. The create operation keeps the data
+    # out of the last-applied-configuration annotation.
     $deleted = & kubectl delete secret $SecretName --namespace $Namespace --ignore-not-found=true 2>&1
     if ($LASTEXITCODE -ne 0) { throw "kubectl could not delete the previous Secret: $($deleted -join ' ')" }
     $created = $manifest | & kubectl create --namespace $Namespace -f - 2>&1

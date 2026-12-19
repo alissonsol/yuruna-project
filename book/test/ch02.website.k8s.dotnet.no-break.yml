@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../yuruna/test/schemas/sequence.schema.yml
+# yaml-language-server: $schema=../../../yuruna/framework/runner/schemas/sequence.schema.yml
 
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
@@ -6,17 +6,17 @@
 sequenceGuid: 42001283-d9e8-4f14-a78e-5c5f2206926f
 sequenceRevision: 6
 
-description: "Unattended Chapter 2 website test on Ubuntu Server 24.04: log in, install Kubernetes, deploy the website locally and verify HTTP 200."
+description: "The automatic website test in Chapter 2 logs in to Ubuntu Server 24.04 and installs Kubernetes. It deploys the website locally. It then tests for HTTP 200. The test has no breakpoint."
 descriptionLocalized:
-  pt-BR: "Teste autônomo do site do capítulo 2 no Ubuntu Server 24.04: entrar, instalar o Kubernetes, implantar o site localmente e verificar o HTTP 200."
-  zh-CN: "Ubuntu Server 24.04 上的第 2 章无人值守网站测试：登录，安装 Kubernetes，在本地部署网站并验证 HTTP 200。"
-  he-IL: "בדיקת אתר ללא השגחה בפרק 2 ב-Ubuntu Server ⁦24.04⁩: התחברו, התקינו את Kubernetes, פרסו את האתר מקומית וודאו שמתקבל HTTP 200."
+  pt-BR: "O teste automático do site no capítulo 2 faz login no Ubuntu Server 24.04 e instala o Kubernetes. Implanta o site localmente e verifica o código HTTP 200. Não há ponto de interrupção."
+  zh-CN: "第 2 章的网站自动测试登录 Ubuntu Server 24.04，安装 Kubernetes，在本地部署网站，然后检查是否返回 HTTP 200。此测试没有断点。"
+  he-IL: "בדיקת האתר האוטומטית בפרק ⁦2⁩ נכנסת למערכת ⁦Ubuntu Server 24.04⁩ ומתקינה את ⁦Kubernetes⁩. היא פורסת את האתר מקומית ובודקת אם התקבל ⁦HTTP 200⁩. אין בבדיקה נקודת עצירה."
 keystrokeMechanism: gui
 
 # --- REGION: guestPrerequisites
 guestPrerequisites:
   ubuntu.server.24:
-    # Docker builds the application, so the guest can skip the Code workload.
+    # Docker builds the application. The Code workload is not necessary.
     - start.guest.ubuntu.server.24
 variables:
   username: ch02user2
@@ -26,13 +26,13 @@ variables:
 component:
   - action: retry
     maxAttempts: 2
-    description: "Login + retry"
+    description: "Log in. If necessary, try again."
     descriptionLocalized:
-      pt-BR: "Login + tentar novamente"
-      zh-CN: "登录并重试"
-      he-IL: "התחברות + ניסיון חוזר"
+      pt-BR: "Faça login. Se necessário, tente novamente."
+      zh-CN: "登录。必要时重试。"
+      he-IL: "היכנסו למערכת. אם צריך, נסו שוב."
     steps:
-      # start.guest reboots at the end; prime the console before logging in.
+      # The start sequence restarts the guest. Prepare the console before login.
       - snippet: firstLoginPrime
 
       - action: passwdPrompt
@@ -50,7 +50,7 @@ component:
         text: "${ext:authentication.GetPassword(${username})}"
         description: "OCR: Password:"
         descriptionLocalized:
-          pt-BR: "OCR: Senha:"
+          pt-BR: "OCR: Password:"
           zh-CN: "光学字符识别：Password:"
           he-IL: "זיהוי תווים אופטי: Password:"
 
@@ -69,7 +69,7 @@ component:
 # --- REGION: workload
 workload:
   - action: fetchAndExecute
-    text: "/usr/local/lib/yuruna/fetch-and-execute.sh guest/ubuntu.server.24/ubuntu.server.24.k8s.sh"
+    text: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/ubuntu.server.24/ubuntu.server.24.k8s.sh"
     description: "ubuntu.server.24.k8s.sh"
     descriptionLocalized:
       pt-BR: "ubuntu.server.24.k8s.sh"
@@ -78,15 +78,15 @@ workload:
     waitPattern: "FETCHED AND EXECUTED:"
     timeoutSeconds: 3000
 
-  # Show the node table to OCR only after every node is ready.
+  # For OCR, show the table only when all nodes have the Ready condition.
   # See https://yuruna.link/42e220c4-0011
   - action: typeTextAndPressEnter
     text: "kubectl wait --for=condition=Ready nodes --all --timeout=300s && clear && kubectl get nodes"
-    description: "Check node status"
+    description: "Wait for the Ready condition on all nodes. Then show the status of each node."
     descriptionLocalized:
-      pt-BR: "Verificar o estado do nó"
-      zh-CN: "检查节点状态"
-      he-IL: "בדקו את מצב הצומת"
+      pt-BR: "Aguarde até que todos os nós estejam no estado Ready. Em seguida, mostre o estado de cada nó."
+      zh-CN: "等待所有节点进入 Ready 状态。然后显示各节点的状态。"
+      he-IL: "המתינו עד שכל הצמתים יהיו במצב ⁦Ready⁩. לאחר מכן הציגו את המצב של כל צומת."
 
   - action: waitForText
     pattern: "control-plane"
@@ -99,15 +99,15 @@ workload:
 
   - action: typeTextAndPressEnter
     text: "clear; newgrp docker"
-    description: "Activate docker group"
+    description: "Start a shell with the docker group."
     descriptionLocalized:
-      pt-BR: "Ativar grupo de docker"
-      zh-CN: "激活docker组"
-      he-IL: "הפעילו את קבוצת docker"
+      pt-BR: "Inicie um shell com o grupo docker."
+      zh-CN: "使用 docker 组启动 shell。"
+      he-IL: "הפעילו מעטפת עם הקבוצה ⁦docker⁩."
 
   # See https://yuruna.link/42e220c4-0011
   - action: fetchAndExecute
-    text: "/usr/local/lib/yuruna/fetch-and-execute.sh project/example/website/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.website.sh"
+    text: "/usr/local/lib/yuruna/fetch-and-execute.sh data/work/project/example/website/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.website.sh"
     description: "ubuntu.server.24.workload.k8s.website.sh"
     descriptionLocalized:
       pt-BR: "ubuntu.server.24.workload.k8s.website.sh"
@@ -118,27 +118,27 @@ workload:
     timeoutSeconds: 3600
 
   - action: fetchAndExecute
-    text: "clear; /usr/local/lib/yuruna/fetch-and-execute.sh test/test-localhost.sh"
+    text: "clear; /usr/local/lib/yuruna/fetch-and-execute.sh framework/runner/test-localhost.sh"
     description: "test-localhost.sh"
     descriptionLocalized:
       pt-BR: "test-localhost.sh"
       zh-CN: "test-localhost.sh"
       he-IL: "⁦test-localhost.sh⁩"
     waitPattern: "200 OK"
-    # Allow command delivery, the 180-second HTTP readiness wait, and OCR.
+    # The time limit includes 180 seconds for HTTP, plus time for the command and OCR.
     timeoutSeconds: 420
 
   - action: saveSystemDiagnostic
     id: k8s.website
-    description: "Capture diagnostics"
+    description: "Save the diagnostic data."
     descriptionLocalized:
-      pt-BR: "Capturar diagnósticos"
-      zh-CN: "收集诊断信息"
-      he-IL: "אספו נתוני אבחון"
+      pt-BR: "Salve os dados de diagnóstico."
+      zh-CN: "保存诊断数据。"
+      he-IL: "שמרו את נתוני האבחון."
 
   - action: networkRelease
-    description: "Release network resources"
+    description: "Release the network resources."
     descriptionLocalized:
-      pt-BR: "Lançar recursos de rede"
-      zh-CN: "释放网络资源"
-      he-IL: "שחררו את משאבי הרשת"
+      pt-BR: "Libere os recursos de rede."
+      zh-CN: "释放网络资源。"
+      he-IL: "שחררו את משאבי הרשת."

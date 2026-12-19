@@ -2,22 +2,24 @@
 
 # Yuruna website example
 
-A simple .NET C# website container deployed to Kubernetes.
+A software container runs the .NET website in Kubernetes.
+The container image contains the C# application and its dependencies.
 
 <a id="42916cfc-0002"></a>
 
 ## Deploy
 
-Before deploying, search for `TO-SET` in `config/<cloud>/*.yml`, fill
-the required values (see [Cloud](#cloud) below), and read the Connectivity
-section of [Workarounds and FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md).
-
-From the `automation/` folder (in `pwsh`):
+1. Find `TO-SET` in `config/<cloud>/*.yml`.
+2. Use the [Cloud](#cloud) section to set the necessary values.
+3. Read the Connectivity section in [Workarounds and FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md).
+4. In `pwsh`, set `$website` to the full path of the `example/website/` directory.
+5. Go to `framework/automation/` in the Yuruna checkout.
+6. Run the commands in the sequence that follows.
 
 ```shell
-Deploy-Resource.ps1  website localhost
-Publish-Component.ps1 website localhost
-Deploy-Workload.ps1  website localhost
+./Deploy-Resource.ps1  $website localhost
+./Publish-Component.ps1 $website localhost
+./Deploy-Workload.ps1  $website localhost
 ```
 
 See [architecture.md](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md) for
@@ -73,8 +75,8 @@ output. Alternatives:
   `Error syncing load balancer: failed to ensure load balancer:
   ensurePublicIPExists ...`, verify `azure-dns-label-name` in the Helm
   deployment matches the `frontendIP` label (the cluster name).
-- Re-running `workloads` may drop the IP; lock the resource as
-  described in [this issue](https://stackoverflow.com/questions/66435282/how-to-make-azure-not-delete-public-ip-when-deleting-service-ingress-controlle).
+- If you run `workloads` again, Azure can remove the IP address.
+  Lock the resource as shown in [this issue](https://stackoverflow.com/questions/66435282/how-to-make-azure-not-delete-public-ip-when-deleting-service-ingress-controlle).
 
 ---
 
@@ -82,6 +84,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.14
+Last review: 2026.12.18
 
 Back to [yuruna-project](../../README.md) - [Yuruna](https://yuruna.com)

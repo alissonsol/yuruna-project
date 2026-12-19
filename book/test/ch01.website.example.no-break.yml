@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../yuruna/test/schemas/sequence.schema.yml
+# yaml-language-server: $schema=../../../yuruna/framework/runner/schemas/sequence.schema.yml
 
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
@@ -6,11 +6,11 @@
 sequenceGuid: 42001283-d9e8-4f13-a78e-5c5f2206926e
 sequenceRevision: 2
 
-description: "Amazon Linux 2023 used for simple access to a website"
+description: "This test opens a website on Amazon Linux 2023."
 descriptionLocalized:
-  pt-BR: "Amazon Linux 2023 usado para um acesso simples a um site"
-  zh-CN: "使用Amazon Linux 2023简单访问一个网站"
-  he-IL: "Amazon Linux ⁦2023⁩ משמש לגישה פשוטה לאתר אינטרנט"
+  pt-BR: "Este teste acessa um site no Amazon Linux 2023."
+  zh-CN: "此测试在 Amazon Linux 2023 上访问网站。"
+  he-IL: "בדיקה זו פותחת אתר ב־⁦Amazon Linux 2023⁩."
 keystrokeMechanism: gui
 
 # --- REGION: guestPrerequisites
@@ -25,11 +25,11 @@ variables:
 component:
   - action: retry
     maxAttempts: 2
-    description: "Login + retry"
+    description: "Log in. If necessary, try again."
     descriptionLocalized:
-      pt-BR: "Login + tentar novamente"
-      zh-CN: "登录并重试"
-      he-IL: "התחברות + ניסיון חוזר"
+      pt-BR: "Faça login. Se necessário, tente novamente."
+      zh-CN: "登录。必要时重试。"
+      he-IL: "היכנסו למערכת. אם צריך, נסו שוב."
     steps:
       - snippet: firstLoginPrime
 
@@ -48,7 +48,7 @@ component:
         text: "${ext:authentication.GetPassword(${username})}"
         description: "OCR: Password:"
         descriptionLocalized:
-          pt-BR: "OCR: Senha:"
+          pt-BR: "OCR: Password:"
           zh-CN: "光学字符识别：Password:"
           he-IL: "זיהוי תווים אופטי: Password:"
 
@@ -76,8 +76,8 @@ workload:
     waitPattern: "200"
 
   - action: networkRelease
-    description: "Release network resources"
+    description: "Release the network resources."
     descriptionLocalized:
-      pt-BR: "Lançar recursos de rede"
-      zh-CN: "释放网络资源"
-      he-IL: "שחררו את משאבי הרשת"
+      pt-BR: "Libere os recursos de rede."
+      zh-CN: "释放网络资源。"
+      he-IL: "שחררו את משאבי הרשת."

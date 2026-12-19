@@ -1,7 +1,7 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 42bcbf63-32cc-455f-a16d-2f97d9b752d8
-"""Check shared example contracts; OS and application identities remain local."""
+"""Compare the examples. Each example keeps its OS and application names."""
 
 import json
 import os
@@ -28,9 +28,8 @@ DEPLOYMENTS = [WEBSITE / "workloads/frontend/website/templates/01-website.yml",
 STANDALONE_POD = WEBSITE / "components/frontend/website/website-pod.yaml"
 LOCAL_WORKLOADS = [WEBSITE / "config/localhost/workloads.yml", TEXT_TO_SQL / "config/localhost/workloads.yml"]
 # Deployment entries only text-to-sql has, because only it reads a database.
-TEXT_TO_SQL_ONLY_DEPLOYMENTS = """    # Same ordering and secrecy rules for the database password: the script reads the
-    # owner-only file that the database setup step wrote and sends the Secret to kubectl
-    # on standard input.
+TEXT_TO_SQL_ONLY_DEPLOYMENTS = """    # Only the owner can read the file with the database password.
+    # The script sends the Secret to kubectl on standard input.
     - shell: "& '${env:ProjectRoot}/components/frontend/website/Set-DatabaseSecret.ps1' -Namespace ${env:namespace} -SecretName ${env:applicationDatabaseSecret}"
 """
 PWSH = shutil.which("pwsh")
@@ -172,12 +171,22 @@ class ExampleConsistency(unittest.TestCase):
                          source_without_identity(read_source(TEXT_TO_SQL / "config/localhost/resources.yml")).replace('"text-to-sql"', '"website"'))
 
     def test_website_sequences_differ_only_by_release_and_identity(self):
+        snapshot_hours = {24: 24}
         for suffix in ("yml", "ssh.yml", "baseline.ssh.yml", "warm.ssh.yml"):
             with self.subTest(sequence=suffix):
                 normalized = []
                 for release in (24, 26):
                     path = WEBSITE / f"test/workload.guest.ubuntu.server.{release}.k8s.website.{suffix}"
                     text = source_without_identity(read_source(path))
+                    if suffix in ("baseline.ssh.yml", "warm.ssh.yml"):
+                        policy = yaml_key_block(text, "snapshotPolicy", 0)
+                        values = re.findall(r"(?m)^  maxAgeHours:(.*)$", policy)
+                        self.assertEqual(len(values), 1)
+                        self.assertRegex(values[0], r"^ +\+?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)? *$")
+                        hours = float(values[0])
+                        self.assertTrue(0 < hours < float("inf"))
+                        self.assertEqual(hours, snapshot_hours.setdefault(release, hours))
+                        text = text.replace(f"\n  maxAgeHours:{values[0]}\n", "\n  maxAgeHours: HOURS\n", 1)
                     for value in (f"ubuntu.server.{release}", f"{release}.04", f"yuuser{release}",
                                   f"yuhost{release}", f"yuwebsite{release}", f"ubuntu-server-{release}"):
                         text = text.replace(value, value.replace(str(release), "RELEASE"))
@@ -269,11 +278,11 @@ class ExampleConsistency(unittest.TestCase):
                         self.assertEqual(yaml_key_block(text, "requiresSnapshot", 0), f"requiresSnapshot:\n  id: {snapshot}")
                         self.assertIn("  - action: saveSystemDiagnostic\n    id: k8s.website.warm", text)
                     verb = "Save" if kind == "baseline" else "Restore"
-                    self.assertIn(f'{verb} the Ubuntu Server {release}.04 Kubernetes baseline snapshot', text)
+                    self.assertIn(f'description: "{verb} the Kubernetes baseline snapshot for Ubuntu Server {release}.04."', text)
                     self.assertIn("  rebuildOnMismatch: true", text)
                     source_files = yaml_key_block(text, "sourceFiles", 2)
                     self.assertIn(f"ubuntu.server.{release}.k8s.website.baseline.ssh.yml", source_files)
-                    self.assertEqual(source_files.count("- guest/shared/ubuntu.*.sh"), 1)
+                    self.assertEqual(source_files.count("- framework/guest/shared/ubuntu.*.sh"), 1)
                     inputs.append(source_files)
                 self.assertEqual(*inputs)
 
@@ -282,6 +291,19 @@ class ExampleConsistency(unittest.TestCase):
         for path in WORKLOADS + [DATABASE]:
             with self.subTest(script=path.name):
                 self.assertEqual(shell_region(read_source(path), "Resolve guest user"), expected)
+
+    def test_guest_downloads_resolve_to_the_project_or_the_framework(self):
+        sequences = list(ROOT.glob("example/*/test/*.yml")) + list(ROOT.glob("book/test/*.yml"))
+        downloads = []
+        for path in sequences:
+            downloads.extend(re.findall(r'fetch-and-execute\.sh ([^ "]+)', read_source(path)))
+        self.assertTrue(downloads)
+        for target in set(downloads):
+            with self.subTest(target=target):
+                if target.startswith("data/work/project/"):
+                    self.assertTrue((ROOT / target.removeprefix("data/work/project/")).is_file())
+                else:
+                    self.assertTrue(target.startswith(("framework/guest/", "framework/runner/")))
 
     def test_helm_deployments_share_transport_and_certificate_blocks(self):
         website, application = map(read_source, DEPLOYMENTS)
@@ -332,9 +354,8 @@ class ExampleConsistency(unittest.TestCase):
         self.assertIn('nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"', website)
 
     def test_ingresses_forward_the_request_path_unchanged(self):
-        # ingress-nginx replaces the whole request URI with rewrite-target; without a
-        # capture-group reference every page, script and stylesheet request would be
-        # answered with the root document.
+        # The rewrite-target annotation makes ingress-nginx replace the full request URI.
+        # Without a reference to a capture group, all requests for pages, scripts, and stylesheets get the root document.
         for path in (WEBSITE / "workloads/frontend/website/templates/03-ingress-to-website-with-tls.yml",
                      TEXT_TO_SQL / "workloads/frontend/text-to-sql-ui/templates/03-ingress-to-text-to-sql-ui-with-tls.yml"):
             with self.subTest(ingress=path.name):
@@ -399,7 +420,7 @@ class ExampleConsistency(unittest.TestCase):
         self.assertIs(record["success"], False)
         classes = set(re.findall(r"(?m)^\s*example_fail (\S+) ", source))
         self.assertTrue(classes, "the failure exits name their class")
-        taxonomy = ROOT.parent / "yuruna/test/modules/Test.FailureTaxonomy.psm1"
+        taxonomy = ROOT.parent / "yuruna/framework/runner/modules/Test.FailureTaxonomy.psm1"
         if taxonomy.exists():
             block = read_source(taxonomy).split("$script:FailureClassEnum = @(", 1)[1].split("\n)", 1)[0]
             canonical = set(re.findall(r"'([a-z_]+)'", block))

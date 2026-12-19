@@ -2,10 +2,10 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 421c0697-f83c-428f-a3b0-1d19ee9bf6b2
-# Shared local registry and image build operations; callers own deployment.
+# These functions prepare the local registry and build images. Each caller controls deployment.
 # --- REGION: example_fail
 # See https://yuruna.link/42e220c4-0019
-# Keep the canonical failure record on stdout and human-readable guidance on stderr.
+# The runner reads the failure record from stdout. The operator reads the instructions on stderr.
 example_fail() {
     local class="$1" message
     message=$(printf '%s' "$2" | sed 's/\\/\\\\/g; s/"/\\"/g')
@@ -52,8 +52,8 @@ PULL_STALL="${YURUNA_PULL_STALL_TIMEOUT:-300}"
 ACCEPT_HDR='Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json'
 
 # --- REGION: find_local_image
-# Print a local-docker-store reference whose repo:tag matches $1 under
-# any registry prefix; status 1 when absent.
+# The local image can have a different registry prefix. Its repository and tag must match $1.
+# If there is no match, the function returns 1.
 find_local_image() {
     local want="$1" line
     while IFS= read -r line; do
@@ -71,7 +71,7 @@ find_local_image() {
 # See https://yuruna.link/42e220c4-0010
 warm_manifest() {
     local repo="$1" tag="$2" probe code elapsed
-    # Direct labs have no cache to warm; the pull goes straight upstream.
+    # In a lab without a cache, the pull uses the upstream registry directly.
     [ -n "$CACHE_HOST" ] || return 0
     echo "Warming ${CACHE_HOST}:5000/${repo}:${tag} (up to ${PULL_STALL}s)"
     local probe_rc=0
@@ -132,8 +132,8 @@ for attempt in $(seq 1 "$registry_attempts"); do
     if docker start registry 2>/dev/null; then
         break
     fi
-    # A failed prior `docker run` can leave a created/exited container
-    # holding the name; clear it so `docker run --name registry` is clean.
+    # If docker run fails, a container can keep the name registry.
+    # The next run must have this name available.
     docker rm -f registry >/dev/null 2>&1 || true
     registry_local=""
     docker_out=""
@@ -145,9 +145,8 @@ for attempt in $(seq 1 "$registry_attempts"); do
         fi
     fi
     if [ -n "$registry_local" ]; then
-        # `docker run` below names the bare tag, so whatever the store holds
-        # has to answer to it -- and answer FROM the store, resolving
-        # nothing over the network.
+        # The docker run command uses the tag without a prefix.
+        # This tag must identify the local image without a network request.
         [ "$registry_local" = "$REGISTRY_IMAGE" ] || docker tag "$registry_local" "$REGISTRY_IMAGE"
         if docker_out=$(run_bounded 180 docker run -d -p "$REGISTRY_PUBLISH" --restart=always --name registry "$REGISTRY_IMAGE" 2>&1); then
             break
@@ -159,20 +158,19 @@ for attempt in $(seq 1 "$registry_attempts"); do
     if echo "$docker_out" | grep -qiE 'connection refused|no such host|could not resolve|server misbehaving|i/o timeout|dial tcp'; then
         if [ "$attempt" -lt "$registry_attempts" ]; then
             if [ -n "$CACHE_HOST" ]; then
-                echo "the caching proxy's registry is not answering at ${CACHE_HOST}:5000 yet; it may be restarting" >&2
+                echo "The proxy registry at ${CACHE_HOST}:5000 did not answer. The restart can be slow." >&2
             else
-                echo "docker.io did not answer; retrying" >&2
+                echo "docker.io did not answer. The script will try again." >&2
             fi
         elif [ -n "$CACHE_HOST" ]; then
             echo "" >&2
             echo "ERROR: the caching proxy's registry is unreachable at ${CACHE_HOST}:5000" >&2
             echo "       and stayed unreachable across ${registry_attempts} attempts." >&2
-            echo "       This pull has no upstream fallback on purpose: reaching docker.io" >&2
-            echo "       directly from a guest behind a cache is rate limited and fails" >&2
-            echo "       anyway." >&2
-            # docker's error text reads the same for a guest that lost its own
-            # address and for a cache that is down; the engine's network library,
-            # where the guest image carries it, names which one this guest sees.
+            echo "       The guest uses only the cache for this pull." >&2
+            echo "       If a guest behind a cache contacts docker.io directly, the request" >&2
+            echo "       can fail because of the rate limit." >&2
+            # Docker gives the same error if the guest has no IP address or the cache stops.
+            # If available, the network library identifies the cause in this guest.
             if [ -r /usr/local/lib/yuruna/yuruna-network.sh ]; then
                 # shellcheck disable=SC1091
                 . /usr/local/lib/yuruna/yuruna-network.sh
@@ -183,11 +181,9 @@ for attempt in $(seq 1 "$registry_attempts"); do
             echo "       Check that the caching proxy's zot is up:" >&2
             echo "           curl -fsS http://${CACHE_HOST}:5000/v2/" >&2
             echo "" >&2
-            example_fail network_timeout "the caching proxy registry stayed unreachable"
+            example_fail network_timeout "The guest could not connect to the registry on the caching proxy."
         else
-            # Naming the cache here would invent one. This lab has none, so the
-            # upstream was the only source and the guest's own egress is what
-            # to look at.
+            # This lab has no cache. The guest can only get the image from docker.io.
             echo "" >&2
             echo "ERROR: ${REGISTRY_PULL_REF} could not be pulled across" >&2
             echo "       ${registry_attempts} attempts, and this lab has no caching proxy," >&2
@@ -195,7 +191,7 @@ for attempt in $(seq 1 "$registry_attempts"); do
             echo "       Check the guest's egress to docker.io:" >&2
             echo "           curl -fsS https://registry-1.docker.io/v2/" >&2
             echo "" >&2
-            example_fail network_timeout "docker.io stayed unreachable and the lab has no caching proxy"
+            example_fail network_timeout "The guest could not connect to docker.io. This lab has no caching proxy."
         fi
     fi
     # --- REGION: https://yuruna.link/42e220c4-0010
@@ -212,11 +208,11 @@ for attempt in $(seq 1 "$registry_attempts"); do
         echo "" >&2
     fi
     # --- REGION: https://yuruna.link/4220a755-001d
-    # ECR Public reports an exhausted anonymous-pull quota as 400 (not 429);
-    # a throttle will not clear on a quick retry, so stop with guidance now.
+    # At the limit for anonymous pulls, ECR Public can return HTTP 400.
+    # If the script tries again immediately, the limit stays the same.
     if echo "$docker_out" | grep -qiE 'pull rate limit|toomanyrequests|429 Too Many Requests|400 Bad Request.*public\.ecr\.aws|public\.ecr\.aws.*400 Bad Request'; then
         echo "" >&2
-        echo "ERROR: Registry image pull hit a rate limit (or upstream throttle disguised as 400)." >&2
+        echo "ERROR: The upstream registry limited image pulls (toomanyrequests, HTTP 429, or HTTP 400 from ECR Public)." >&2
         echo "       Image: $REGISTRY_PULL_REF" >&2
         if [ -n "$CACHE_HOST" ]; then
             echo "       The cache holds no copy yet and its upstream is throttling the" >&2
@@ -233,11 +229,11 @@ for attempt in $(seq 1 "$registry_attempts"); do
             echo "                into the guest base via cloud-init." >&2
         fi
         echo "" >&2
-        example_fail network_timeout "the registry image pull hit an upstream rate limit"
+        example_fail network_timeout "The upstream registry limited requests for the registry image."
     fi
     if [ "$attempt" -ge "$registry_attempts" ]; then
         echo "ERROR: could not start the registry container after ${registry_attempts} attempts" >&2
-        example_fail provisioning_failure "the local registry container did not start"
+        example_fail provisioning_failure "The local registry container did not start."
     fi
     echo "retrying registry start in ${registry_delay}s" >&2
     sleep "$registry_delay"
@@ -253,7 +249,7 @@ example_build_and_push() {
 # See https://yuruna.link/42e220c4-0010
 echo ""
 echo -e "\e[1;36m==== Base images ====\e[0m"
-cd "$REAL_HOME/yuruna/project/example/${example_name}/components/frontend/${component_name}" || return 1
+cd "$REAL_HOME/yuruna/data/work/project/example/${example_name}/components/frontend/${component_name}" || return 1
 # The deployment creates a throwaway certificate Secret without a developer PFX.
 # See https://yuruna.link/42f64340-0004
 export YURUNA_EXAMPLE_SELF_SIGNED_CERT=1
@@ -269,14 +265,14 @@ BASE_IMAGES_UPSTREAM="${BASE_IMAGES_UPSTREAM%/}"
 if [ "${#BASE_IMAGES[@]}" -eq 0 ] || [ -z "$BASE_IMAGES_UPSTREAM" ]; then
     echo "ERROR: $(pwd)/Dockerfile names no base image through \${REGISTRY}, or gives REGISTRY" >&2
     echo "       no default upstream, so the images to seed are unknown." >&2
-    example_fail script_error "the Dockerfile does not name its base images and their upstream"
+    example_fail script_error "The Dockerfile must give the base images and their upstream registry."
 fi
 
 # --- REGION: Resolve registry
 LOCAL_REGISTRY="localhost:5000"
 
 # --- REGION: probe_registry
-# Probe missing manifests with a 30-second cap; on zot, the GET also starts sync.
+# The manifest request has a time limit of 30 seconds. On zot, the GET request also starts synchronization.
 # See https://yuruna.link/42e220c4-0010
 probe_registry() {
     local base="$1" ref repo ver ns=""
@@ -323,9 +319,8 @@ for round in $(seq 1 "$acquire_rounds"); do
     for candidate in "${base_image_candidates[@]}"; do
         base="${candidate%|*}"
         prefix="${candidate#*|}"
-        # A candidate that already ate a full pull bound is wedged
-        # mid-stream, not blipping; retrying it costs another full
-        # bound with no better odds, so it is out for this run.
+        # A pull can use all the available time before it stops.
+        # To prevent a second wait, the script does not use this source again in this run.
         case " ${stalled_candidates} " in
             *" ${prefix} "*)
                 echo "Skipping ${prefix} (stalled earlier in this run)"
@@ -376,14 +371,14 @@ for ref in "${BASE_IMAGES[@]}"; do
             echo "       source in a lab with no caching proxy. Check the guest's" >&2
             echo "       network egress." >&2
         fi
-        example_fail network_timeout "a base image could not be acquired from any source"
+        example_fail network_timeout "No source supplied the base image."
     fi
     echo "Base image ${ref} available as ${local_ref}"
     docker tag "$local_ref" "${LOCAL_REGISTRY}/${ref}"
     if ! run_bounded 300 docker push "${LOCAL_REGISTRY}/${ref}"; then
         echo "ERROR: pushing ${ref} into ${LOCAL_REGISTRY} failed -- the local" >&2
         echo "       registry container is down or wedged (docker ps; docker logs registry)." >&2
-        example_fail provisioning_failure "pushing a base image into the local registry failed"
+        example_fail provisioning_failure "Docker could not push a base image to the local registry."
     fi
 done
 REGISTRY="${LOCAL_REGISTRY}/"
@@ -392,7 +387,7 @@ echo "Using REGISTRY=${REGISTRY}"
 # --- REGION: Build application
 echo ""
 echo -e "\e[1;36m==== Build .NET app ====\e[0m"
-# Local FROM resolution avoids remote metadata stalls; retries cover RUN package restores.
+# Local images in FROM let the build start without a wait for remote metadata. A new attempt can restore packages in RUN.
 # See https://yuruna.link/42e220c4-0010
 build_attempts=3
 build_delay=10
@@ -405,7 +400,7 @@ for attempt in $(seq 1 "$build_attempts"); do
     fi
     if [ "$attempt" -ge "$build_attempts" ]; then
         echo "ERROR: docker build failed after ${build_attempts} attempts" >&2
-        example_fail script_error "docker build failed after every attempt"
+        example_fail script_error "All attempts to run docker build failed."
     fi
     echo "docker build attempt ${attempt}/${build_attempts} failed; retrying in ${build_delay}s" >&2
     sleep "$build_delay"
@@ -419,7 +414,7 @@ docker tag "${example_name}/${component_name}:latest" "${LOCAL_REGISTRY}/${examp
 if ! run_bounded 300 docker push "${LOCAL_REGISTRY}/${example_name}/${component_name}:latest"; then
     echo "ERROR: pushing ${example_name}/${component_name} into ${LOCAL_REGISTRY} failed -- the local" >&2
     echo "       registry container is down or wedged (docker ps; docker logs registry)." >&2
-    example_fail provisioning_failure "pushing the application image into the local registry failed"
+    example_fail provisioning_failure "Docker could not push the application image to the local registry."
 fi
 
 example_prune_build_cache

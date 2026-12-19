@@ -7,8 +7,8 @@
     ViewData["Title"] = "Error";
 }
 
-<h1>Something went wrong</h1>
-<p>An unexpected error occurred.</p>
+<h1>Request error</h1>
+<p>The application could not complete the request.</p>
 @if (Model.RequestID is not null)
 {
   <p>Request ID: <code>@Model.RequestID</code></p>

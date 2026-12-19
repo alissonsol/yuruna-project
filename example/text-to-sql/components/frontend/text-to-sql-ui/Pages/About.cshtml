@@ -8,19 +8,22 @@
 
 <h1>About</h1>
 <p>
-  Yuruna Text-to-SQL turns a question into a read-only PostgreSQL query.
-  The default rule-based client works offline. Set <code>USE_LOCAL_MODEL</code>
-  to use Ollama or <code>ANTHROPIC_API_KEY</code> to use Claude. If both are set,
-  the app uses Ollama.
+  Yuruna Text-to-SQL changes a question into a read-only PostgreSQL query.
+  The default client uses rules and runs offline.
+  To use Ollama, set <code>USE_LOCAL_MODEL</code>.
+  To use Claude, set <code>ANTHROPIC_API_KEY</code>.
+  If the 2 variables have values, the application uses Ollama.
 </p>
 <ul>
-  <li><strong>Schema retrieval</strong> selects a schema slice using table comments, column names and outgoing FKs.</li>
-  <li><strong>SQL generation</strong> uses the question and schema slice to produce a draft query or a refusal reason.</li>
-  <li><strong>SQL validator</strong> performs static validation and applies the result row limit. The optional EXPLAIN cardinality check can still reject the query if its plan exceeds the estimated row threshold.</li>
-  <li><strong>Query execution</strong> uses a read-only agent role and a statement timeout.</li>
-  <li><strong>Agent timeline</strong> shows the outcome of each step on <a asp-page="/Index">Ask</a>.</li>
+  <li><strong>Schema retrieval</strong> selects a schema slice for the question.
+    The slice includes tables from the search and tables that their foreign keys identify.</li>
+  <li><strong>SQL generation</strong> uses the question and the schema slice to give a draft query or a reason for refusal.</li>
+  <li>The <strong>SQL validator</strong> does static validation and limits the number of result rows.
+    The optional EXPLAIN cardinality check examines the estimated row count at each node in the query plan.
+    If a count is more than the threshold, the validator rejects the query.</li>
+  <li><strong>Query execution</strong> uses a read-only role and a time limit for the SQL statement.</li>
+  <li>The <strong>Agent timeline</strong> on the <a asp-page="/Index">Ask</a> page shows the result of each step.</li>
 </ul>
-
 <h2>Try a refusal</h2>
 <p>Enter <code>drop table customer</code> on the Ask page. The agent timeline
 shows where processing stopped.</p>

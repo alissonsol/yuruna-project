@@ -13,8 +13,8 @@ globalVariables:
   # see: https://learn.microsoft.com/en-us/azure/aks/ingress-own-tls
   websiteHost:           "www.yrn42.com"
   websiteTlsSecret:      "website-tls-secret"
-  # Secret holding the pod's HTTPS certificate and its generated password; created
-  # by Set-TlsCertificateSecret.ps1 below and mounted by the chart.
+  # Set-TlsCertificateSecret.ps1 creates a Secret for the HTTPS certificate and password.
+  # The chart mounts this Secret in the pod.
   websitePodCertSecret:  "website-pod-cert"
   certManagerIssuerEmail: "certificates@yrn42.com"
   _registryLocation:     '$($([Environment]::GetEnvironmentVariable("${env:registryName}.registryLocation")) -replace ''[.]azurecr[.]io$'','''')'

@@ -76,7 +76,8 @@ foreach (var mode in new[] { "hung", "retry" })
             "The last HTTP status must survive the deadline");
     Check(expired.Message.Contains("fixture-llm") && expired.Message.Contains(expiry.LastErrorText), "The message must name the dependency and the last error");
 }
-// Errors that retrying cannot fix stop at once; each keeps its status, and a URL's credentials and query never reach the failure.
+// Some errors stop retries immediately. The failure keeps the HTTP status.
+// It must not include credentials or the URL query.
 foreach (var (mode, retryRateLimit, kind, status, spendsBudget) in new[]
 {
     ("bad-request", true, LlmFailureKind.HttpStatus, 400, false),
@@ -103,7 +104,7 @@ foreach (var (mode, retryRateLimit, kind, status, spendsBudget) in new[]
     {
         Check(failure.Attempts == 1 && handler.Calls == 1 && watch.Elapsed < TimeSpan.FromSeconds(2), $"{mode} was retried");
         Check(raised.Message.Contains(status.ToString()), $"{mode} message lost the status");
-        var label = status == 429 ? "Rate limit exceeded" : "HTTP error";
+        var label = status == 429 ? "The request rate was too high (rate-limit)." : "HTTP error";
         var code = status == 429 ? "rate-limit" : "http-status";
         Check(raised.Message.Contains(label) && failure.LastErrorText == $"{code} {status}",
             $"{mode} must give the operator a clear message and keep the diagnostic code");
@@ -173,7 +174,7 @@ foreach (var tag in new[] { "en-US", "pt-BR", "zh-CN", "he-IL" })
     System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo(tag);
     foreach (var key in new[] { "InvalidDecision", "RetryDeadline", "PlanMissing", "PlanRowsInvalid", "ApiError", "RateLimitExceeded", "ParseError" })
         Check(!string.IsNullOrWhiteSpace(ServiceMessages.Get(key, "503", "fixture", "timeout", "anthropic")), "Missing localized service message");
-    if (tag != "en-US") Check(ServiceMessages.Get("InvalidDecision") != "Model response has an invalid SQL/refusal decision.", "Translation fell back to English");
+    if (tag != "en-US") Check(ServiceMessages.Get("InvalidDecision") != "The model response has an invalid decision about SQL or refusal.", "Translation fell back to English");
     // Every locale reports the attempts, elapsed time, last error and dependency the retry loop learned.
     var deadline = ServiceMessages.Get("RetryDeadline", 3, 90012, "http-status 503", "anthropic");
     Check(new[] { "3", "90012", "http-status 503", "anthropic" }.All(deadline.Contains), $"{tag} deadline message lost a detail");
@@ -232,8 +233,8 @@ foreach (var (client, dependency, host) in new (ISqlGenerator, string, string)[]
     catch (OperationCanceledException) { assertions++; }
     Check(log.Entries.Count == untouched, "Cancellation was logged as a failure");
 }
-// The connection string comes from the environment, then configuration, then the role's password alone;
-// nothing in the repository supplies a credential.
+// The connection string comes from the environment or the configuration.
+// If the 2 sources have no value, the role password is the last source. The repository contains no credentials.
 {
     const string environmental = "Host=env.fixture;Username=u;Database=d";
     const string configured = "Host=cfg.fixture;Username=u;Database=d";
@@ -284,7 +285,7 @@ foreach (var (client, dependency, host) in new (ISqlGenerator, string, string)[]
         var text = File.ReadAllText(file);
         var name = Path.GetRelativePath(example, file);
         Check(!text.Contains(demoPassword, StringComparison.OrdinalIgnoreCase), $"{name} carries the well-known demo password");
-        // Fixtures in the tests spell connection strings out; every other file must not.
+        // Only test fixtures can contain passwords in connection strings.
         var isTest = name.StartsWith("tests" + Path.DirectorySeparatorChar, StringComparison.Ordinal);
         Check(isTest || !Regex.IsMatch(text, @"(?i)\bPassword=[A-Za-z0-9_.~+/-]{3,}"), $"{name} carries a literal connection-string password");
     }

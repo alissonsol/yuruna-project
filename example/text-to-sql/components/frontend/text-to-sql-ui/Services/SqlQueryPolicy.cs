@@ -87,8 +87,8 @@ public sealed class SqlQueryPolicy
             else bounded = $"LEAST(({expression}), {cap})";
             return StaticCheckResult.Ok(text[..expressionStart] + bounded + (end < tokens.Count ? " " + text[expressionEnd..] : ""));
         }
-        // FETCH has its own row-count grammar. Leave it intact; the executor's
-        // independent cap also bounds FETCH WITH TIES and expression limits.
+        // FETCH uses different syntax for row limits. Keep the clause in the query.
+        // The executor also limits the rows for FETCH WITH TIES and expressions.
         if (tokens.Any(t => t.Depth == 0 && t.IsWord("FETCH"))) return StaticCheckResult.Ok(text);
         return StaticCheckResult.Ok(text + "\nLIMIT " + MaxRows.ToString(CultureInfo.InvariantCulture));
     }

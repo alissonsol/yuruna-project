@@ -10,12 +10,9 @@ The website front end renders the Home and Privacy pages of the Yuruna website e
 
 ## Client-side libraries (LibMan)
 
-`wwwroot/lib/*` is gitignored; the client-side libraries declared in
-`libman.json` are restored at build time. Docker handles this
-automatically (`Dockerfile` installs
-`Microsoft.Web.LibraryManager.Cli` and runs `libman restore` before
-`dotnet publish --no-restore`). For a local `dotnet run` outside Docker, restore
-once with:
+Git ignores `wwwroot/lib/*`. The build restores the libraries from `libman.json`.
+The Dockerfile installs `Microsoft.Web.LibraryManager.Cli` and runs `libman restore` before `dotnet publish --no-restore`.
+For a local `dotnet run` without Docker, run these commands one time.
 
 ```powershell
 dotnet tool install -g Microsoft.Web.LibraryManager.Cli
@@ -26,30 +23,30 @@ libman restore
 
 ## Development certificate
 
-The container image holds no certificate and no password. Kestrel reads the PFX
-from a file the platform mounts and its password from an environment variable,
-so neither this repository, an image layer, nor a manifest contains a key or a
-password.
+A software container runs the website with Kestrel.
+The container image contains the application and its dependencies without a certificate or password.
+Kestrel reads the PFX file from a mount and the password from an environment variable.
+The repository, image layers, and deployment manifests contain no key or password.
 
-The example finds the password of your PFX in one of two places, in this order:
+The example looks for the PFX password in this sequence.
 
-1. The `ASPNETCORE_Kestrel__Certificates__Default__Password` environment variable,
-   when it is not empty.
-2. The password file beside the PFX, `~/.aspnet/https/aspnetapp.pfx.password`, when
-   the variable is unset or empty: one line of plain text (trailing CR and LF characters are ignored). An
-   empty file counts as absent.
+1. If `ASPNETCORE_Kestrel__Certificates__Default__Password` has a value, the example uses it.
+   A different password in the file has no effect.
+2. If the variable has no value, the example reads `~/.aspnet/https/aspnetapp.pfx.password` next to the PFX.
+   The password file contains one line of plain text.
+   The example ignores CR and LF characters at the end of the file.
+   If the file is then empty, the example ignores it.
 
-With neither, the PFX is opened without a password, which works only for a file
-exported without one. The variable wins whenever it is not empty, even when the file holds a
-different password.
+If the 2 sources have no value, the example opens the PFX without a password.
+This is possible only for a PFX that has no password.
 
-The Ubuntu and Windows guests need neither: their `k8s` provisioning scripts export
-`aspnetapp.pfx` under a random password (32 bytes from the operating-system generator,
-as 64 hexadecimal characters) and keep it in `aspnetapp.pfx.password`, created readable
-by its owner only (mode `600` on Ubuntu, an ACL limited to the current user on Windows).
-The password never appears on a command line or in the script output. No fixed
-password remains anywhere: a PFX with no password file (for example, one exported under a
-fixed password) must be replaced, so run the `k8s` workload again.
+On Ubuntu and Windows guests, the `k8s` scripts export `aspnetapp.pfx` with a random password.
+The operating system supplies 32 random bytes. The script saves the 64 hexadecimal characters in `aspnetapp.pfx.password`.
+Only the owner can read the file. Ubuntu uses mode `600`. Windows limits the ACL to the current user.
+
+The command line and output do not show the password.
+The scripts have no fixed password.
+If a guest PFX has no password file, run the `k8s` workload again to replace the PFX.
 
 On your own machine, create the certificate once with a password you choose:
 
@@ -63,16 +60,17 @@ dotnet dev-certs https --trust
 
 If "A valid HTTPS certificate is already present" -> `dotnet dev-certs https --clean` and retry.
 
-Then keep that password in the variable in every shell that builds, deploys, or runs the
-example, or save it once in the password file and leave the variable unset:
+In each shell for a build, deployment, or local run, keep the password in the variable.
+Or save the password in the file one time. Then use the example without the variable.
 
 ```powershell
 Set-Content -LiteralPath $HOME/.aspnet/https/aspnetapp.pfx.password -Value $env:ASPNETCORE_Kestrel__Certificates__Default__Password
 ```
 
-`dotnet dev-certs` writes the private key only when `-p` is given; without it the
-file is a bare public certificate that cannot serve HTTPS. A PFX from another tool
-works too, including one with an empty password (leave the variable and password file empty or absent).
+Only with `-p` does `dotnet dev-certs` write the private key.
+A public certificate without that key cannot supply HTTPS.
+You can also use a PFX from a different tool.
+For a PFX without a password, the variable and the password file can be empty or missing.
 
 <a id="42f64340-0004"></a>
 
@@ -80,41 +78,34 @@ works too, including one with an empty password (leave the variable and password
 
 | Run | Certificate | Password |
 | --- | --- | --- |
-| `Start-WebsiteFrontendContainer.ps1`, `docker-run-dev.cmd` | `~/.aspnet/https` mounted read-only at `/https` | the variable above, passed to Docker by name; taken from `aspnetapp.pfx.password` when the variable is unset or empty |
+| `Start-WebsiteFrontendContainer.ps1`, `docker-run-dev.cmd` | Read-only mount of `~/.aspnet/https` at `/https` | Docker gets the variable name. If the variable has no value, the script reads `aspnetapp.pfx.password`. |
 | Cluster, `Deploy-Workload.ps1` | Kubernetes Secret `website-pod-cert`, mounted at `/https` | random per deployment, read through `secretKeyRef` |
 | Automation with no developer certificate (`YURUNA_EXAMPLE_SELF_SIGNED_CERT=1`) | the same Secret, holding a throwaway self-signed certificate | the same |
 
-For a cluster, every `config/<cloud>/workloads.yml` runs
-[Set-TlsCertificateSecret.ps1](Set-TlsCertificateSecret.ps1) immediately before it installs the
-chart. The chart cannot install first: `helm upgrade --install --atomic` waits for
-the pod, and the pod cannot start without its Secret. The script opens your PFX with
-the password in the environment or, when that is unset or empty, in the password file beside it
-(or issues the throwaway certificate), generates a
-password of 256 random bits, exports the certificate under that password, and sends
-the Secret to `kubectl create`.
+Each `config/<cloud>/workloads.yml` runs
+[Set-TlsCertificateSecret.ps1](Set-TlsCertificateSecret.ps1) immediately before installation of the chart.
+The `helm upgrade --install --atomic` command waits for the pod.
+The pod cannot start without its Secret.
 
-The design keeps the password out of everything that persists or is logged:
+The script opens the PFX with the password from the environment or the adjacent file.
+For automatic deployment, it can also issue a temporary certificate.
+The script creates a password of 256 random bits in memory.
+It exports the certificate with this password and sends the Secret to `kubectl create` on standard input.
 
-- It is generated inside the script, in memory. It is not a workloads variable (the
-  deployment engine copies variables into `values.yaml`, the environment, and debug
-  logs), not a command-line argument (the engine echoes a failed command, and a process
-  list shows arguments), and not a file.
-- The manifest reaches `kubectl` on standard input. `create` is used rather than
-  `apply` so the data is not copied into a `last-applied-configuration` annotation.
-- Each deployment deletes and re-creates its namespace, so the Secret and its password
-  last exactly one deployment. Your own password is only used to open your file; the
-  cluster never receives it.
-- The pod mounts only `aspnetapp.pfx`, readable by its owner and group (mode `0440`), and
-  receives the password as an environment variable. The image's single process runs as
-  root and reads the file either way; `fsGroup: 1654`, the ID the .NET base images give
-  their non-root user and group, lets that user read it too if the image ever drops root.
-- `.dockerignore` excludes `*.pfx`, `*.p12`, `*.pem`, and `*.key`, so a stray key in the
-  working tree cannot reach any build stage.
+- The script keeps the new password out of workload variables, files, and command arguments.
+  The deployment engine copies variables to `values.yaml`, the environment, and debug logs.
+  It also shows failed commands. A process list can show the arguments.
+- The `create` operation keeps the Secret data out of the `last-applied-configuration` annotation.
+- Each deployment deletes its namespace and creates it again. The Secret and password last one deployment.
+  Only the script uses your initial password to open your file. The cluster does not receive that password.
+- The pod mounts only `aspnetapp.pfx` with mode `0440`. It gets the password from an environment variable.
+  The application runs as root and can read the file.
+  The setting `fsGroup: 1654` also gives read access to the non-root user of the .NET base image.
+- The `.dockerignore` file keeps `*.pfx`, `*.p12`, `*.pem`, and `*.key` out of all build stages.
 
-`Assert-DevelopmentTlsCertificate.ps1` checks that the development certificate opens
-and contains its private key. Automation sets
-`YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` when no developer certificate exists or its password
-is not known, as the Ubuntu guest workloads do; the throwaway certificate lives 30 days.
+The `Assert-DevelopmentTlsCertificate.ps1` script opens the certificate and looks for its private key.
+If the certificate is missing or the password is unknown, automation can set `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1`.
+The Ubuntu workloads use this setting. The temporary certificate expires after 30 days.
 
 <a id="42f64340-0005"></a>
 
@@ -147,18 +138,19 @@ echo | openssl s_client -connect localhost:8443 2>/dev/null | openssl x509 -noou
 curl -ksS -o /dev/null -w '%{http_code}\n' http://localhost/             # 200 through the ingress, as test-localhost.sh checks
 ```
 
-The availability wait is the strongest check: the readiness probe is an HTTPS request to port 443,
-so it passes only when Kestrel loaded the PFX with the Secret's password.
+The readiness probe sends an HTTPS request to port 443.
+The probe gives a satisfactory result only if Kestrel opens the PFX with the password from the Secret.
+The website and Text-to-SQL Helm deployments and the standalone website pod use the same probe.
+It starts after 5 seconds and runs at intervals of 5 seconds. The limit is 12 failures.
 
-The website and text-to-SQL Helm deployments, and the standalone website Pod,
-share that readiness probe: it starts after five seconds, checks every five
-seconds, and allows twelve failures. Their TCP liveness probe starts after sixty
-seconds and allows six failures ten seconds apart before restarting a process
-that never binds or stops accepting connections. Liveness does not query the
-database or an external model service. The standalone Pod uses the website's
-same CPU, memory, and ephemeral-storage budget; text-to-SQL keeps its separate
-memory budget. Both ingresses keep HTTP-to-HTTPS redirection disabled so the
-HTTP smoke check receives 200 directly while upstream traffic uses HTTPS.
+The TCP liveness probe starts after 60 seconds.
+If the process does not accept connections, 6 failures at intervals of 10 seconds cause a restart.
+This probe sends no requests to the database or an external model service.
+
+The standalone pod uses the same CPU, memory, and temporary storage limits as the website deployment.
+Text-to-SQL has a different memory limit.
+The 2 ingresses disable redirection from HTTP to HTTPS.
+The HTTP test gets status 200 directly. Traffic to the application uses HTTPS.
 
 <a id="42f64340-0006"></a>
 
@@ -182,11 +174,23 @@ HTTP smoke check receives 200 directly while upstream traffic uses HTTPS.
 
 ### Docker
 
-- Start the Docker build via VS debugger -- runs as `website:dev` named `website`. Stopping the debugger may leave it running; clean up.
-- Or use [Start-WebsiteFrontendContainer.ps1](Start-WebsiteFrontendContainer.ps1): builds `yrn42website-prefix/website:latest`, runs as `yrn42website-prefix-example-website`, and mounts `~/.aspnet/https` read-only. It stops before building when the certificate cannot be opened with the password in `ASPNETCORE_Kestrel__Certificates__Default__Password` or, when that is unset or empty, in `~/.aspnet/https/aspnetapp.pfx.password`; either script reads that file into its own environment for the run when the variable is unset or empty, so Docker still receives the password by name and nothing is echoed. [docker-run-dev.cmd](docker-run-dev.cmd) does the same without the early check. Open `http://localhost:8000/` or `https://localhost:8001/`.
-  Both launchers build from their own directory and stop when that build fails;
-  a failed container run also returns a failure to the calling shell.
-- Or build via `Publish-Component.ps1 website localhost` then run interactively (the password variable is passed by name, so its value is not typed here):
+- To run `website:dev` with the name `website`, start the Docker build in the Visual Studio debugger.
+  If the container continues to run after the debugger stops, stop the container.
+- Or run [Start-WebsiteFrontendContainer.ps1](Start-WebsiteFrontendContainer.ps1).
+  It builds `yrn42website-prefix/website:latest` and runs the container as `yrn42website-prefix-example-website`.
+  The script mounts `~/.aspnet/https` for read access only.
+  If it cannot open the certificate, it stops before the build.
+  The [docker-run-dev.cmd](docker-run-dev.cmd) script does the same operations without this initial check.
+  Open `http://localhost:8000/` or `https://localhost:8001/`.
+
+  If `ASPNETCORE_Kestrel__Certificates__Default__Password` has no value, each launcher reads `~/.aspnet/https/aspnetapp.pfx.password` for this run.
+  Docker gets the variable name. The launcher does not show the password.
+  Each launcher starts the build in the directory of the launcher. If the build fails, the launcher stops.
+  If the container fails, the launcher returns an error to the shell.
+
+- Or build the image with `Publish-Component.ps1 website localhost`.
+  Then run the container interactively.
+  The command gives Docker only the name of the password variable.
   ```
   docker run --rm -it -p 8000:80 -p 8001:443 --name "test-website" \
     -e ASPNETCORE_URLS="https://+;http://+" -e ASPNETCORE_HTTPS_PORT=8001 \
@@ -218,6 +222,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.14
+Last review: 2026.12.18
 
 Back to [Website example](../../../README.md) - [yuruna-project](../../../../../README.md) - [Yuruna](https://yuruna.com)

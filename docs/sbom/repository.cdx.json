@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:9f949f8e-7c20-535c-bd14-e46e44f6765b",
+  "serialNumber": "urn:uuid:06772428-4d73-5f54-bdf7-1dc9dc919218",
   "version": 1,
   "metadata": {
     "component": {
@@ -11,14 +11,14 @@
       "properties": [
         {
           "name": "yuruna:source-inputs-sha256",
-          "value": "8fdf053dd868e600d790fde5324c02f05291031b9aee82e9cc2e8a719761d215"
+          "value": "ebf0b14c1bc3b0784c7f39be0da8c942f9954c254663f87817aa454efe45bf32"
         },
         {
           "name": "yuruna:inventory-kind",
           "value": "declared-source"
         }
       ],
-      "version": "2026.12.14"
+      "version": "2026.12.18"
     }
   },
   "components": [
@@ -154,7 +154,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"unresolved\", \"ecosystem\": \"git\", \"evidence\": [{\"detail\": \"Index snapshot and generated-file staging use the installed Git CLI\", \"line\": 39, \"path\": \"tools/Sync-Sbom.py\"}], \"notes\": [\"The repository does not pin the installed Git version.\"], \"scope\": \"build\"}"
+          "value": "{\"completeness\": \"unresolved\", \"ecosystem\": \"git\", \"evidence\": [{\"detail\": \"Index snapshot and generated-file staging use the installed Git CLI\", \"line\": 42, \"path\": \"tools/Sync-Sbom.py\"}], \"notes\": [\"The repository does not pin the installed Git version.\"], \"scope\": \"build\"}"
         }
       ]
     },
@@ -165,7 +165,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}], \"notes\": [\"Helm coverage at line 67: chart expression is not a literal package identity.\"], \"scope\": \"runtime\"}"
+          "value": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}], \"notes\": [\"Helm coverage at line 66: chart expression is not a literal package identity.\"], \"scope\": \"runtime\"}"
         }
       ]
     },
@@ -220,7 +220,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"unresolved\", \"ecosystem\": \"helm\", \"evidence\": [{\"detail\": \"External Helm chart declaration\", \"line\": 57, \"path\": \"example/website/config/aws/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 61, \"path\": \"example/website/config/localhost/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 64, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 65, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 50, \"path\": \"example/website/config/aws/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 51, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 59, \"path\": \"example/website/config/localhost/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 63, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}], \"notes\": [\"Chart archives, transitive chart dependencies, and rendered container images were not resolved.\", \"Declared chart reference: ingress-nginx/ingress-nginx.\", \"Helm repository/source URL: https://kubernetes.github.io/ingress-nginx.\", \"No chart version was declared; repository state selects the version at deployment time.\", \"Version range or expression is retained as declared; no runtime value was inferred.\"], \"scope\": \"runtime\", \"versionConstraint\": \"${env:ingressChartVersion}\"}"
+          "value": "{\"completeness\": \"unresolved\", \"ecosystem\": \"helm\", \"evidence\": [{\"detail\": \"External Helm chart declaration\", \"line\": 57, \"path\": \"example/website/config/aws/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 61, \"path\": \"example/website/config/localhost/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 64, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 64, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 50, \"path\": \"example/website/config/aws/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 51, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 59, \"path\": \"example/website/config/localhost/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 62, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}], \"notes\": [\"Chart archives, transitive chart dependencies, and rendered container images were not resolved.\", \"Declared chart reference: ingress-nginx/ingress-nginx.\", \"Helm repository/source URL: https://kubernetes.github.io/ingress-nginx.\", \"No chart version was declared; repository state selects the version at deployment time.\", \"Version range or expression is retained as declared; no runtime value was inferred.\"], \"scope\": \"runtime\", \"versionConstraint\": \"${env:ingressChartVersion}\"}"
         }
       ]
     },

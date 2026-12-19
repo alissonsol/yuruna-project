@@ -6,24 +6,24 @@
     <value>2.0</value>
   </resheader>
   <data xml:space="preserve" name="InvalidDecision">
-    <value>A resposta do modelo contém uma decisão de SQL ou recusa inválida.</value>
-    <comment>Machine translation; pending linguistic review; sourceHash=f2b13142f1fa2f314c3da650cf165c3f6668c4bf6ff2a02e64ecd551d230ad61</comment>
+    <value>A resposta do modelo contém uma decisão inválida entre gerar SQL e recusar a solicitação.</value>
+    <comment>Machine translation; pending linguistic review; sourceHash=210563dff7c3ec77f781e4030dba3a94e45aa388ad5deff4252655436e1d9ba8</comment>
   </data>
   <data xml:space="preserve" name="RetryDeadline">
-    <value>O prazo total de tentativas da API do modelo foi excedido após {0} tentativa(s) em {1} ms (último erro: {2}; dependência: {3}).</value>
-    <comment>Machine translation; pending linguistic review; sourceHash=117e9e0456652c94edf37d9986e48a1ca00f6356ca90521899a82017cbebf6eb</comment>
+    <value>O prazo para novas tentativas na API do modelo ({3}) expirou. O cliente iniciou {0} solicitações em {1} ms. O último erro foi {2}.</value>
+    <comment>Machine translation; pending linguistic review; sourceHash=8a02f611b02d3b80ed9b33ebc72decd29502390768ac81b6777652c04c684a30</comment>
   </data>
   <data xml:space="preserve" name="ApiError">
     <value>Erro HTTP {0} na API do modelo ({1}).</value>
     <comment>Machine translation; pending linguistic review; sourceHash=34ee6d4daf8af91c4a8f2dfea3adc81c81170ac20d4df341d6cf23d9fb3cdbce</comment>
   </data>
   <data xml:space="preserve" name="RateLimitExceeded">
-    <value>Limite de requisições excedido na API do modelo (HTTP {0}, {1}).</value>
-    <comment>Machine translation; pending linguistic review; sourceHash=c8ad1525e362213c4f75c47d66a1ca3f7dec9b54ebc5be3679826304b779f9d6</comment>
+    <value>A API do modelo retornou HTTP {0} ({1}) devido ao excesso de solicitações (rate-limit).</value>
+    <comment>Machine translation; pending linguistic review; sourceHash=de76bf43e8b91f81729f82679941d9f297438410dfbddc1ed48ebca89fd65f3b</comment>
   </data>
   <data xml:space="preserve" name="ParseError">
-    <value>Não foi possível interpretar a resposta do modelo: {0}</value>
-    <comment>Machine translation; pending linguistic review; sourceHash=c8e68a394699fc249a4f5d8f4dbc08ee129da0ae00740c2af3a9869bfd8bee00</comment>
+    <value>O cliente não conseguiu interpretar a resposta do modelo ({0}).</value>
+    <comment>Machine translation; pending linguistic review; sourceHash=9482253f20392d271ee55eeef4ac51a304116feaecb22b8069de54ae65f67408</comment>
   </data>
   <data xml:space="preserve" name="PlanMissing">
     <value>A resposta de EXPLAIN não contém um plano.</value>

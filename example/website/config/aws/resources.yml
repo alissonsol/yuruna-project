@@ -20,8 +20,8 @@ globalVariables:
   nodeType:              "m5.large"
   nodeCount:             3
 
-# Define every required Terraform variable globally or in the resource;
-# a missing value leaves provisioning waiting for interactive input.
+# Set each necessary Terraform variable in globalVariables or in the resource.
+# If a value is missing, Terraform waits for input.
 # --- REGION: resources
 resources:
 - name:                  "componentsRegistry"

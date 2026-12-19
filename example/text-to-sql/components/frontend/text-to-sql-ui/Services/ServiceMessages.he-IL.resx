@@ -6,24 +6,24 @@
     <value>2.0</value>
   </resheader>
   <data xml:space="preserve" name="InvalidDecision">
-    <value>תגובת המודל כוללת החלטת SQL או סירוב לא תקינים.</value>
-    <comment>Machine translation; pending linguistic review; sourceHash=f2b13142f1fa2f314c3da650cf165c3f6668c4bf6ff2a02e64ecd551d230ad61</comment>
+    <value>תגובת המודל כוללת החלטה לא תקינה לגבי הפקת SQL או סירוב.</value>
+    <comment>Machine translation; pending linguistic review; sourceHash=210563dff7c3ec77f781e4030dba3a94e45aa388ad5deff4252655436e1d9ba8</comment>
   </data>
   <data xml:space="preserve" name="RetryDeadline">
-    <value>חלף הזמן הכולל לניסיונות החוזרים מול API המודל לאחר {0} ניסיונות תוך {1} אלפיות שנייה (שגיאה אחרונה: {2}; תלות: {3}).</value>
-    <comment>Machine translation; pending linguistic review; sourceHash=117e9e0456652c94edf37d9986e48a1ca00f6356ca90521899a82017cbebf6eb</comment>
+    <value>תם הזמן לניסיונות חוזרים בממשק ה-API של המודל (⁦{3}⁩). מספר הבקשות שהלקוח יזם בתוך ⁦{1}⁩ אלפיות שנייה היה ⁦{0}⁩. השגיאה האחרונה הייתה ⁦{2}⁩.</value>
+    <comment>Machine translation; pending linguistic review; sourceHash=8a02f611b02d3b80ed9b33ebc72decd29502390768ac81b6777652c04c684a30</comment>
   </data>
   <data xml:space="preserve" name="ApiError">
     <value>שגיאת HTTP {0} בממשק ה-API של המודל ({1}).</value>
     <comment>Machine translation; pending linguistic review; sourceHash=34ee6d4daf8af91c4a8f2dfea3adc81c81170ac20d4df341d6cf23d9fb3cdbce</comment>
   </data>
   <data xml:space="preserve" name="RateLimitExceeded">
-    <value>חריגה ממגבלת קצב הבקשות בממשק ה-API של המודל (HTTP {0}, {1}).</value>
-    <comment>Machine translation; pending linguistic review; sourceHash=c8ad1525e362213c4f75c47d66a1ca3f7dec9b54ebc5be3679826304b779f9d6</comment>
+    <value>ממשק ה-API של המודל החזיר ⁦HTTP {0}⁩ (⁦{1}⁩) עקב קצב בקשות גבוה מדי (⁦rate-limit⁩).</value>
+    <comment>Machine translation; pending linguistic review; sourceHash=de76bf43e8b91f81729f82679941d9f297438410dfbddc1ed48ebca89fd65f3b</comment>
   </data>
   <data xml:space="preserve" name="ParseError">
-    <value>לא ניתן לפענח את תגובת המודל: {0}</value>
-    <comment>Machine translation; pending linguistic review; sourceHash=c8e68a394699fc249a4f5d8f4dbc08ee129da0ae00740c2af3a9869bfd8bee00</comment>
+    <value>הלקוח לא הצליח לפענח את תגובת המודל (⁦{0}⁩).</value>
+    <comment>Machine translation; pending linguistic review; sourceHash=9482253f20392d271ee55eeef4ac51a304116feaecb22b8069de54ae65f67408</comment>
   </data>
   <data xml:space="preserve" name="PlanMissing">
     <value>תגובת EXPLAIN אינה מכילה תוכנית.</value>

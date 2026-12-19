@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.14
+.VERSION 2026.12.18
 .GUID 4225b001-c90f-4210-ba9a-b5d1da7ee415
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -250,8 +250,8 @@ try {
     # --- REGION: Verify certificate Secret helper
     & $module {
         param($fixture)
-        # The seed fixtures above shadow the automatic exit code with a module-scope variable;
-        # the Secret function must read the real one.
+        # The fixtures set a variable in the module that hides the automatic exit code.
+        # The function for the Secret must read the automatic code.
         Remove-Variable -Name LASTEXITCODE -Scope Script -ErrorAction SilentlyContinue
         $script:Calls = [Collections.Generic.List[string]]::new()
         $script:Stdin = $null
@@ -440,7 +440,7 @@ try {
         $wrongPassword = New-ExamplePassword
         $bothPasswords = @($guestPassword, $wrongPassword)
         $pfxContent = [Security.Cryptography.X509Certificates.X509ContentType]::Pfx
-        # [NullString]::Value removes the variable; $null would leave it defined and empty.
+        # [NullString]::Value removes the variable. With $null, the variable stays empty.
         $unset = [NullString]::Value
         $noPassword = 'No password was supplied'
         [IO.File]::WriteAllBytes($guestPfx, $source.Export($pfxContent, $guestPassword))
@@ -635,7 +635,7 @@ exit 0
     function Invoke-DeveloperScript {
         param([string]$Path, $VariableValue)
         foreach ($log in $devEnvLog, $devCallLog) { if (Test-Path -LiteralPath $log) { Remove-Item -LiteralPath $log -Force } }
-        # Only [NullString]::Value removes a variable; $null would leave it defined and empty.
+        # [NullString]::Value removes the variable. With $null, the variable stays empty.
         $applied = if ($null -eq $VariableValue) { [NullString]::Value } else { [string]$VariableValue }
         [Environment]::SetEnvironmentVariable($passwordName, $applied)
         if ($Path.EndsWith('.cmd')) {
@@ -832,7 +832,7 @@ exit 0
     }
 } finally {
     # --- REGION: Restore environment
-    # Only a null string removes a variable; $null would leave it defined and empty.
+    # [NullString]::Value removes the variable. With $null, the variable stays empty.
     foreach ($name in $ambient.Keys) { [Environment]::SetEnvironmentVariable($name, $(if ($null -eq $ambient[$name]) { [NullString]::Value } else { $ambient[$name] })) }
     Remove-Module $module -ErrorAction SilentlyContinue
     $resolved = [IO.Path]::GetFullPath($fixture)

@@ -17,10 +17,9 @@ internal sealed record LlmHttpResult(string Body, string Dependency, string? Hos
 
 internal static class LlmHttpRetry
 {
-    // dependency is a logical service name chosen by the caller; it, and a host
-    // derived from the URL without credentials or query, are what logs and errors
-    // may name. A caller's own cancellation propagates as OperationCanceledException;
-    // only the retry budget running out becomes an LlmClientException.
+    // The caller gives the service name. Logs and errors can include this name and the host.
+    // They must not include credentials or the URL query. A cancellation by the caller causes OperationCanceledException.
+    // If the retry budget expires, the client throws LlmClientException.
     internal static async Task<LlmHttpResult> PostAsync(HttpClient http, string url, string json,
         TimeSpan budget, bool retryRateLimit, CancellationToken ct,
         string dependency = "llm", ILogger? log = null)
@@ -31,8 +30,8 @@ internal static class LlmHttpRetry
         deadline.CancelAfter(budget);
         var token = deadline.Token;
         var attempt = 0;
-        // What the loop has learned. The last error the service or the network reported is
-        // kept when the budget then cuts off one more request: it is the more useful fact.
+        // If the retry budget expires during a request, keep the last service or network error.
+        // This error can identify the cause of the failure.
         LlmFailureKind? lastKind = null;
         int? lastStatus = null;
         Exception? lastError = null;
@@ -71,7 +70,7 @@ internal static class LlmHttpRetry
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
                 catch (HttpRequestException ex) { Record(LlmFailureKind.Transport, ex); }
                 catch (IOException ex) { Record(LlmFailureKind.Transport, ex); }
-                catch (OperationCanceledException ex) { Record(LlmFailureKind.Timeout, ex); } // Per-request timeout; total budget still applies.
+                catch (OperationCanceledException ex) { Record(LlmFailureKind.Timeout, ex); } // The timeout for one request does not reset the retry budget.
                 var delayMs = Math.Min(8000, 250 * (1 << Math.Min(attempt - 1, 5))) + Random.Shared.Next(250);
                 log?.LogWarning(
                     "{Dependency} attempt {Attempt} failed ({LastError}: {Error}); retrying in {DelayMs} ms ({ElapsedMs} of {BudgetMs} ms used).",

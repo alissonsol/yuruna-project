@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../../yuruna/test/schemas/sequence.schema.yml
+# yaml-language-server: $schema=../../../../yuruna/framework/runner/schemas/sequence.schema.yml
 
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
@@ -6,17 +6,17 @@
 sequenceGuid: 426ca572-7dda-4e43-be71-93462c7ef6e7
 sequenceRevision: 4
 
-description: "Ubuntu Server 24.04: log in, install Kubernetes and prepare to deploy Yuruna Text-to-SQL."
+description: "The test logs in to Ubuntu Server 24.04. It installs Kubernetes for the deployment of Yuruna Text-to-SQL."
 descriptionLocalized:
-  pt-BR: "Ubuntu Server 24.04: entrar, instalar o Kubernetes e preparar a implantação do Yuruna Text-to-SQL."
-  zh-CN: "Ubuntu Server 24.04：登录，安装 Kubernetes 并准备部署 Yuruna Text-to-SQL。"
-  he-IL: "Ubuntu Server ⁦24.04⁩: התחברו, התקינו את Kubernetes והתכוננו לפריסת Yuruna Text-to-SQL."
+  pt-BR: "O teste faz login no Ubuntu Server 24.04. Ele instala o Kubernetes para a implantação do Yuruna Text-to-SQL."
+  zh-CN: "测试登录 Ubuntu Server 24.04，并安装 Kubernetes，为部署 Yuruna Text-to-SQL 做准备。"
+  he-IL: "הבדיקה נכנסת למערכת ⁦Ubuntu Server 24.04⁩ ומתקינה את ⁦Kubernetes⁩ לקראת פריסת ⁦Yuruna Text-to-SQL⁩."
 keystrokeMechanism: gui
 
 # --- REGION: guestPrerequisites
 guestPrerequisites:
   ubuntu.server.24:
-    # Docker builds the application, so the guest can skip the Code workload.
+    # Docker builds the application. The Code workload is not necessary.
     # See https://yuruna.link/4286c679-0008
     - start.guest.ubuntu.server.24
 variables:
@@ -27,13 +27,13 @@ variables:
 component:
   - action: retry
     maxAttempts: 2
-    description: "Login + retry"
+    description: "Log in. If necessary, try again."
     descriptionLocalized:
-      pt-BR: "Login + tentar novamente"
-      zh-CN: "登录并重试"
-      he-IL: "התחברות + ניסיון חוזר"
+      pt-BR: "Faça login. Se necessário, tente novamente."
+      zh-CN: "登录。必要时重试。"
+      he-IL: "היכנסו למערכת. אם צריך, נסו שוב."
     steps:
-      # start.guest reboots at the end; prime the console before logging in.
+      # The start sequence restarts the guest. Prepare the console before login.
       - snippet: firstLoginPrime
 
       - action: passwdPrompt
@@ -51,7 +51,7 @@ component:
         text: "${ext:authentication.GetPassword(${username})}"
         description: "OCR: Password:"
         descriptionLocalized:
-          pt-BR: "OCR: Senha:"
+          pt-BR: "OCR: Password:"
           zh-CN: "光学字符识别：Password:"
           he-IL: "זיהוי תווים אופטי: Password:"
 
@@ -70,7 +70,7 @@ component:
 # --- REGION: workload
 workload:
   - action: fetchAndExecute
-    text: "/usr/local/lib/yuruna/fetch-and-execute.sh guest/ubuntu.server.24/ubuntu.server.24.k8s.sh"
+    text: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/ubuntu.server.24/ubuntu.server.24.k8s.sh"
     description: "ubuntu.server.24.k8s.sh"
     descriptionLocalized:
       pt-BR: "ubuntu.server.24.k8s.sh"
@@ -79,15 +79,15 @@ workload:
     waitPattern: "FETCHED AND EXECUTED:"
     timeoutSeconds: 3000
 
-  # Show the node table to OCR only after every node is ready.
+  # For OCR, show the table only when all nodes have the Ready condition.
   # See https://yuruna.link/42e220c4-0011
   - action: typeTextAndPressEnter
     text: "kubectl wait --for=condition=Ready nodes --all --timeout=300s && clear && kubectl get nodes"
-    description: "Check node status"
+    description: "Wait for the Ready condition on all nodes. Then show the status of each node."
     descriptionLocalized:
-      pt-BR: "Verificar o estado do nó"
-      zh-CN: "检查节点状态"
-      he-IL: "בדקו את מצב הצומת"
+      pt-BR: "Aguarde até que todos os nós estejam no estado Ready. Em seguida, mostre o estado de cada nó."
+      zh-CN: "等待所有节点进入 Ready 状态。然后显示各节点的状态。"
+      he-IL: "המתינו עד שכל הצמתים יהיו במצב ⁦Ready⁩. לאחר מכן הציגו את המצב של כל צומת."
 
   - action: waitForText
     pattern: "control-plane"
@@ -100,16 +100,16 @@ workload:
 
   - action: typeTextAndPressEnter
     text: "clear; newgrp docker"
-    description: "Activate docker group"
+    description: "Start a shell with the docker group."
     descriptionLocalized:
-      pt-BR: "Ativar grupo de docker"
-      zh-CN: "激活docker组"
-      he-IL: "הפעילו את קבוצת docker"
+      pt-BR: "Inicie um shell com o grupo docker."
+      zh-CN: "使用 docker 组启动 shell。"
+      he-IL: "הפעילו מעטפת עם הקבוצה ⁦docker⁩."
 
   - action: saveDiskSnapshot
     id: "k8s.text-to-sql"
-    description: "Save the Kubernetes baseline snapshot before installing PostgreSQL 18"
+    description: "Before you install PostgreSQL 18, save the Kubernetes baseline snapshot."
     descriptionLocalized:
-      pt-BR: "Salvar o instantâneo de referência do Kubernetes antes de instalar o PostgreSQL 18"
-      zh-CN: "安装 PostgreSQL 18 前保存 Kubernetes 基线快照"
-      he-IL: "שמרו את תמונת המצב הבסיסית של Kubernetes לפני התקנת PostgreSQL 18"
+      pt-BR: "Antes de instalar o PostgreSQL 18, salve o snapshot de referência do Kubernetes."
+      zh-CN: "安装 PostgreSQL 18 前，保存 Kubernetes 基准快照。"
+      he-IL: "לפני התקנת ⁦PostgreSQL 18⁩, שמרו את תמונת הבסיס של ⁦Kubernetes⁩."

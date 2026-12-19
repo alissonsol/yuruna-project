@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 2026.12.14
+# Version: 2026.12.18
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 4249dfed-2f1f-40bf-b2f9-d7c3cdd04860
@@ -23,7 +23,7 @@ fi
 
 # --- REGION: Configuration
 # See https://yuruna.link/4286c679-0008
-SCHEMA_SQL="$REAL_HOME/yuruna/project/example/text-to-sql/db/schema.sql"
+SCHEMA_SQL="$REAL_HOME/yuruna/data/work/project/example/text-to-sql/db/schema.sql"
 DBNAME="yuruna_demo"
 APP_ROLE="yuruna_agent_ro"
 # Owner-only copy of the role's password, read by Set-DatabaseSecret.ps1 when the
@@ -58,7 +58,7 @@ set_app_role_password() {
     echo "ERROR: openssl did not return 24 random bytes as 48 hex characters." >&2
     exit 1
   fi
-  # Suppress statement logging before sending the password; redact psql errors.
+  # The script stops SQL logs for the password change. It removes the password from psql errors.
   # See https://yuruna.link/4286c679-0008
   if ! err=$(printf "SET log_statement = 'none';\nSET log_min_duration_statement = -1;\nSET log_min_error_statement = 'panic';\nALTER ROLE %s LOGIN PASSWORD '%s';\n" "$APP_ROLE" "$pw" \
       | sudo -u postgres psql -v ON_ERROR_STOP=1 -d "$DBNAME" -f - 2>&1 >/dev/null); then
@@ -66,7 +66,7 @@ set_app_role_password() {
     printf '%s\n' "${err//"$pw"/<redacted>}" >&2
     exit 1
   fi
-  # Tighten existing paths too; the harness user must own the password copy.
+  # The test user must be the owner of the password file. The permissions also apply to existing paths.
   # See https://yuruna.link/4286c679-0008
   (
     umask 077
@@ -82,10 +82,9 @@ set_app_role_password() {
 }
 
 # --- REGION: app_role_tcp_login
-# Authenticates over TCP as the read-only agent role with the copy the
-# workload step will read, so a stale or unreadable copy fails here instead
-# of inside the pod. -w keeps psql from prompting on the console when the
-# password turns out empty.
+# This TCP login uses the password file for the read-only role.
+# If the password is incorrect or the test cannot read the file, the test fails before deployment.
+# The -w option prevents a password prompt if the password is empty.
 app_role_tcp_login() {
   local host="$1" pw='' ok=false
   xtrace_off
@@ -102,7 +101,7 @@ app_role_tcp_login() {
 # --- REGION: Validate schema source
 if [ ! -r "$SCHEMA_SQL" ]; then
   echo "ERROR: schema not found at $SCHEMA_SQL" >&2
-  echo "       The project repo must be synced to the guest (~/yuruna/project)." >&2
+  echo "       The project repo must be synced to the guest (~/yuruna/data/work/project)." >&2
   exit 1
 fi
 
@@ -141,8 +140,8 @@ fi
 # --- REGION: Wait for readiness
 echo ""
 echo -e "\e[1;36m==== ensure PostgreSQL is accepting connections ====\e[0m"
-# restart to pick up the conf/hba edits; the meta-wrapper does not reliably
-# bring the per-cluster instance up, so drive pg_ctlcluster directly.
+# The restart applies the configuration changes. With the wrapper, the cluster can stay offline.
+# The script uses pg_ctlcluster to restart the cluster directly.
 sudo pg_ctlcluster 18 main restart 2>/dev/null \
   || sudo pg_ctlcluster 18 main start 2>/dev/null || true
 pg_ready=false
@@ -169,8 +168,8 @@ if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='${DBNA
 else
   echo "  database $DBNAME already present"
 fi
-# The postgres OS user cannot read files under the harness user's 0750 home, so
-# feed the SQL over STDIN; the harness user opens the input file.
+# The postgres account cannot read files in the home directory of the test user (0750).
+# The test user opens the SQL file and sends the data to psql on standard input.
 sudo -u postgres psql -v ON_ERROR_STOP=1 -d "$DBNAME" -f - < "$SCHEMA_SQL" >/dev/null
 sudo -u postgres psql -v ON_ERROR_STOP=1 -d "$DBNAME" -f - \
   < "$(dirname "$SCHEMA_SQL")/test-agent-permissions.sql" >/dev/null
@@ -190,8 +189,8 @@ if [ "${rows:-0}" -lt 1 ]; then
   echo "ERROR: schema/seed did not load (customer table empty)." >&2
   exit 1
 fi
-# Probe the pod's node-IP path; a failed login stops the step, because the page
-# would still answer 200 while every query in the pod failed.
+# The page can give HTTP 200 while all queries fail.
+# A login failure at the IP address of the node must stop the test.
 # See https://yuruna.link/4286c679-0008
 NODE_IP=$(ip -4 route get 1.1.1.1 2>/dev/null \
   | awk '{for(i=1;i<=NF;i++) if($i=="src"){print $(i+1); exit}}')

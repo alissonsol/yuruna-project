@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../../yuruna/test/schemas/orchestration-sequence.schema.yml
+# yaml-language-server: $schema=../../../../yuruna/framework/runner/schemas/orchestration-sequence.schema.yml
 
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
@@ -13,8 +13,8 @@ descriptionLocalized:
 steps:
   - action: InvokeTestSequence
     sequence: workload.guest.ubuntu.server.24.k8s.website.warm.ssh
-    description: "Restore or build Kubernetes, then deploy and verify the website"
+    description: "Restore or install Kubernetes. Then deploy the website. Do a test of the website."
     descriptionLocalized:
-      pt-BR: "Restaurar ou construir o Kubernetes, depois implantar e verificar o site"
-      zh-CN: "还原或构建Kubernetes，然后部署并验证网站"
-      he-IL: "שחזרו או בנו Kubernetes, ואז פרסו את אתר האינטרנט ובדקו את תקינותו"
+      pt-BR: "Restaure ou instale o Kubernetes. Em seguida, implante o site e faça um teste."
+      zh-CN: "还原或安装 Kubernetes。然后部署并测试网站。"
+      he-IL: "שחזרו או התקינו את ⁦Kubernetes⁩. לאחר מכן פרסו את האתר ובדקו אותו."

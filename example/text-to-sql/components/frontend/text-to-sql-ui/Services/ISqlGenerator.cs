@@ -1,8 +1,8 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 429a070d-fc5a-4eb1-99e5-a4470c8110b5
-// Pluggable seam between the orchestrator and an LLM implementation; see
-// README service notes: https://yuruna.link/4286c679-0007
+// The orchestrator uses this interface to get SQL from a generator.
+// See https://yuruna.link/4286c679-0007
 
 namespace TextToSqlUi.Services;
 
@@ -15,7 +15,7 @@ public sealed record SqlDecision(
     bool Refused,
     string? Sql,
     string? RefusalReason,
-    string? PlanText        // the "thinking" we want to show in the UI
+    string? PlanText        // plan for the timeline
 )
 {
     public SqlDecision Validate()
@@ -27,24 +27,23 @@ public sealed record SqlDecision(
     }
 }
 
-// The last error a model call ended with. Parse means the service answered but
-// the answer could not be used; Canceled means the retry budget cut off a request
-// before the service said anything. A caller's own cancellation is never a failure
-// kind: it propagates as OperationCanceledException.
+// Parse identifies a response that the client cannot use.
+// If the retry budget expires before a response, the client reports Canceled.
+// If the caller cancels a request, the client throws OperationCanceledException.
 public enum LlmFailureKind { Timeout, Transport, HttpStatus, RateLimitExceeded, Canceled, Parse }
 
-// Why a model call failed, kept as data so a log line, the run timeline and
-// telemetry report the same facts without parsing a message.
+// The log, timeline, and telemetry use the same failure data.
+// They do not have to parse the message.
 public sealed record LlmFailure(
     string Dependency,           // logical service name, for example "anthropic"
-    string? Host,                // host[:port] only; a URL's credentials, path and query never get here
+    string? Host,                // host[:port] only, without credentials, path, or query
     LlmFailureKind LastErrorKind,
     int Attempts,                // requests started, including one the budget cut off
     TimeSpan Elapsed,
-    int? LastStatusCode,         // HTTP status of the last response the service sent, if any
-    bool BudgetExpired)          // the retry budget ran out; false when the call failed outright
+    int? LastStatusCode,         // HTTP status of the last response, or null for no response
+    bool BudgetExpired)          // false if the call failed before the retry budget expired
 {
-    // A short token, not localized (like a status code), for messages and log lines.
+    // Messages and logs use the same token in all locales. HTTP 429 from a model service gives rate-limit.
     public string LastErrorText
     {
         get
@@ -63,12 +62,10 @@ public sealed record LlmFailure(
     }
 }
 
-// Thrown by ClaudeLlmClient for transport / HTTP / parse failures -- as opposed
-// to a legitimate model refusal, which is returned as a SqlDecision. Lets the
-// orchestrator render an error step + run error, and enables retry/monitoring,
-// instead of mislabeling infrastructure trouble as the model declining.
-// Failure is set when a model call was attempted; InnerException is the last
-// error that call observed.
+// The client returns a SqlDecision for a model refusal.
+// It throws an exception for a transport, HTTP, or parse error.
+// The orchestrator records the failed step and the run error for monitoring.
+// After a model request, Failure gives the data and InnerException gives the last error.
 public sealed class LlmClientException : Exception
 {
     public LlmClientException(string message) : base(message) { }

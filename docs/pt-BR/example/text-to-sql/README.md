@@ -4,11 +4,8 @@
 
 # Yuruna Text-to-SQL
 
-> **Status: versão inicial.** Roda localmente contra o PostgreSQL e
-> implanta pelo modelo completo de três fases do Yuruna (`Deploy-Resource` /
-> `Publish-Component` / `Deploy-Workload`); veja
-> [Integração com o Yuruna](#integração-com-o-yuruna) abaixo. O Claude
-> é ativado quando `ANTHROPIC_API_KEY` não está vazia e `USE_LOCAL_MODEL` está vazia ou não foi definida.
+> **Versão inicial.** Execute a aplicação localmente com PostgreSQL ou implante-a em 3 fases.
+> Consulte [Integração com o Yuruna](#integração-com-o-yuruna) para ver `Deploy-Resource`, `Publish-Component` e `Deploy-Workload`.
 
 A aplicação web de text-to-SQL permite apenas consultas e usa ASP.NET Core
 (.NET 10) Razor Pages e PostgreSQL. A linha do tempo do agente mostra as
@@ -60,11 +57,12 @@ linha inteira de clientes. Colunas futuras não recebem acesso automático.
 A aplicação .NET deve se conectar com esse papel, nunca como proprietária do
 banco de dados.
 
-O papel é criado sem senha, portanto nenhum arquivo do repositório contém uma
-credencial. Um papel com permissão de login e sem senha não consegue se autenticar
-por `scram-sha-256` nem por `md5` (uma regra `trust` no `pg_hba.conf` ainda o
-admitiria, então mantenha uma regra assim longe desse papel). Defina uma senha
-antes de a aplicação se conectar; o prompt a mantém fora do histórico do shell:
+O esquema cria o papel sem senha. O repositório não contém credenciais.
+Um papel sem senha não pode usar `scram-sha-256` nem `md5` para autenticação.
+Não aplique regras `trust` em `pg_hba.conf` a esse papel. Uma regra `trust` permite a conexão sem senha.
+
+Antes que a aplicação se conecte, defina uma senha no prompt.
+Assim, a senha não fica no histórico do shell.
 
 ```powershell
 psql -h localhost -U postgres -d yuruna_demo -c "\password yuruna_agent_ro"
@@ -101,7 +99,13 @@ mensagem que cita as três:
    senha entre aspas quando necessário, quaisquer que sejam os caracteres dela.
 
 ```powershell
-$env:TEXT2SQL_PG_PASSWORD = Read-Host -MaskInput "yuruna_agent_ro password"
+$passwordLabel = switch -Wildcard ($PSUICulture) {
+    'pt*' { 'Senha' }
+    'zh*' { '密码' }
+    'he*' { 'סיסמה' }
+    default { 'Password' }
+}
+$env:TEXT2SQL_PG_PASSWORD = Read-Host -MaskInput "yuruna_agent_ro`n$passwordLabel"
 dotnet run
 ```
 
@@ -149,109 +153,101 @@ e falha. Um erro HTTP da API do modelo ou a superação do limite de requisiçõ
 
 ### Notas dos serviços
 
-Notas de design por serviço, referenciadas a partir dos comentários no
-topo dos arquivos (`https://yuruna.link/4286c679-0007`).
+Os comentários de cada serviço remetem a estas descrições (`https://yuruna.link/4286c679-0007`).
 
-**`Program.cs`** -- host mínimo de Razor Pages. Três coisas são
-conectadas: Razor Pages para a interface de chat, um `DataSource` do
-Npgsql para a conexão somente leitura com o PostgreSQL e os serviços do
-agente (SchemaCatalog -> SqlValidator -> AgentOrchestrator). O
-orquestrador usa por padrão o cliente baseado em regras.
-Uma `USE_LOCAL_MODEL` não vazia seleciona o Ollama; caso contrário, uma
-`ANTHROPIC_API_KEY` não vazia seleciona o Claude pela mesma interface `ISqlGenerator`.
-`Services/PostgresConnectionString.cs` escolhe a string de conexão (veja
-[Executar a aplicação .NET](#2--executar-a-aplicação-net)) e interrompe a
-inicialização em vez de recorrer a uma senha embutida.
+**`Program.cs`** conecta a interface Razor Pages, o `DataSource` do Npgsql para acesso somente leitura ao PostgreSQL
+e os serviços do agente (`SchemaCatalog`, `SqlValidator` e `AgentOrchestrator`).
+Se `USE_LOCAL_MODEL` tiver um valor, o orquestrador usará o Ollama.
+Se apenas `ANTHROPIC_API_KEY` tiver um valor, o orquestrador usará o Claude.
+O cliente padrão usa regras locais.
 
-**`Services/ISqlGenerator.cs`** -- o contrato da interface: `GenerateSqlAsync`
-recebe a pergunta mais a fatia de esquema expandida por FK e retorna ou
-uma string SQL ou uma recusa com um motivo. Existem três implementações
-para que o exemplo rode de forma reproduzível com ou sem uma dependência
-de LLM: `RuleBasedSqlGenerator` (determinístico, offline, sem chave de API),
-`ClaudeLlmClient` (Messages API da Anthropic com uso de ferramentas) e
-`OllamaLlmClient` (servidor Ollama local, ativado por `USE_LOCAL_MODEL`).
+**`Services/PostgresConnectionString.cs`** seleciona a string de conexão
+(veja [Executar a aplicação .NET](#2--executar-a-aplicação-net)).
+A aplicação não tem senha padrão. Sem as configurações de conexão, a inicialização falha.
 
-**`Services/RuleBasedSqlGenerator.cs`** é o gerador de SQL offline baseado em regras para
-geração de SQL. Cobre a taxa de churn por categoria do plano
-na EMEA ou por canal de origem dos clientes, MRR e ARR por tier, assinaturas
-ativas por região, novas adesões mensais, principais clientes por valor de
-fatura e listagens de tabelas. Cada correspondência retorna o SQL e um plano
-para a interface. Em caso de recusa, retorna o motivo.
+**`Services/ISqlGenerator.cs`** define a interface de 3 geradores.
+O método `GenerateSqlAsync` recebe uma pergunta e um recorte do esquema.
+O recorte inclui as tabelas referenciadas pelas chaves estrangeiras (FKs).
+O método retorna SQL ou uma recusa com justificativa.
 
-**`Services/SchemaCatalog.cs`** recupera o esquema.
-Na primeira solicitação em tempo de execução, inspeciona `pg_class`,
-`information_schema` e `pg_constraint` para montar em memória comentários das
-tabelas, metadados por coluna (nome, tipo, aceita nulo) e arestas de chaves
-estrangeiras de saída. Não coleta valores de amostra nem grava um arquivo paralelo.
-`GetRelevantSchemaAsync(question, k)` pontua os tokens da pergunta em relação aos
-nomes de tabelas, nomes de colunas e comentários, atribuindo maior peso às
-correspondências exatas com nomes de tabelas e colunas. Seleciona até `k` tabelas
-correspondentes (padrão 6); quando nenhuma tem pontuação positiva, parte de
-`customer`, `subscription`, `plan_tier` e `churn_event`. Acrescenta os vizinhos
-diretos ligados pelas FKs de saída e formata a fatia de esquema sem limite de
-tamanho em bytes. Um sistema em produção usaria um índice vetorial de verdade
-(pgvector ou um armazenamento hospedado); mantê-lo determinístico
-mantém o exemplo offline e reproduzível. Carregamentos bem-sucedidos do catálogo
-são compartilhados e armazenados em cache; uma falha permite nova tentativa na
-próxima solicitação. Chamadores simultâneos compartilham um carregamento, e o
-cancelamento de um deles não invalida o cache compartilhado.
+**`Services/RuleBasedSqlGenerator.cs`** usa regras para gerar SQL offline sem uma chave de API.
+Retorna SQL e um plano para a interface ou o motivo de uma recusa.
+Aceita perguntas sobre os seguintes itens.
+
+- Taxa de cancelamento por nível de plano na região EMEA ou por canal de aquisição
+- MRR e ARR por nível
+- Assinaturas ativas por região
+- Novos cadastros por mês
+- Os 10 clientes com os maiores valores totais faturados
+- A lista de tabelas
+
+**`Services/SchemaCatalog.cs`** lê `pg_class`, `information_schema` e `pg_constraint` na primeira solicitação.
+Mantém em memória os comentários das tabelas, os nomes, tipos e a nulabilidade das colunas e as FKs de saída.
+Não coleta amostras de valores nem grava arquivos auxiliares.
+
+O método `GetRelevantSchemaAsync(question, k)` compara os tokens da pergunta com nomes e comentários.
+Uma correspondência exata com o nome de uma tabela ou coluna recebe uma pontuação maior.
+O método seleciona no máximo `k` tabelas. O padrão é 6.
+Se nenhuma pontuação for positiva, começa com `customer`, `subscription`, `plan_tier` e `churn_event`.
+Acrescenta as tabelas referenciadas pelas FKs de saída e formata o recorte sem limite de bytes.
+
+O exemplo usa as mesmas regras offline em cada solicitação.
+Um sistema de produção pode usar um índice vetorial como o pgvector ou um serviço hospedado.
+Para solicitações simultâneas, o serviço carrega os metadados do esquema do banco de dados uma única vez. Se o carregamento for bem-sucedido, o cache guardará o resultado.
+Se o carregamento falhar, a próxima solicitação tentará novamente. O cancelamento por um cliente não invalida o cache.
 
 **`Services/SqlValidator.cs`** implementa o validador de SQL.
-Sua política `SqlQueryPolicy`, sem dependências externas, exige: (1) exatamente
-uma instrução, que deve ser um SELECT (ou `WITH ... SELECT`) -- verbos DDL/DML
-são rejeitados; (2) nenhum ponto e vírgula no meio da consulta (instruções
-empilhadas); (3) nenhum comentário que possa ocultar um payload; (4) projeções
-explícitas sem dados pessoais identificáveis, rejeitando leituras com curinga
-ou de linhas inteiras; (5) um LIMIT no nível superior, acrescentado quando
-ausente ou limitado quando presente, sem mover o ORDER BY escrito pelo autor.
-A verificação de cardinalidade com EXPLAIN recusa o plano se qualquer nó
-ultrapassar o limite de linhas estimadas (`Agent:ExplainRefuseRows`).
-Ela percorre o plano JSON recursivamente, portanto um LIMIT externo não
-oculta uma entrada grande de varredura, ordenação ou junção. A estimativa
-mede linhas. Falhas de conexão, transação e formato do plano aparecem na
-linha do tempo do agente. O cancelamento do chamador continua sendo cancelamento.
-A política
-reconhece os tokens do texto SQL entre aspas, mas rejeita conservadoramente
-algumas expressões válidas; ela não é um parser completo do PostgreSQL.
-As permissões de coluna do papel do banco de dados controlam o acesso aos
-dados independentemente dessas verificações estáticas.
+Na validação estática, `SqlQueryPolicy` não usa dependências externas.
+Aceita uma única instrução `SELECT` ou `WITH ... SELECT`.
+
+- A política rejeita comandos DDL e DML que alteram dados ou o esquema.
+- Rejeita comentários e pontos e vírgulas entre instruções.
+- A consulta deve nomear as colunas. Essas colunas não podem conter informações pessoais. A política rejeita curingas e linhas inteiras.
+- Acrescenta um `LIMIT` no nível superior ou reduz o limite existente conforme necessário. Mantém o `ORDER BY` original.
+
+A verificação de cardinalidade com EXPLAIN compara a estimativa de linhas de cada nó do plano JSON com `Agent:ExplainRefuseRows`.
+Se a estimativa de um nó ultrapassar esse limite, o validador rejeitará o plano.
+Um `LIMIT` externo não oculta o tamanho de uma varredura, ordenação ou entrada de junção.
+A linha do tempo mostra erros em conexões, transações e planos.
+O cancelamento pelo chamador continua sendo um cancelamento.
+
+A política lê tokens SQL entre aspas. Pode rejeitar expressões válidas porque implementa apenas parte da sintaxe do PostgreSQL.
+O papel do banco de dados também controla o acesso às colunas independentemente da validação estática.
 
 **`Services/ClaudeLlmClient.cs`** usa a Messages API da Anthropic e ferramentas
 para geração estruturada de SQL. Retorna um `SqlDecision` com `Sql`,
 `PlanText` (notas de planejamento do modelo), `Refused` e `RefusalReason`.
 
-**`Services/OllamaLlmClient.cs`** -- `ISqlGenerator` local-first apoiado em
-um servidor Ollama (padrão `http://127.0.0.1:11434`) executando um modelo
-de código local (por exemplo, `qwen3-coder`); ativado por `USE_LOCAL_MODEL`.
-`OLLAMA_HOST` substitui o endpoint; não seleciona o cliente. A geração local
-mantém o esquema e as perguntas no dispositivo em vez de chamar uma API de
-terceiros. Espelha o contrato de
-saída estruturada do `ClaudeLlmClient`: um `Refused=true` interpretado é
-um `SqlDecision` normal, e todos os outros modos de falha lançam
-`LlmClientException`. Uma decisão aceita deve conter SQL não vazio; uma recusa
-exige um motivo e nenhum SQL. O orquestrador valida esse contrato também para
-implementações alternativas. Ambos os clientes HTTP compartilham um prazo total
-de novas tentativas (Claude: 90 segundos; Ollama: 240 segundos), incluindo a leitura
-do corpo e os intervalos entre tentativas, mantendo as respectivas políticas de
-status transitórios. As mensagens de cada tentativa são descartadas, e o
-encerramento do singleton descarta o cliente HTTP que ele criou.
-Uma chamada que falha nunca se reduz a um prazo: `LlmClientException.Failure`
-registra a dependência (`anthropic` ou `ollama`) e seu host, o tipo do último erro
-(tempo esgotado, transporte, status HTTP, limite de taxa, cancelada pelo orçamento
-ou interpretação) com o último status HTTP, o número de tentativas, o tempo
-decorrido e se o orçamento acabou, e a última exceção permanece como
-`InnerException`. Cada nova tentativa é registrada como aviso; o orquestrador
-registra a falha final uma vez e a mantém na execução como `AgentRun.Failure`. O
-cancelamento feito pelo próprio chamador nunca é convertido: ele se propaga como
-`OperationCanceledException`. Os nomes de host não incluem credenciais nem a query
-de uma URL configurada.
+**`Services/OllamaLlmClient.cs`** usa um servidor Ollama local e um modelo de programação como `qwen3-coder`.
+O endereço padrão é `http://127.0.0.1:11434`.
+A variável `USE_LOCAL_MODEL` seleciona esse cliente. A variável `OLLAMA_HOST` altera apenas o endereço.
+Com um modelo local, o esquema e as perguntas permanecem no dispositivo.
 
-Os novos diagnósticos de serviço usam recursos padrão do .NET em inglês, português
-brasileiro, chinês simplificado e hebraico. A localização da solicitação seleciona
-a cultura pelos provedores normais do ASP.NET Core, incluindo `Accept-Language`;
-idiomas não suportados usam inglês. Os comentários dos recursos traduzidos registram
-a origem automática e os hashes do texto-fonte. Os rótulos da interface
-estão em inglês.
+O orquestrador examina cada `SqlDecision` de qualquer implementação de `ISqlGenerator`.
+Se o cliente aceitar a pergunta, deverá fornecer uma instrução SQL.
+Uma recusa (`Refused=true`) deve incluir um motivo e nenhum SQL.
+Se uma solicitação ao modelo falhar, o cliente lançará `LlmClientException`.
+
+O prazo para novas tentativas inclui o tempo das solicitações, da leitura das respostas e das pausas entre tentativas.
+O Claude dispõe de 90 segundos. O Ollama dispõe de 240 segundos.
+Cada cliente tem regras próprias para erros HTTP temporários.
+Ele libera as mensagens após cada tentativa e o cliente HTTP no encerramento.
+
+Se a API do modelo retornar HTTP 429, o código do último erro será `rate-limit`.
+O erro também pode indicar um tempo limite, problema de transporte, outro status HTTP, prazo esgotado ou erro de análise.
+O registro `LlmClientException.Failure` informa a dependência (`anthropic` ou `ollama`), o host, o último erro e o último status HTTP.
+Também informa o número de solicitações, o tempo decorrido e se o prazo expirou.
+O campo do host exclui credenciais e consultas da URL. O campo `InnerException` conserva a última exceção.
+
+O cliente registra um aviso para cada nova tentativa.
+O orquestrador registra a falha final uma vez e a salva em `AgentRun.Failure`.
+Se o chamador cancelar uma solicitação, o cliente lançará `OperationCanceledException`.
+
+Os recursos .NET fornecem mensagens de serviço em inglês, português do Brasil, chinês simplificado e hebraico.
+O ASP.NET Core seleciona o idioma a partir da solicitação. Uma das fontes é `Accept-Language`.
+Para outros idiomas, usa o inglês.
+Os comentários dos recursos identificam as traduções automáticas e os hashes de origem.
+Os rótulos das páginas permanecem em inglês.
 
 No diretório `example/text-to-sql`, execute
 `dotnet run --project tests/ServiceContracts.Tests` para verificar o parser,
@@ -280,76 +276,70 @@ distintos. O Secret de banco de dados do text-to-SQL (`text-to-sql-db`) contém
 a senha do papel de somente leitura do agente. O pod recebe o endereço IP do nó
 do banco de dados em `HOST_IP` por meio de `status.hostIP`.
 
-Este exemplo segue o mesmo padrão de pastas que
-[`example/website`](../../../../example/website/README.md) -- `components/frontend/<app>/` --
-e é implantado pelo modelo de três fases do Yuruna. As peças estão no lugar:
+Assim como no [exemplo de site](../../../../example/website/README.md), a aplicação fica em `components/frontend/<app>/`.
+Os arquivos em `config/localhost/{resources,components,workloads}.yml` controlam as 3 fases da implantação.
 
-- `config/localhost/{resources,components,workloads}.yml` conduzem as
-  três fases.
-- `components/frontend/text-to-sql-ui/Dockerfile` compila a imagem de
-  contêiner durante o `Publish-Component`.
-- O chart do Helm em
-  [`workloads/frontend/text-to-sql-ui/`](../../../../example/text-to-sql/workloads/frontend/text-to-sql-ui/)
-  o implanta no Kubernetes (pod + ingress TLS) durante o `Deploy-Workload`, depois
-  que `Set-TlsCertificateSecret.ps1` cria o Secret do certificado do pod (veja
-  [Certificado de desenvolvimento](#certificado-de-desenvolvimento)) e
-  `Set-DatabaseSecret.ps1` cria o Secret `text-to-sql-db`, que guarda a senha do
-  banco de dados. O pod lê essa senha por `secretKeyRef` para
-  `TEXT2SQL_PG_PASSWORD`, e a implantação monta `TEXT2SQL_PG_CONN` a partir dela,
-  apontando para `status.hostIP` (o nó), para que o pod alcance o PostgreSQL do
-  nó pela rede de pods.
-- `test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.db.sh`
-  sobe o banco de dados do nó: força `ssl = off`, abre
-  `listen_addresses`/`pg_hba` para o CIDR dos pods, cria `yuruna_demo` e
-  carrega [`db/schema.sql`](../../../../example/text-to-sql/db/schema.sql) (que também cria, sem senha, o papel somente
-  leitura `yuruna_agent_ro` com o qual a aplicação se conecta). A cada execução,
-  o script gera uma nova senha aleatória (`openssl rand -hex 24`) para esse
-  papel. A senha chega ao `psql` pela entrada padrão quando é definida, e por
-  `PGPASSWORD` na única verificação de login, portanto não aparece em nenhuma
-  lista de argumentos, linha de saída nem rastreamento de `set -x`. Uma cópia
-  fica em `~/.text-to-sql/agent_ro.password` do usuário do convidado (diretório
-  com modo 700, arquivo com modo 600, uma linha). O
-  `Set-DatabaseSecret.ps1` lê esse arquivo, ou o arquivo indicado pelo parâmetro
-  `-SidecarFile`, e para com uma mensagem que cita o arquivo e esta etapa de
-  configuração quando ele não existe ou está vazio. Para implantar a partir de
-  outra máquina, escreva antes a senha do papel em uma única linha nesse arquivo,
-  usando apenas letras, dígitos e `. _ ~ + / -`: o Kubernetes a substitui na
-  string de conexão, onde outros caracteres acrescentariam ou alterariam
-  palavras-chave da conexão.
-- A carga de trabalho [`test/`](../../../../example/text-to-sql/test/) exercita o ciclo inteiro em um nó
-  Kubernetes convidado -- a sequência `.baseline` instala o Kubernetes e faz
-  um checkpoint dele; a sequência `.test` restaura esse checkpoint, configura
-  o PostgreSQL, implanta e verifica `HTTP 200`. Ambas rodam sem supervisão.
+Um contêiner de software executa o Text-to-SQL em um pod do Kubernetes.
+A imagem do contêiner contém a aplicação e suas dependências.
+Durante o `Publish-Component`, o Docker compila a imagem a partir de `components/frontend/text-to-sql-ui/Dockerfile`.
 
-A sequência de base encadeia `start.guest` diretamente. A carga de trabalho
-geral do convidado também instala um JDK, o .NET SDK e o VS Code. Esta
-implantação compila a aplicação dentro do Docker e não precisa dessas
-ferramentas no convidado. A etapa de atualização já deixa o PowerShell e as
-cópias dos repositórios do framework e do projeto disponíveis.
+Durante o `Deploy-Workload`, o `Set-TlsCertificateSecret.ps1` cria o Secret do certificado do pod.
+Veja [Certificado de desenvolvimento](#certificado-de-desenvolvimento).
+Depois, o `Set-DatabaseSecret.ps1` cria `text-to-sql-db` para a senha do banco de dados.
+O [chart do Helm](../../../../example/text-to-sql/workloads/frontend/text-to-sql-ui/) implanta o pod e o ingress TLS.
 
-A configuração do banco desativa o xtrace ao lidar com senhas e depois restaura
-o estado de rastreamento do chamador. As senhas passam por comandos internos do
-shell, pela entrada padrão e por arquivos acessíveis apenas ao proprietário.
-Antes de `ALTER ROLE`, a sessão do PostgreSQL desativa o registro de instruções,
-de duração e de instruções com erro; os erros do `psql` são capturados e têm os
-segredos ocultados, pois podem repetir o SQL enviado. Cada execução substitui o
-arquivo de senha e restringe um diretório existente ao modo 700, devolvendo a
-propriedade ao usuário do executor de testes mesmo quando a configuração roda
-como root.
+O pod usa `secretKeyRef` para ler a senha em `TEXT2SQL_PG_PASSWORD`.
+A implantação usa essa senha e `status.hostIP` para montar `TEXT2SQL_PG_CONN`.
+O pod se conecta ao PostgreSQL no host pela rede de pods.
 
-As regras de autenticação aceitam o CIDR dos pods do Flannel e as redes
-diretamente conectadas (`samenet`) usando `scram-sha-256`, cobrindo endereços de
-origem tanto de pods quanto de nós. A verificação TCP final segue a rota do pod
-para `status.hostIP:5432` com a senha armazenada. Uma falha nessa verificação
-interrompe a etapa, pois a interface ainda serviria HTTP 200 enquanto todas as
-consultas no pod falhariam; cinco tentativas com dois segundos de intervalo dão
-tempo para o listener do cluster reiniciado subir, e um endereço de nó que não
-pode ser determinado também faz a etapa falhar.
+O script `test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.db.sh` prepara o banco de dados.
+Define `ssl = off` e configura `listen_addresses` e `pg_hba` para o CIDR dos pods.
+Cria `yuruna_demo` e carrega [o esquema](../../../../example/text-to-sql/db/schema.sql).
+O esquema cria o papel somente leitura `yuruna_agent_ro` sem senha.
+Cada execução cria uma senha aleatória para esse papel com `openssl rand -hex 24`.
 
-A mesma seleção de `ISqlGenerator` vale no contêiner implantado: uma
-`USE_LOCAL_MODEL` não vazia seleciona primeiro o Ollama; caso contrário, defina
-`ANTHROPIC_API_KEY` para rodar com o Claude, ou deixe ambas indefinidas para
-rodar o gerador de SQL offline baseado em regras.
+O script envia a senha ao `psql` pela entrada padrão.
+Somente o teste de login usa `PGPASSWORD`.
+A senha não aparece nos argumentos de comandos, na saída nem no rastreamento de `set -x`.
+O script salva uma linha em `~/.text-to-sql/agent_ro.password` para o usuário do convidado.
+O diretório tem modo 700 e o arquivo, modo 600.
+
+O script `Set-DatabaseSecret.ps1` lê esse arquivo ou o arquivo especificado em `-SidecarFile`.
+Se o arquivo não existir ou estiver vazio, o script para e identifica o arquivo e a etapa de configuração.
+
+Para implantar a partir de outra máquina, grave primeiro a senha do papel em uma única linha nesse arquivo.
+Use apenas letras, dígitos e `. _ ~ + / -`.
+O Kubernetes insere a senha na string de conexão.
+Outros caracteres podem acrescentar ou alterar palavras-chave da conexão.
+
+A [carga de trabalho de teste](../../../../example/text-to-sql/test/) executa um ciclo completo em um nó convidado sem intervenção do operador.
+A sequência `.baseline` instala o Kubernetes e salva um snapshot.
+A sequência `.test` restaura o snapshot, configura o PostgreSQL, implanta a aplicação e verifica o `HTTP 200`.
+
+A linha de base usa diretamente a sequência de inicialização (`start.guest`).
+A carga de trabalho geral do convidado também instala um JDK, o SDK do .NET e o VS Code.
+O Docker compila essa aplicação sem essas ferramentas no convidado.
+A fase de atualização fornece o PowerShell e os checkouts do framework e do projeto.
+
+A configuração do banco de dados desativa o xtrace para operações com senhas. Depois, restaura a configuração anterior de rastreamento.
+A senha passa por comandos internos do shell, pela entrada padrão e por arquivos acessíveis apenas ao proprietário.
+
+Antes de `ALTER ROLE`, a sessão do PostgreSQL desativa os logs de instruções, duração e instruções com erros.
+O script remove a senha dos erros do `psql` porque podem incluir SQL.
+Cada execução substitui o arquivo de senha e define o modo 700 no diretório.
+O usuário do teste se torna proprietário mesmo que a configuração seja executada como root.
+
+As regras de autenticação usam `scram-sha-256` para o CIDR dos pods do Flannel e redes conectadas diretamente (`samenet`).
+O endereço de origem pode ser o IP do pod ou do nó.
+O teste TCP final usa a senha salva e a rota para `status.hostIP:5432`.
+Após a reinicialização do cluster, o teste faz no máximo 5 tentativas com intervalos de 2 segundos.
+Se o endereço for desconhecido ou o login falhar, a etapa para.
+A página pode retornar HTTP 200 mesmo que todas as consultas falhem.
+
+O contêiner usa a mesma seleção de `ISqlGenerator` da execução local.
+Um valor em `USE_LOCAL_MODEL` seleciona o Ollama primeiro.
+Se apenas `ANTHROPIC_API_KEY` tiver um valor, a aplicação usará o Claude.
+Se as 2 variáveis não tiverem valor, o gerador usará regras locais offline.
 
 <a id="4286c679-0009"></a>
 
@@ -360,19 +350,16 @@ define `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` para dispensar o teste do PFX
 de desenvolvimento e emitir, ao implantar o aplicativo, um certificado
 que pode ser descartado depois do uso.
 
-Para compilar manualmente com um certificado de desenvolvimento, gere o
-certificado **antes** da compilação. O `Publish-Component` executa
-`Assert-DevelopmentTlsCertificate.ps1`, que verifica se `$HOME/.aspnet/https/aspnetapp.pfx`
-abre com a senha de `ASPNETCORE_Kestrel__Certificates__Default__Password` ou,
-quando ela não está definida ou está vazia, com a senha do arquivo ao lado do PFX.
-Ele falha de forma explícita, com o comando exato a ser executado, quando o
-certificado não pode ser aberto. Em seguida o `Deploy-Workload` executa `Set-TlsCertificateSecret.ps1`, que
-exporta esse certificado novamente, com uma senha recém-gerada, para o Secret
-`text-to-sql-ui-pod-cert`; o chart monta o certificado em `/https` e lê a senha
-por `secretKeyRef`. Nesse processo manual, a senha pode ficar em
-`~/.aspnet/https/aspnetapp.pfx.password` (legível somente pelo
-proprietário), e o exemplo lê esse arquivo quando
-`ASPNETCORE_Kestrel__Certificates__Default__Password` não está definida ou está vazia.
+Para uma compilação manual com um certificado de desenvolvimento, crie o certificado **antes** da compilação.
+Durante o `Publish-Component`, o script `Assert-DevelopmentTlsCertificate.ps1` tenta abrir `$HOME/.aspnet/https/aspnetapp.pfx`.
+Ele usa a senha de `ASPNETCORE_Kestrel__Certificates__Default__Password`.
+Se a variável não tiver valor, o script lerá `~/.aspnet/https/aspnetapp.pfx.password`.
+Somente o proprietário pode ler esse arquivo.
+Se o certificado não abrir, o script para e exibe o comando a executar.
+
+O comando `Deploy-Workload` executa `Set-TlsCertificateSecret.ps1`.
+Esse script exporta o certificado com uma nova senha para o Secret `text-to-sql-ui-pod-cert`.
+O chart monta o certificado em `/https` e lê a senha por `secretKeyRef`.
 
 ```powershell
 dotnet dev-certs https --check --trust              # check
@@ -384,17 +371,15 @@ dotnet dev-certs https --trust
 
 Se aparecer "A valid HTTPS certificate is already present" -> execute `dotnet dev-certs https --clean` e tente novamente.
 
-O projeto, o certificado descartável escolhido pela carga de trabalho do
-convidado e os comandos que provam que uma imagem não leva
-nenhuma chave estão no
-[README do componente website](../../../../example/website/components/frontend/website/README.md#development-certificate).
+O [README do componente website](../../../../example/website/components/frontend/website/README.md#development-certificate)
+explica o projeto e os comandos para confirmar que a imagem não contém nenhuma chave.
+Também fornece informações sobre o certificado temporário da carga de trabalho do convidado.
 
-Os scripts de certificado e de preparação das imagens carregam a cópia de
-`Example.Build.psm1` incluída no próprio contexto de compilação. A fonte
-canônica fica em [`tools/Example.Build.psm1`](../../../../tools/Example.Build.psm1);
-após editá-la, execute `pwsh tools/Sync-ExampleBuildModule.ps1` na raiz do
-repositório. `-Check` verifica as duas cópias sem gravar alterações. Cada
-exemplo continua podendo ser copiado e compilado de forma independente.
+Cada exemplo usa a cópia de `Example.Build.psm1` no contexto de compilação para certificados e imagens base.
+Você pode copiar e compilar cada exemplo de forma independente.
+Após alterar [o módulo de origem](../../../../tools/Example.Build.psm1),
+execute `pwsh tools/Sync-ExampleBuildModule.ps1` na raiz do repositório.
+Use `-Check` para comparar as 2 cópias sem alterar os arquivos.
 
 **Verificação local**
 
@@ -409,25 +394,23 @@ pwsh example/text-to-sql/tests/Invoke-DatabaseSecretTest.ps1
 python example/text-to-sql/tests/db_script_contracts.py
 ```
 
-Os dois últimos verificam o fluxo da senha do banco de dados com substitutos para
-`kubectl`, `sudo` e `psql`: a senha deve ser diferente a cada execução e ficar
-fora de toda lista de argumentos, fluxo de saída e rastreamento de `set -x`,
-chegar ao `psql` apenas pela entrada padrão (ou por `PGPASSWORD` na verificação
-de login) e ser guardada em um arquivo acessível só ao proprietário, que o
-script do Secret lê de volta. Eles precisam
-de `pwsh` e `python` (no Windows, do `usr\bin\bash.exe` do Git for Windows) e
-acrescentam as verificações do chart quando o `helm` e o módulo `powershell-yaml`
-estão instalados. Não é preciso cluster nem PostgreSQL.
+Os 2 últimos testes usam substitutos para `kubectl`, `sudo` e `psql` para examinar as senhas do banco de dados.
+Cada execução deve usar uma senha diferente.
+A senha não deve aparecer nos argumentos, fluxos de saída nem rastreamentos de `set -x`.
+Somente a entrada padrão e `PGPASSWORD` para o teste de login podem fornecer a senha ao `psql`.
+O script do Secret deve ler a senha de um arquivo acessível apenas ao proprietário.
 
-O teste do banco de dados em Python copia o script real do convidado para um
-diretório raiz descartável e reescreve seus caminhos absolutos para esse local.
-Os substitutos de `sudo`, `psql`, `getent`, `chmod` e comandos relacionados
-registram os argumentos e a entrada padrão; o `openssl` é executado normalmente.
-No Windows, o teste usa o `usr/bin/bash.exe` do Git for Windows; o inicializador
-`bin/bash.exe` colocaria os comandos reais antes dos substitutos no `PATH`.
-Defina `DB_SCRIPT_BASH` para selecionar outro executável do Bash ou
-`TEXT_TO_SQL_ROOT` para selecionar uma cópia alterada de `example/text-to-sql`
-ao verificar os contratos.
+Os testes usam `pwsh` e `python`. Eles funcionam sem cluster ou PostgreSQL.
+Se `helm` e `powershell-yaml` estiverem disponíveis, os testes também examinarão o chart.
+
+O teste em Python copia o script do convidado para uma raiz temporária e ajusta os caminhos absolutos para essa raiz.
+Substitutos de `sudo`, `psql`, `getent`, `chmod` e comandos relacionados registram os argumentos e a entrada padrão.
+O teste executa `openssl` sem um substituto.
+No Windows, usa `usr/bin/bash.exe` do Git para Windows.
+O wrapper `bin/bash.exe` coloca comandos do sistema antes dos substitutos no `PATH`.
+
+Para selecionar outro executável Bash, defina `DB_SCRIPT_BASH`.
+Para testar uma cópia diferente de `example/text-to-sql`, defina `TEXT_TO_SQL_ROOT`.
 
 Depois de carregar o esquema em um banco PostgreSQL descartável, verifique as
 permissões do papel e o esquema que ele pode ler, usando o proprietário do banco:
@@ -482,6 +465,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.14
+Última revisão: 2026.12.18
 
 Voltar para [yuruna-project](../../../../README.md) - [Yuruna](https://yuruna.com)

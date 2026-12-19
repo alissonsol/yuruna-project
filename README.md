@@ -4,52 +4,63 @@
 
 # Yuruna project repository
 
-Project repository for [Yuruna](https://github.com/alissonsol/yuruna):
-holds the user's resources, components, workloads, and test sequences,
-kept separate from the framework so projects can be versioned and
-shared independently.
+This repository contains the resources, components, workloads, and test
+sequences for your [Yuruna](https://github.com/alissonsol/yuruna) project.
+You can change the project version without a change to the framework version.
+You can also share the project without the framework.
 
 <a id="4255e584-0002"></a>
 
 ## Layout
 
-- [template/](template/) -- project template
-  (resources / components / workloads / config).
-- [example/](example/) -- end-to-end examples that exercise the
-  framework against real clouds. See [Yuruna Examples ...](example/README.md).
-  - [Yuruna website example](example/website/) -- .NET C# website container
-    deployed to Kubernetes on localhost, Azure, or AWS.
-  - [Yuruna Text-to-SQL](example/text-to-sql/) -- **Early release.**
-    Read-only text-to-SQL web app on ASP.NET Core + PostgreSQL. Runs
-    locally and deploys through the full Yuruna three-phase model;
-    Claude activates when `ANTHROPIC_API_KEY` is set unless `USE_LOCAL_MODEL` selects Ollama.
+- Use [template/](template/) to configure a project.
+- The [examples](example/README.md) test the framework on cloud services.
+  - In the [website example](example/website/), a software container runs
+    the .NET website in Kubernetes on localhost, Azure, or AWS.
+    The container image contains the C# application and its dependencies.
+  - [Yuruna Text-to-SQL](example/text-to-sql/) is an **early release**.
+    This web application uses ASP.NET Core to send read-only queries to PostgreSQL.
+    You can run it locally or deploy it in the 3 phases of Yuruna.
+    If you set `ANTHROPIC_API_KEY`, the application uses Claude unless
+    `USE_LOCAL_MODEL` selects Ollama.
 
 <a id="4255e584-0003"></a>
 
 ## Read more
 
-PowerShell analyzer settings use the framework's default rule set and report all
-severities. Keep each repository's script metadata when synchronizing the rules.
-PowerShell sources are ASCII without a byte-order mark: the analyzer's Unicode
-BOM rule and the framework's BOM prohibition cannot both be satisfied by adding
-a BOM. Write edited files with `[System.Text.UTF8Encoding]::new($false)`.
+The PowerShell analyzer uses the default rules of the framework.
+It reports all severity levels. When you synchronize the rules, keep the
+script metadata for each repository.
 
-- Software declarations, inventory formats, and automatic maintenance: [SBOM](docs/sbom/README.md).
-- Languages and translated project fields: [Display text](docs/globalization.md). Portuguese (Brazil): [translated documents](docs/pt-BR/index.md).
-- Framework terminology: [Baseline, Configuration, Implementation, and Telemetry](https://yuruna.link/42fa6f45-0041). Project declarations describe Configuration; running behavior describes Implementation; collected results are Telemetry. Snapshot baselines keep their existing meaning.
-- Framework [architecture](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md)
-- Connectivity & setup: [Workarounds and FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md)
-- Contributing: [CONTRIBUTING.md](https://github.com/alissonsol/yuruna/blob/main/CONTRIBUTING.md)
-- Commit hook: the tracked `tools/githooks/pre-commit` holds staged files to the framework's source-metadata contract, drafts translations for new display text and refreshes the SBOMs. It runs only in a clone that enabled it once with `git config core.hooksPath tools/githooks`; the framework's host installation scripts enable only the framework checkout's hook.
-- Security: [SECURITY.md](https://github.com/alissonsol/yuruna/blob/main/SECURITY.md)
+Use ASCII for PowerShell files. The framework does not let you add a byte-order mark
+(BOM). For Unicode files, a BOM is necessary for the analyzer.
+To save your changes without a BOM, use `[System.Text.UTF8Encoding]::new($false)`.
 
-The commit hook finds the source-metadata gate and translation drafter in the
-framework checkout beside this repository, or through `YURUNA_FRAMEWORK_ROOT`.
-Without that checkout it skips both, warns that metadata was not checked, and
-allows the commit. Metadata findings block the commit; translation drafting is
-warn-only. New or changed display text receives machine translations in the locales
-the framework manifest marks supported. The drafter's `-Fill` option also fills
-planned locales.
+- See [SBOM](docs/sbom/README.md) for software declarations, inventory formats, and automatic maintenance.
+- See [Display text](docs/globalization.md) for languages and project fields.
+  Some [documents](docs/pt-BR/index.md) are also available in Brazilian Portuguese.
+- See [Baseline, Configuration, Implementation, and Telemetry](https://yuruna.link/42fa6f45-0041) for the terms in the framework.
+  Project declarations give the Configuration. The Implementation is the behavior of the software.
+  The results that the software collects are Telemetry. A snapshot baseline keeps its usual meaning.
+- [Framework architecture](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md)
+- [Workarounds and FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md) for connections and setup
+- [CONTRIBUTING.md](https://github.com/alissonsol/yuruna/blob/main/.github/CONTRIBUTING.md)
+- [SECURITY.md](https://github.com/alissonsol/yuruna/blob/main/.github/SECURITY.md)
+
+The Git hook `tools/githooks/pre-commit` examines the source metadata of staged files.
+It makes draft translations for new display text and updates the SBOMs.
+To enable this hook in your clone, run `git config core.hooksPath tools/githooks` one time.
+The framework installer enables only the hook in the framework checkout.
+
+The hook looks for the framework checkout next to this repository or at
+`YURUNA_FRAMEWORK_ROOT`. If the checkout is missing, the hook gives a warning
+and lets the commit continue without the metadata check or translations.
+If the metadata check finds errors, it prevents the commit. Translation errors
+only cause warnings.
+
+For new or changed display text, the translation tool makes a machine
+translation for each supported locale in the framework manifest.
+With `-Fill`, the tool also includes planned locales.
 
 ---
 
@@ -57,6 +68,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.14
+Last review: 2026.12.18
 
 Back to [Yuruna](https://yuruna.com)

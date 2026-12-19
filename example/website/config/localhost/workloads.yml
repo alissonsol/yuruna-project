@@ -13,8 +13,8 @@ globalVariables:
   # see: https://letsencrypt.org/docs/certificates-for-localhost/
   websiteHost:           "localhost"
   websiteTlsSecret:      "website-tls-secret"
-  # Secret holding the pod's HTTPS certificate and its generated password; created
-  # by Set-TlsCertificateSecret.ps1 below and mounted by the chart.
+  # Set-TlsCertificateSecret.ps1 creates a Secret for the HTTPS certificate and password.
+  # The chart mounts this Secret in the pod.
   websitePodCertSecret:  "website-pod-cert"
   certManagerIssuerEmail: "certificates@yrn42.com"
   _registryLocation:     "$($([Environment]::GetEnvironmentVariable(\"${env:registryName}.registryLocation\")) -replace '[.]azurecr[.]io$','')"
@@ -22,8 +22,8 @@ globalVariables:
   dockerUsername:        "placeholder"
   dockerPassword:        "placeholder"
   ingressClass:          "nginx"
-  # The ingress controller chart release and the SHA-256 its repository's index
-  # publishes for that file; the chart pins its controller image by digest.
+  # The index of the chart repository gives the SHA-256 hash for this release.
+  # The chart identifies the controller image by its digest.
   ingressChartVersion:   "4.15.1"
   ingressChartSha256:    "3eff0bd18151d6e6b1c441463410571443dda1ac78292cb189346628de784f0c"
 

@@ -4,22 +4,24 @@
 
 # Exemplo de site do Yuruna
 
-Um contêiner simples de site .NET C# implantado no Kubernetes.
+Um contêiner de software executa o site .NET no Kubernetes.
+A imagem do contêiner contém o aplicativo em C# e suas dependências.
 
 <a id="42916cfc-0002"></a>
 
 ## Implantação
 
-Antes de implantar, procure por `TO-SET` em `config/<cloud>/*.yml`, preencha
-os valores necessários (veja [Nuvem](#nuvem) abaixo) e leia a seção
-Connectivity de [Soluções alternativas e FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md).
-
-Na pasta `automation/` (no `pwsh`):
+1. Procure `TO-SET` em `config/<cloud>/*.yml`.
+2. Use a seção [Nuvem](#nuvem) para definir os valores necessários.
+3. Leia a seção Connectivity em [Soluções alternativas e FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md).
+4. No `pwsh`, defina `$website` com o caminho completo do diretório `example/website/`.
+5. Acesse o diretório `framework/automation/` no checkout do Yuruna.
+6. Execute os comandos na ordem indicada.
 
 ```shell
-Deploy-Resource.ps1  website localhost
-Publish-Component.ps1 website localhost
-Deploy-Workload.ps1  website localhost
+./Deploy-Resource.ps1  $website localhost
+./Publish-Component.ps1 $website localhost
+./Deploy-Workload.ps1  $website localhost
 ```
 
 Veja [architecture.md](https://github.com/alissonsol/yuruna/blob/main/docs/architecture.md)
@@ -76,7 +78,7 @@ Antes do `Deploy-Workload.ps1`, confirme se a entrada DNS `yrn42website-domain`
   mencionarem `Error syncing load balancer: failed to ensure load balancer:
   ensurePublicIPExists ...`, verifique se `azure-dns-label-name` na
   implantação do Helm corresponde ao rótulo `frontendIP` (nome do cluster).
-- Executar `workloads` novamente pode remover o IP; bloqueie o recurso
+- Se você executar `workloads` novamente, o Azure poderá remover o endereço IP. Bloqueie o recurso
   conforme descrito [nesta questão](https://stackoverflow.com/questions/66435282/how-to-make-azure-not-delete-public-ip-when-deleting-service-ingress-controlle).
 
 ---
@@ -85,6 +87,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.14
+Última revisão: 2026.12.18
 
 Voltar para [yuruna-project](../../../../README.md) - [Yuruna](https://yuruna.com)

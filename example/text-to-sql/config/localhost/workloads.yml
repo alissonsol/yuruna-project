@@ -13,12 +13,11 @@ globalVariables:
   # see: https://letsencrypt.org/docs/certificates-for-localhost/
   appHost:               "localhost"
   appTlsSecret:          "text-to-sql-ui-tls-secret"
-  # Secret holding the pod's HTTPS certificate and its generated password; created
-  # by Set-TlsCertificateSecret.ps1 below and mounted by the chart.
+  # Set-TlsCertificateSecret.ps1 creates a Secret for the HTTPS certificate and password.
+  # The chart mounts this Secret in the pod.
   appPodCertSecret:      "text-to-sql-ui-pod-cert"
-  # Secret holding the read-only agent role's password; created by
-  # Set-DatabaseSecret.ps1 below from the file the database setup step writes, and
-  # read by the pod through secretKeyRef.
+  # Set-DatabaseSecret.ps1 reads the password file from database setup.
+  # It creates a Secret for the read-only role. The pod uses secretKeyRef to read the password.
   applicationDatabaseSecret: "text-to-sql-db"
   certManagerIssuerEmail: "certificates@yrn42.com"
   _registryLocation:     "$($([Environment]::GetEnvironmentVariable(\"${env:registryName}.registryLocation\")) -replace '[.]azurecr[.]io$','')"
@@ -26,8 +25,8 @@ globalVariables:
   dockerUsername:        "placeholder"
   dockerPassword:        "placeholder"
   ingressClass:          "nginx"
-  # The ingress controller chart release and the SHA-256 its repository's index
-  # publishes for that file; the chart pins its controller image by digest.
+  # The index of the chart repository gives the SHA-256 hash for this release.
+  # The chart identifies the controller image by its digest.
   ingressChartVersion:   "4.15.1"
   ingressChartSha256:    "3eff0bd18151d6e6b1c441463410571443dda1ac78292cb189346628de784f0c"
 
@@ -80,9 +79,8 @@ workloads:
     # The pod needs this Secret to start, so it precedes the chart. The password is generated
     # inside the script and never passes through a variable, a command line or a log.
     - shell: "& '${env:ProjectRoot}/components/frontend/text-to-sql-ui/Set-TlsCertificateSecret.ps1' -Namespace ${env:namespace} -SecretName ${env:appPodCertSecret}"
-    # Same ordering and secrecy rules for the database password: the script reads the
-    # owner-only file that the database setup step wrote and sends the Secret to kubectl
-    # on standard input.
+    # Only the owner can read the file with the database password.
+    # The script sends the Secret to kubectl on standard input.
     - shell: "& '${env:ProjectRoot}/components/frontend/text-to-sql-ui/Set-DatabaseSecret.ps1' -Namespace ${env:namespace} -SecretName ${env:applicationDatabaseSecret}"
     - chart: "frontend/text-to-sql-ui"
       variables:

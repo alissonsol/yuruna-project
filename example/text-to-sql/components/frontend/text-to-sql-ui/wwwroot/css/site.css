@@ -214,10 +214,9 @@ pre {
   color: var(--fg);
   padding: 1px 9px; border-radius: 999px;
   margin-right: 6px; font-family: var(--font-mono); font-size: 12px;
-  /* An FK edge label ("customer_id->customer.customer_id") is one unbroken
-     token wider than a ~375px viewport, and would push the page into
-     horizontal scroll; let it break mid-token instead. break-word, not
-     overflow-wrap: anywhere, for the same older-iOS baseline as above. */
+  /* A foreign key label such as customer_id->customer.customer_id can be wider
+     than a viewport of 375 pixels. A line break in the label prevents
+     horizontal scrolling. Previous iOS versions support break-word. */
   max-width: 100%;
   word-break: break-word;
 }

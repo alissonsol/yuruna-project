@@ -1,8 +1,8 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42d034d7-a14d-4727-8aef-4b8b80e773e2
-// Planner + retry loop for the agent pipeline; step map in README service
-// notes: https://yuruna.link/4286c679-0007
+// The orchestrator plans the steps for the SQL agent and controls retries.
+// See https://yuruna.link/4286c679-0007
 
 using System.Diagnostics;
 using Npgsql;
@@ -33,9 +33,8 @@ public sealed class AgentOrchestrator
         _ds        = ds;
         _log       = log;
         _timeoutMs = cfg.GetValue("Agent:StatementTimeoutMs", 5000);
-        // Defense-in-depth EXPLAIN cardinality check is on by default; an operator can
-        // opt out via config, in which case the pipeline records that the gate
-        // was bypassed so the timeline still shows the decision.
+        // The EXPLAIN cardinality check is on by default.
+        // If the operator disables the check, the timeline shows this decision.
         _enableExplainGate = cfg.GetValue("Agent:EnableExplainGate", true);
     }
 
@@ -71,12 +70,9 @@ public sealed class AgentOrchestrator
         }
         catch (LlmClientException ex)
         {
-            // A transport / HTTP / parse failure is an infrastructure ERROR, not
-            // a model refusal -- render it as a failed step + run error so it is
-            // distinguishable (and monitorable), and the client's own bounded
-            // retry has already been exhausted. Everything the call learned (dependency,
-            // last error, attempts, elapsed time, the last inner exception) goes to the log
-            // and stays on the run, so a flaky dependency is told apart from a broken one.
+            // The client has completed its retries. A transport, HTTP, or parse error makes the step fail.
+            // A model refusal has a different status. The run and log keep the failure data.
+            // The log also includes the last exception for analysis.
             LogLlmFailure(ex);
             run.Steps.Add(Step.Fail("SQL generation", swGen, ex.Message));
             run.Complete(error: "SQL generation failed (LLM/API error).", failure: ex.Failure);

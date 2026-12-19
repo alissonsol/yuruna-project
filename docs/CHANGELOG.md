@@ -1,30 +1,28 @@
 # Changelog
 
-`yuruna-project` uses [Calendar Versioning](https://calver.org/):
-`YYYY.MM.DD`. The framework lives at
-[github.com/alissonsol/yuruna](https://github.com/alissonsol/yuruna);
-this repo tracks user-facing project templates and end-to-end examples.
+`yuruna-project` uses [Calendar Versioning](https://calver.org/) (`YYYY.MM.DD`).
+This repository contains project templates and examples.
+The [framework](https://github.com/alissonsol/yuruna) is in a different repository.
 
-## 2026.12.14
+## 2026.12.18
 
 - Align script versions, example Helm chart metadata, and generated inventories
-  with framework release `2026.12.14`.
+  with framework release `2026.12.18`.
 
 ## 2026.11.08
 
-- The website steps allow an hour and the text-to-SQL step 50 minutes, so a
-  GitHub release outage of about half an hour is waited out.
+- The time limit is 1 hour for website steps and 50 minutes for the Text-to-SQL step.
+  These limits let the steps wait 30 minutes for GitHub releases to become available again.
 
 ## 2026.11.05
 
-- **Behavior change.** The localhost website and text-to-SQL configurations no
-  longer delete cert-manager, which they never install, so a cert-manager that
-  another project runs on the same cluster survives a deployment. Every
-  namespace delete in the examples and the template now gives up after 300
-  seconds instead of waiting on a stuck finalizer.
-- **Retried image builds.** Both localhost examples set `buildRetry: 3`: an
-  image build that ends on a passing fault, such as a registry connection that
-  dropped, runs again; a build error still fails at once.
+- **Behavior change.** On localhost, the website and Text-to-SQL configurations do not install or delete cert-manager.
+  Deployment keeps cert-manager available for other projects in the same cluster.
+  In the examples and template, a namespace deletion stops after 300 seconds if a finalizer does not finish.
+- **Image builds.** The 2 localhost examples set `buildRetry: 3`.
+  If a temporary problem stops the build, the system tries again.
+  For example, the registry connection can stop during the build.
+  A build error stops the operation immediately.
 - **Verified nested-host install.** The nested-host sequence runs
   `install/ubuntu.kvm.sh` only after the release key matches its pinned
   fingerprint, the manifest signature verifies and the installer matches its
@@ -32,9 +30,9 @@ this repo tracks user-facing project templates and end-to-end examples.
 
 ## 2026.10.14
 
-- **Helm chart metadata.** Same-day CalVer patches use SemVer build metadata
-  for the chart version while preserving the exact release in `appVersion`, so
-  Helm can lint and install both example workloads.
+- **Helm chart metadata.** For CalVer releases on the same day, the chart version uses SemVer build metadata.
+  The `appVersion` field keeps the exact release.
+  Helm can lint and install the 2 example workloads.
 
 ## 2026.10.11
 
@@ -69,12 +67,12 @@ this repo tracks user-facing project templates and end-to-end examples.
 
 ## 2026.06.05
 
-- [example/text-to-sql/](example/text-to-sql/) -- the full three-phase
+- [example/text-to-sql/](../example/text-to-sql/) -- the full three-phase
   Yuruna deployment is now wired up. `config/localhost/{resources,
   components,workloads}.yml`, the Helm chart under
-  [`workloads/frontend/text-to-sql-ui/`](example/text-to-sql/workloads/frontend/text-to-sql-ui/),
+  [`workloads/frontend/text-to-sql-ui/`](../example/text-to-sql/workloads/frontend/text-to-sql-ui/),
   a `Dockerfile`, and the
-  [`test/`](example/text-to-sql/test/) workload deploy the app to
+  [`test/`](../example/text-to-sql/test/) workload deploy the app to
   Kubernetes the same way the website example does.
 - `Services/ClaudeLlmClient.cs` ships as the production `ILlmClient`:
   `Program.cs` activates it at runtime when `ANTHROPIC_API_KEY` is set
@@ -84,15 +82,15 @@ this repo tracks user-facing project templates and end-to-end examples.
 
 First publicly tracked release.
 
-- [template/](template/) -- empty project scaffold (resources,
+- [template/](../template/) -- empty project scaffold (resources,
   components, workloads, config, test).
-- [example/website/](example/website/) -- .NET C# website container
+- [example/website/](../example/website/) -- .NET C# website container
   deployed to Kubernetes on localhost, Azure, and AWS, demonstrating
   resource + component + workload wiring and TLS via cert-manager.
-- [example/text-to-sql/](example/text-to-sql/) -- **Early release.**
+- [example/text-to-sql/](../example/text-to-sql/) -- **Early release.**
   Agentic read-only text-to-SQL on ASP.NET Core + PostgreSQL, running
   locally against PostgreSQL.
-- **License**: [LICENSE.md](LICENSE.md) is now titled "Yuruna License"
+- **License**: [LICENSE.md](../LICENSE.md) is now titled "Yuruna License"
   (based on the MIT License) and adds a plain-language "No Warranty /
   'As Is'" restatement plus an explicit "Administrator Risk Warning"
   section covering scripts that require elevated/root privileges.
@@ -103,6 +101,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.14
+Last review: 2026.12.18
 
-Back to [yuruna-project](README.md) - [Yuruna](https://yuruna.com)
+Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

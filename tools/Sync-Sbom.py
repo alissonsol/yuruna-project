@@ -24,8 +24,11 @@ from sbom_provisioning import collect_provisioning
 # --- REGION: Constants
 # See https://yuruna.link/427fb0be-0001
 SCOPES = ("repository", "hosts", "guests")
-POLICY = "tools/sbom-policy.json"
-TOOL_FILES = ("tools/Sync-Sbom.py", "tools/sbom_dependencies.py", "tools/sbom_provisioning.py")
+TOOL_DIR = Path(__file__).resolve().parent
+ROOT = TOOL_DIR.parent.parent if TOOL_DIR.parent.name == "framework" else TOOL_DIR.parent
+TOOLS = TOOL_DIR.relative_to(ROOT).as_posix()
+POLICY = f"{TOOLS}/sbom-policy.json"
+TOOL_FILES = (f"{TOOLS}/Sync-Sbom.py", f"{TOOLS}/sbom_dependencies.py", f"{TOOLS}/sbom_provisioning.py")
 OUTPUT = "docs/sbom/"
 SWID_NS = "http://standards.iso.org/iso/19770/-2/2015/schema.xsd"
 EXT_NS = "urn:yuruna:sbom:1"
@@ -98,12 +101,12 @@ def read_snapshot(root, staged=False):
 
 
 def source_files(files):
-    """Exclude outputs and normalize text line endings for portable source identity."""
+    """Do not include the output files. Use the same line endings for source text on all systems."""
     return {name: canonical_bytes(data) for name, data in files.items() if not name.startswith(OUTPUT)}
 
 
 def canonical_bytes(data):
-    """Keep binary bytes exact; normalize CRLF only in UTF-8 source text."""
+    """Do not change binary data. Change CRLF to LF only in UTF-8 source text."""
     if b"\0" not in data:
         try:
             data.decode("utf-8")
@@ -204,7 +207,7 @@ def json_bytes(value):
 
 # --- REGION: SPDX
 def spdx_document(policy, scope, records, files, digest):
-    """Render ISO/IEC 5962:2021 (SPDX 2.2.1; the wire version is SPDX-2.2)."""
+    """Write SPDX 2.2.1 (ISO/IEC 5962:2021). Use SPDX-2.2 in the version field."""
     root_id = "SPDXRef-Repository"
     version = files.get("VERSION", b"").decode("utf-8").strip()
     root_package = {"name": f"{policy['name']}-{scope}", "SPDXID": root_id,
@@ -282,7 +285,8 @@ def cdx_document(policy, scope, records, files, digest):
             component["licenses"] = [{"expression": license_id}]
         components.append(component)
         edges = sorted({ids[d] for d in record.get("dependencies", []) if d in ids})
-        # An empty edge list would assert no dependencies; omit unknown graphs.
+        # An empty list shows that the component has no dependencies.
+        # If the dependencies are unknown, do not include the list.
         if edges or record.get("completeness") == "locked":
             dependencies.append({"ref": identifier, "dependsOn": edges})
     return {"bomFormat": "CycloneDX", "specVersion": "1.7", "serialNumber": "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, policy["source"] + "/" + scope + "/" + digest)),
@@ -296,7 +300,7 @@ def swid_tag(policy, scope, name, version, tag_id, record=None, links=()):
     root = ET.Element(f"{{{SWID_NS}}}SoftwareIdentity", {"name": name, "tagId": "urn:uuid:" + tag_id,
                      "version": version or "unspecified", "versionScheme": "alphanumeric", "tagVersion": "0", "corpus": "true"})
     ET.SubElement(root, f"{{{SWID_NS}}}Entity", {"name": policy["creator"], "regid": policy["creatorRegid"], "role": "tagCreator"})
-    meta = {f"{{{EXT_NS}}}generator": "tools/Sync-Sbom.py", f"{{{EXT_NS}}}scope": scope,
+    meta = {f"{{{EXT_NS}}}generator": f"{TOOLS}/Sync-Sbom.py", f"{{{EXT_NS}}}scope": scope,
             f"{{{EXT_NS}}}inventory-kind": "declared-source"}
     if record:
         meta[f"{{{EXT_NS}}}declaration"] = record_note(record)
@@ -315,13 +319,13 @@ def generate(files):
     inputs = source_files(files)
     digest = input_digest(inputs)
     provisioning = collect_provisioning(inputs, policy["name"])
-    python_line = next(i for i, line in enumerate(inputs["tools/sbom_dependencies.py"].decode("utf-8").splitlines(), 1) if line.strip() == "import tomllib")
-    git_line = next(i for i, line in enumerate(inputs["tools/Sync-Sbom.py"].decode("utf-8").splitlines(), 1) if 'subprocess.run(["git"' in line)
+    python_line = next(i for i, line in enumerate(inputs[f"{TOOLS}/sbom_dependencies.py"].decode("utf-8").splitlines(), 1) if line.strip() == "import tomllib")
+    git_line = next(i for i, line in enumerate(inputs[f"{TOOLS}/Sync-Sbom.py"].decode("utf-8").splitlines(), 1) if 'subprocess.run(["git"' in line)
     tool_dependencies = [{"name": "Python", "ecosystem": "python", "versionConstraint": ">=3.11", "kind": "platform", "scope": "build",
-                          "completeness": "declared", "evidence": [{"path": "tools/sbom_dependencies.py", "line": python_line, "detail": "SBOM collector uses Python 3.11 tomllib and the standard library"}],
+                          "completeness": "declared", "evidence": [{"path": f"{TOOLS}/sbom_dependencies.py", "line": python_line, "detail": "SBOM collector uses Python 3.11 tomllib and the standard library"}],
                           "notes": ["No Python package installation is required."]},
                          {"name": "Git", "ecosystem": "git", "kind": "application", "scope": "build", "completeness": "unresolved",
-                          "evidence": [{"path": "tools/Sync-Sbom.py", "line": git_line, "detail": "Index snapshot and generated-file staging use the installed Git CLI"}],
+                          "evidence": [{"path": f"{TOOLS}/Sync-Sbom.py", "line": git_line, "detail": "Index snapshot and generated-file staging use the installed Git CLI"}],
                           "notes": ["The repository does not pin the installed Git version."]}]
     scopes = {"repository": normalized(collect_dependencies(inputs, policy["name"]) + tool_dependencies),
               "hosts": normalized(provisioning.get("hosts", [])), "guests": normalized(provisioning.get("guests", []))}
@@ -337,7 +341,7 @@ def generate(files):
             output[OUTPUT + name] = swid_tag(policy, scope, record["name"], record.get("version"), tag_id, record)
         root_tag_id = str(uuid.uuid5(uuid.NAMESPACE_URL, policy["source"] + "/" + scope + "/" + digest))
         output[f"{OUTPUT}{scope}.swidtag"] = swid_tag(policy, scope, f"{policy['name']}-{scope}", inputs.get("VERSION", b"").decode().strip(), root_tag_id, links=links)
-    output[OUTPUT + "inventory.json"] = json_bytes({"schema": "yuruna.sbom-inventory/v1", "generator": "tools/Sync-Sbom.py",
+    output[OUTPUT + "inventory.json"] = json_bytes({"schema": "yuruna.sbom-inventory/v1", "generator": f"{TOOLS}/Sync-Sbom.py",
                  "name": policy["name"], "sourceInputsSha256": digest,
                  "sourceFiles": {name: hashlib.sha256(data).hexdigest() for name, data in sorted(inputs.items())},
                  "counts": {scope: len(records) for scope, records in scopes.items()}, "components": scopes,
@@ -423,8 +427,8 @@ def apply_changes(root, files, writes, removals, staged=False, stage=False):
         for path in removals:
             (root / path).unlink(missing_ok=True)
         if stage and targets:
-            # Object IDs bind exact bytes; file modes also belong to the tree.
-            # Re-reading blobs here doubles repository I/O on every commit.
+            # Each object ID identifies the file contents. The tree also gives the file mode.
+            # A second read of the blobs doubles the I/O for each commit.
             if isinstance(files, IndexSnapshot):
                 unchanged = tuple(entry for entry in read_index(root) if not entry[0].startswith(OUTPUT)) == files.source_index
             else:
@@ -455,7 +459,7 @@ def main(argv=None):
     mode.add_argument("--check", action="store_true")
     parser.add_argument("--staged", action="store_true")
     parser.add_argument("--stage", action="store_true")
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     if args.stage and (not args.staged or args.check):
         parser.error("--stage requires --staged and cannot be combined with --check")

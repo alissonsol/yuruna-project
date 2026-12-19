@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../../../yuruna/test/schemas/sequence.schema.yml
+# yaml-language-server: $schema=../../../../yuruna/framework/runner/schemas/sequence.schema.yml
 
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
@@ -6,48 +6,48 @@
 sequenceGuid: 4207c826-8f03-45dc-b6ea-4de80820f492
 sequenceRevision: 4
 
-description: "Ubuntu Server 26.04 (SSH): create a Kubernetes baseline snapshot for the website."
+description: "The test uses SSH to create a Kubernetes baseline snapshot on Ubuntu Server 26.04 for the website."
 descriptionLocalized:
-  pt-BR: "Ubuntu Server 26.04 (SSH): criar um instantâneo de referência do Kubernetes para o site."
-  zh-CN: "Ubuntu Server 26.04（SSH）：为网站创建 Kubernetes 基线快照。"
-  he-IL: "Ubuntu Server ⁦26.04⁩ (SSH): צרו תמונת מצב בסיסית של Kubernetes עבור האתר."
+  pt-BR: "O teste usa SSH para criar um snapshot de referência do Kubernetes no Ubuntu Server 26.04 para o site."
+  zh-CN: "测试通过 SSH 在 Ubuntu Server 26.04 上为网站创建 Kubernetes 基准快照。"
+  he-IL: "הבדיקה משתמשת ב־⁦SSH⁩ ליצירת תמונת בסיס של ⁦Kubernetes⁩ עבור האתר ב־⁦Ubuntu Server 26.04⁩."
 keystrokeMechanism: ssh
 
 # --- REGION: guestPrerequisites
 guestPrerequisites:
   ubuntu.server.26:
-    # Docker builds the application, so the guest can skip the Code workload.
+    # Docker builds the application. The Code workload is not necessary.
     - start.guest.ubuntu.server.26.ssh
 snapshotPolicy:
-  maxAgeHours: 24
+  maxAgeHours: 2
   rebuildOnMismatch: true
   sourceFiles:
-    - guest/ubuntu.server.26/*.sh
-    - guest/shared/ubuntu.*.sh
-    - host/*/guest.ubuntu.server.26/*.ps1
-    - host/*/modules/*UbuntuServer*.ps1
-    - host/*/modules/Yuruna.Host.psm1
-    - host/*/modules/Import-*Helper.ps1
-    - host/modules/Yuruna.UbuntuImage.psm1
-    - host/modules/Yuruna.Image.psm1
-    - host/vmconfig/ubuntu.server.*
-    - host/vmconfig/guest-dhcp.network-config
-    - host/macos.utm/guest.ubuntu.server.26/config.plist.template
-    - automation/Yuruna.CloudInitTemplate.psm1
-    - automation/Yuruna.Common.psm1
-    - automation/Yuruna.GitHubSource.psm1
-    - automation/Yuruna.GuestSeed.psm1
-    - automation/fetch-and-execute.sh
-    - automation/yuruna-fetch-context.sh
-    - automation/yuruna-network.sh
-    - automation/yuruna-host-locate.sh
-    - automation/yuruna-retry.sh
-    - automation/yuruna-versions.sh
-    - test/modules/Test.Ssh.psm1
-    - test/modules/Test.Config.psm1
-    - test/modules/Test.CachingProxy.psm1
-    - test/sequences/start.guest.ubuntu.server.26*.yml
-    - project/example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml
+    - framework/guest/ubuntu.server.26/*.sh
+    - framework/guest/shared/ubuntu.*.sh
+    - framework/host/*/guest.ubuntu.server.26/*.ps1
+    - framework/host/*/modules/*UbuntuServer*.ps1
+    - framework/host/*/modules/Yuruna.Host.psm1
+    - framework/host/*/modules/Import-*Helper.ps1
+    - framework/host/modules/Yuruna.UbuntuImage.psm1
+    - framework/host/modules/Yuruna.Image.psm1
+    - framework/host/vmconfig/ubuntu.server.*
+    - framework/host/vmconfig/guest-dhcp.network-config
+    - framework/host/macos.utm/guest.ubuntu.server.26/config.plist.template
+    - framework/automation/Yuruna.CloudInitTemplate.psm1
+    - framework/automation/Yuruna.Common.psm1
+    - framework/automation/Yuruna.GitHubSource.psm1
+    - framework/automation/Yuruna.GuestSeed.psm1
+    - framework/automation/fetch-and-execute.sh
+    - framework/automation/yuruna-fetch-context.sh
+    - framework/automation/yuruna-network.sh
+    - framework/automation/yuruna-host-locate.sh
+    - framework/automation/yuruna-retry.sh
+    - framework/automation/yuruna-versions.sh
+    - framework/runner/modules/Test.Ssh.psm1
+    - framework/runner/modules/Test.Config.psm1
+    - framework/runner/modules/Test.CachingProxy.psm1
+    - framework/runner/sequences/start.guest.ubuntu.server.26*.yml
+    - data/work/project/example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml
 variables:
   username: yuwebsite26
   hostname: yuwebsite26
@@ -56,16 +56,16 @@ variables:
 component:
   - action: sshWaitReady
     timeoutSeconds: 300
-    description: "Wait for sshd after reboot"
+    description: "After the restart, wait for sshd."
     descriptionLocalized:
-      pt-BR: "Aguarde pelo sshd após reiniciar"
-      zh-CN: "重启后等待sshd就绪"
-      he-IL: "המתינו ל-sshd לאחר ההפעלה מחדש"
+      pt-BR: "Após a reinicialização, aguarde o sshd."
+      zh-CN: "重新启动后，等待 sshd 就绪。"
+      he-IL: "לאחר ההפעלה מחדש, המתינו ל־⁦sshd⁩."
 
 # --- REGION: workload
 workload:
   - action: sshFetchAndExecute
-    command: "/usr/local/lib/yuruna/fetch-and-execute.sh guest/ubuntu.server.26/ubuntu.server.26.k8s.sh"
+    command: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/ubuntu.server.26/ubuntu.server.26.k8s.sh"
     timeoutSeconds: 3000
     description: "ubuntu.server.26.k8s.sh"
     descriptionLocalized:
@@ -76,16 +76,16 @@ workload:
   - action: sshExec
     command: "kubectl wait --for=condition=Ready nodes --all --timeout=300s && sudo kubeadm certs check-expiration"
     timeoutSeconds: 360
-    description: "Verify Kubernetes and certificate validity before saving"
+    description: "Wait for the Ready condition on all nodes. Then do a check of the certificate expiration dates."
     descriptionLocalized:
-      pt-BR: "Verificar a validade do Kubernetes e do certificado antes de gravar"
-      zh-CN: "保存前验证Kubernetes和证书的有效性"
-      he-IL: "ודאו את תקינות Kubernetes ואת תוקף התעודה לפני השמירה"
+      pt-BR: "Aguarde até que todos os nós estejam no estado Ready. Em seguida, verifique as datas de validade dos certificados."
+      zh-CN: "等待所有节点进入 Ready 状态。然后检查证书的到期日期。"
+      he-IL: "המתינו עד שכל הצמתים יהיו במצב ⁦Ready⁩. לאחר מכן בדקו את תאריכי התפוגה של האישורים."
 
   - action: saveDiskSnapshot
     id: ubuntu-server-26-04-kubernetes-baseline-snapshot
-    description: "Save the Ubuntu Server 26.04 Kubernetes baseline snapshot"
+    description: "Save the Kubernetes baseline snapshot for Ubuntu Server 26.04."
     descriptionLocalized:
-      pt-BR: "Salvar o instantâneo de referência do Kubernetes no Ubuntu Server 26.04"
-      zh-CN: "保存 Ubuntu Server 26.04 的 Kubernetes 基线快照"
-      he-IL: "שמרו את תמונת המצב הבסיסית של Kubernetes ב-Ubuntu Server ⁦26.04⁩"
+      pt-BR: "Salve o snapshot de referência do Kubernetes para o Ubuntu Server 26.04."
+      zh-CN: "保存 Ubuntu Server 26.04 的 Kubernetes 基准快照。"
+      he-IL: "שמרו את תמונת הבסיס של ⁦Kubernetes⁩ עבור ⁦Ubuntu Server 26.04⁩."

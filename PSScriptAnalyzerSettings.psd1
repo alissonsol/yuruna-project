@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.14
+.VERSION 2026.12.18
 .GUID 42813fa1-cf84-4809-b9f3-c711fb218e2c
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -15,7 +15,7 @@
 #>
 
 @{
-    # Keep analyzer rules aligned with the framework; metadata identifies this repository.
+    # Use the framework rules for the analyzer. Keep the metadata for this repository.
     # See https://yuruna.link/4255e584-0003
 
     IncludeDefaultRules = $true

@@ -8,6 +8,6 @@ description: ASP.NET Core text-to-SQL UI container deployed to a Kubernetes clus
 
 type: application
 # --- REGION: version
-version: 2026.12.14
-appVersion: "2026.12.14"
+version: 2026.12.18
+appVersion: "2026.12.18"
 icon: https://github.com/cncf/artwork/blob/master/projects/helm/icon/color/helm-icon-color.svg

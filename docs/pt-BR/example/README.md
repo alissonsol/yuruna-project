@@ -2,35 +2,37 @@
 
 # Exemplos do Yuruna
 
-**NOTA**: Como alguns exemplos compartilham o mesmo componente de
-ingress e o mesmo namespace, implantar um deles pode substituir outro.
-Para restaurar o exemplo que funcionava antes, reimplante suas regras
-de ingress. Consulte a seção Connectivity do
+Alguns exemplos usam o mesmo componente de ingress e o mesmo namespace.
+Uma implantação pode substituir um exemplo anterior.
+Para restaurar o exemplo anterior, implante as regras de ingress dele novamente.
+Consulte a seção Connectivity em
 [Soluções alternativas e FAQ](https://github.com/alissonsol/yuruna/blob/main/docs/workarounds.md).
 
 <a id="42b9e3dc-0002"></a>
 
 ## Teste básico de ponta a ponta
 
-- [Exemplo de site do Yuruna](../../../example/website/README.md): um contêiner simples de site .NET C# implantado em um cluster Kubernetes.
+No [exemplo de site](../../../example/website/README.md), um contêiner de software executa
+o site .NET no Kubernetes. A imagem do contêiner contém o aplicativo em C# e suas dependências.
 
 <a id="42b9e3dc-0003"></a>
 
 ## Exemplos em estágio inicial
 
-- [Yuruna Text-to-SQL](../../../example/text-to-sql/README.md) -- **Versão inicial.** Text-to-SQL
-  agêntico somente leitura em ASP.NET Core + PostgreSQL. Executa
-  localmente e implanta pelo modelo completo de três fases do Yuruna
-  (`Deploy-Resource` / `Publish-Component` / `Deploy-Workload`); o Claude é
-  ativado quando `ANTHROPIC_API_KEY` está definida.
+O [Yuruna Text-to-SQL](../../../example/text-to-sql/README.md) é uma **versão inicial**.
+Este aplicativo web usa o ASP.NET Core para enviar consultas somente leitura ao PostgreSQL.
+Você pode executá-lo localmente ou usar os 3 comandos do Yuruna para a implantação
+(`Deploy-Resource`, `Publish-Component` e `Deploy-Workload`).
+Se você definir `ANTHROPIC_API_KEY`, o aplicativo usará o Claude, a menos
+que `USE_LOCAL_MODEL` selecione o Ollama.
 
 <a id="42b9e3dc-0004"></a>
 
 ## Modelo
 
-- O [modelo de projeto](../../../template/) para criar um novo projeto: copie-o
-  para uma nova pasta, faça as alterações necessárias e adicione o código do
-  componente (procure por `TO-SET`).
+1. Copie o [modelo de projeto](../../../template/) para um novo diretório.
+2. Substitua cada espaço reservado `TO-SET` pelo valor necessário.
+3. Adicione o código dos componentes.
 
 ---
 
@@ -38,6 +40,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.14
+Última revisão: 2026.12.18
 
 Voltar para [yuruna-project](../../../README.md) - [Yuruna](https://yuruna.com)

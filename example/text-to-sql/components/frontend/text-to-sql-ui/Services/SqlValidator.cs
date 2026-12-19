@@ -1,8 +1,8 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42804b9e-d47b-493b-b54e-4a9023b2e796
-// SQL validator: static validation and EXPLAIN cardinality check; see README service
-// notes: https://yuruna.link/4286c679-0007
+// The SQL validator does static validation and the EXPLAIN cardinality check.
+// See https://yuruna.link/4286c679-0007
 
 using System.Text.Json;
 using Npgsql;

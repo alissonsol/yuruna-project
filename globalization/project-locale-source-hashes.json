@@ -6,19 +6,22 @@
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/component/0/description",
       "locale": "pt-BR",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
@@ -48,7 +51,8 @@
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/component/0/steps/2/description",
       "locale": "pt-BR",
-      "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9"
+      "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
@@ -78,19 +82,22 @@
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "f1f482a7a986f48b06438da573bf908d541c47ee4fe47fe33350c8b0b76c2ab8"
+      "sourceHash": "479210bb0600936cdeea520a4f0b89682082ab223f32866348c73e8a6ec15b6a",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "f1f482a7a986f48b06438da573bf908d541c47ee4fe47fe33350c8b0b76c2ab8"
+      "sourceHash": "479210bb0600936cdeea520a4f0b89682082ab223f32866348c73e8a6ec15b6a",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "f1f482a7a986f48b06438da573bf908d541c47ee4fe47fe33350c8b0b76c2ab8"
+      "sourceHash": "479210bb0600936cdeea520a4f0b89682082ab223f32866348c73e8a6ec15b6a",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
@@ -114,37 +121,43 @@
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/workload/1/description",
       "locale": "pt-BR",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.no-break.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/component/0/description",
       "locale": "pt-BR",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
@@ -174,7 +187,8 @@
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/component/0/steps/2/description",
       "locale": "pt-BR",
-      "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9"
+      "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
@@ -204,19 +218,22 @@
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "f1f482a7a986f48b06438da573bf908d541c47ee4fe47fe33350c8b0b76c2ab8"
+      "sourceHash": "479210bb0600936cdeea520a4f0b89682082ab223f32866348c73e8a6ec15b6a",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "f1f482a7a986f48b06438da573bf908d541c47ee4fe47fe33350c8b0b76c2ab8"
+      "sourceHash": "479210bb0600936cdeea520a4f0b89682082ab223f32866348c73e8a6ec15b6a",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "f1f482a7a986f48b06438da573bf908d541c47ee4fe47fe33350c8b0b76c2ab8"
+      "sourceHash": "479210bb0600936cdeea520a4f0b89682082ab223f32866348c73e8a6ec15b6a",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
@@ -258,37 +275,43 @@
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/workload/2/description",
       "locale": "he-IL",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/workload/2/description",
       "locale": "pt-BR",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch01.website.example.yml",
       "fieldPath": "/workload/2/description",
       "locale": "zh-CN",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/component/0/description",
       "locale": "pt-BR",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
@@ -318,7 +341,8 @@
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/component/0/steps/2/description",
       "locale": "pt-BR",
-      "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9"
+      "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
@@ -348,21 +372,21 @@
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "ce3966bb08c04c10d9205129f28feb2762b3864309a92206eeae0e6b42d1df18",
+      "sourceHash": "db51c5d826a8f85c2a1c8573face68c1daf16eade37bb8e954a217ee28a9094b",
       "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "ce3966bb08c04c10d9205129f28feb2762b3864309a92206eeae0e6b42d1df18",
+      "sourceHash": "db51c5d826a8f85c2a1c8573face68c1daf16eade37bb8e954a217ee28a9094b",
       "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "ce3966bb08c04c10d9205129f28feb2762b3864309a92206eeae0e6b42d1df18",
+      "sourceHash": "db51c5d826a8f85c2a1c8573face68c1daf16eade37bb8e954a217ee28a9094b",
       "origin": "machine"
     },
     {
@@ -387,19 +411,22 @@
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/1/description",
       "locale": "pt-BR",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
@@ -423,19 +450,22 @@
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/3/description",
       "locale": "he-IL",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/3/description",
       "locale": "pt-BR",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/3/description",
       "locale": "zh-CN",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
@@ -477,55 +507,64 @@
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/6/description",
       "locale": "he-IL",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/6/description",
       "locale": "pt-BR",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/6/description",
       "locale": "zh-CN",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/7/description",
       "locale": "he-IL",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/7/description",
       "locale": "pt-BR",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.no-break.yml",
       "fieldPath": "/workload/7/description",
       "locale": "zh-CN",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/component/0/description",
       "locale": "pt-BR",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
@@ -555,7 +594,8 @@
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/component/0/steps/2/description",
       "locale": "pt-BR",
-      "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9"
+      "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
@@ -585,21 +625,21 @@
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "498d4f7768a8a00068f3402b1152c761adad6abd4cc7707cd0b69fa3738f4ede",
+      "sourceHash": "892dcf359ac2a9f937519e2412a98c1a6b965df5abe0b4fbcb4747f522b91921",
       "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "498d4f7768a8a00068f3402b1152c761adad6abd4cc7707cd0b69fa3738f4ede",
+      "sourceHash": "892dcf359ac2a9f937519e2412a98c1a6b965df5abe0b4fbcb4747f522b91921",
       "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "498d4f7768a8a00068f3402b1152c761adad6abd4cc7707cd0b69fa3738f4ede",
+      "sourceHash": "892dcf359ac2a9f937519e2412a98c1a6b965df5abe0b4fbcb4747f522b91921",
       "origin": "machine"
     },
     {
@@ -624,19 +664,22 @@
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/1/description",
       "locale": "pt-BR",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
@@ -660,19 +703,22 @@
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/3/description",
       "locale": "he-IL",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/3/description",
       "locale": "pt-BR",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/3/description",
       "locale": "zh-CN",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
@@ -714,19 +760,22 @@
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/6/description",
       "locale": "he-IL",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/6/description",
       "locale": "pt-BR",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/6/description",
       "locale": "zh-CN",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
@@ -750,37 +799,43 @@
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/8/description",
       "locale": "he-IL",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/8/description",
       "locale": "pt-BR",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "book/test/ch02.website.k8s.dotnet.yml",
       "fieldPath": "/workload/8/description",
       "locale": "zh-CN",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/component/0/description",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml"
+      "locale": "pt-BR",
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
@@ -807,10 +862,11 @@
       "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/component/0/steps/2/description",
+      "locale": "pt-BR",
       "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml"
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
@@ -840,21 +896,21 @@
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "3c928c839a352b8bb653cb4c2480b2eadbb8388bda2a86faeff78fa151605371",
+      "sourceHash": "6701b5019918b1fa77611f2640411e93016a05241eb271bb13727744efa24a2c",
       "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "3c928c839a352b8bb653cb4c2480b2eadbb8388bda2a86faeff78fa151605371",
+      "sourceHash": "6701b5019918b1fa77611f2640411e93016a05241eb271bb13727744efa24a2c",
       "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "3c928c839a352b8bb653cb4c2480b2eadbb8388bda2a86faeff78fa151605371",
+      "sourceHash": "6701b5019918b1fa77611f2640411e93016a05241eb271bb13727744efa24a2c",
       "origin": "machine"
     },
     {
@@ -879,19 +935,22 @@
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/workload/1/description",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml"
+      "locale": "pt-BR",
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
@@ -915,39 +974,42 @@
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/workload/3/description",
       "locale": "he-IL",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
-    },
-    {
-      "locale": "pt-BR",
-      "fieldPath": "/workload/3/description",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/workload/3/description",
+      "locale": "pt-BR",
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
+    },
+    {
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
+      "fieldPath": "/workload/3/description",
       "locale": "zh-CN",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/workload/4/description",
       "locale": "he-IL",
-      "sourceHash": "34d3910950f299508aa9cec75aa2824bc617647cd18def55b5531e24203c14d7",
+      "sourceHash": "55fc619fbf5baed5fb0e27731716eb936a48286a46c83c39b5a8b1eba2078f9d",
       "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/workload/4/description",
       "locale": "pt-BR",
-      "sourceHash": "34d3910950f299508aa9cec75aa2824bc617647cd18def55b5531e24203c14d7",
+      "sourceHash": "55fc619fbf5baed5fb0e27731716eb936a48286a46c83c39b5a8b1eba2078f9d",
       "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml",
       "fieldPath": "/workload/4/description",
       "locale": "zh-CN",
-      "sourceHash": "34d3910950f299508aa9cec75aa2824bc617647cd18def55b5531e24203c14d7",
+      "sourceHash": "55fc619fbf5baed5fb0e27731716eb936a48286a46c83c39b5a8b1eba2078f9d",
       "origin": "machine"
     },
     {
@@ -975,19 +1037,22 @@
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/component/1/description",
       "locale": "he-IL",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/component/1/description",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml"
+      "locale": "pt-BR",
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/component/1/description",
       "locale": "zh-CN",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
@@ -1014,10 +1079,11 @@
       "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/component/1/steps/2/description",
+      "locale": "pt-BR",
       "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml"
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
@@ -1047,21 +1113,21 @@
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "27f7ec7614be6dfba4aea7085be95c65d1f0545a28f391581091c5e2f82a36a4",
+      "sourceHash": "3b4e6cb753af8a48401d1224112309679ea11c94ae9015300a52b34a1385f737",
       "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "27f7ec7614be6dfba4aea7085be95c65d1f0545a28f391581091c5e2f82a36a4",
+      "sourceHash": "3b4e6cb753af8a48401d1224112309679ea11c94ae9015300a52b34a1385f737",
       "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "27f7ec7614be6dfba4aea7085be95c65d1f0545a28f391581091c5e2f82a36a4",
+      "sourceHash": "3b4e6cb753af8a48401d1224112309679ea11c94ae9015300a52b34a1385f737",
       "origin": "machine"
     },
     {
@@ -1086,73 +1152,85 @@
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "35da1a31338d40fbf92c4dcd86cac6c472f0e6f5d42a07822608f998575a78d5"
-    },
-    {
-      "locale": "pt-BR",
-      "fieldPath": "/workload/1/description",
-      "sourceHash": "35da1a31338d40fbf92c4dcd86cac6c472f0e6f5d42a07822608f998575a78d5",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml"
+      "sourceHash": "d381aa55e601449155e678fa8dff7ab11806c330eaf9d4a4f6ea43b8c4b7e6bf",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/1/description",
+      "locale": "pt-BR",
+      "sourceHash": "d381aa55e601449155e678fa8dff7ab11806c330eaf9d4a4f6ea43b8c4b7e6bf",
+      "origin": "machine"
+    },
+    {
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
+      "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "35da1a31338d40fbf92c4dcd86cac6c472f0e6f5d42a07822608f998575a78d5"
+      "sourceHash": "d381aa55e601449155e678fa8dff7ab11806c330eaf9d4a4f6ea43b8c4b7e6bf",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/2/description",
       "locale": "he-IL",
-      "sourceHash": "1db0f3cc773aaf45171d0660f6107006aa701a406800501e6ebaf0a2e83e83d6"
+      "sourceHash": "33e09b5187964f888ad3caae21a6694249162f08b01bfb2024acb333173acd9e",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/2/description",
-      "sourceHash": "1db0f3cc773aaf45171d0660f6107006aa701a406800501e6ebaf0a2e83e83d6",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml"
+      "locale": "pt-BR",
+      "sourceHash": "33e09b5187964f888ad3caae21a6694249162f08b01bfb2024acb333173acd9e",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/2/description",
       "locale": "zh-CN",
-      "sourceHash": "1db0f3cc773aaf45171d0660f6107006aa701a406800501e6ebaf0a2e83e83d6"
+      "sourceHash": "33e09b5187964f888ad3caae21a6694249162f08b01bfb2024acb333173acd9e",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/3/description",
       "locale": "he-IL",
-      "sourceHash": "006bf581acae338d8534cef6703f6c1e0e760671ccb069c2497ce40696c4f9d2"
+      "sourceHash": "46af47705e59243e9addfb343c2ca5007e87424c77130edad2109784cbc1dd41",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/3/description",
-      "sourceHash": "006bf581acae338d8534cef6703f6c1e0e760671ccb069c2497ce40696c4f9d2",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml"
+      "locale": "pt-BR",
+      "sourceHash": "46af47705e59243e9addfb343c2ca5007e87424c77130edad2109784cbc1dd41",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/3/description",
       "locale": "zh-CN",
-      "sourceHash": "006bf581acae338d8534cef6703f6c1e0e760671ccb069c2497ce40696c4f9d2"
+      "sourceHash": "46af47705e59243e9addfb343c2ca5007e87424c77130edad2109784cbc1dd41",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/4/description",
       "locale": "he-IL",
-      "sourceHash": "68e89257ac4f92a748c39cfea22d908047c693ea55924ba89de84ae2eeead2e9"
+      "sourceHash": "d602f1a6c541fc3628eedd58a48b11c9e03b28bc210bab3fd4bcb4df851433a0",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/4/description",
-      "sourceHash": "68e89257ac4f92a748c39cfea22d908047c693ea55924ba89de84ae2eeead2e9",
-      "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml"
+      "locale": "pt-BR",
+      "sourceHash": "d602f1a6c541fc3628eedd58a48b11c9e03b28bc210bab3fd4bcb4df851433a0",
+      "origin": "machine"
     },
     {
       "path": "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml",
       "fieldPath": "/workload/4/description",
       "locale": "zh-CN",
-      "sourceHash": "68e89257ac4f92a748c39cfea22d908047c693ea55924ba89de84ae2eeead2e9"
+      "sourceHash": "d602f1a6c541fc3628eedd58a48b11c9e03b28bc210bab3fd4bcb4df851433a0",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/website.ubuntu24.warm.yml",
@@ -1179,19 +1257,22 @@
       "path": "example/website/test/website.ubuntu24.warm.yml",
       "fieldPath": "/steps/0/description",
       "locale": "he-IL",
-      "sourceHash": "adabd21f230784e27420849da88c587ae826ad015c0632fe06a4a98bedaa689e"
+      "sourceHash": "dde6a2922d6f46260f32067b3720f8d66e35210769b2438b73466feb5140874f",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/website.ubuntu24.warm.yml",
       "fieldPath": "/steps/0/description",
-      "sourceHash": "adabd21f230784e27420849da88c587ae826ad015c0632fe06a4a98bedaa689e",
-      "path": "example/website/test/website.ubuntu24.warm.yml"
+      "locale": "pt-BR",
+      "sourceHash": "dde6a2922d6f46260f32067b3720f8d66e35210769b2438b73466feb5140874f",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/website.ubuntu24.warm.yml",
       "fieldPath": "/steps/0/description",
       "locale": "zh-CN",
-      "sourceHash": "adabd21f230784e27420849da88c587ae826ad015c0632fe06a4a98bedaa689e"
+      "sourceHash": "dde6a2922d6f46260f32067b3720f8d66e35210769b2438b73466feb5140874f",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/website.ubuntu26.warm.yml",
@@ -1218,57 +1299,63 @@
       "path": "example/website/test/website.ubuntu26.warm.yml",
       "fieldPath": "/steps/0/description",
       "locale": "he-IL",
-      "sourceHash": "adabd21f230784e27420849da88c587ae826ad015c0632fe06a4a98bedaa689e"
+      "sourceHash": "dde6a2922d6f46260f32067b3720f8d66e35210769b2438b73466feb5140874f",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/website.ubuntu26.warm.yml",
       "fieldPath": "/steps/0/description",
-      "sourceHash": "adabd21f230784e27420849da88c587ae826ad015c0632fe06a4a98bedaa689e",
-      "path": "example/website/test/website.ubuntu26.warm.yml"
+      "locale": "pt-BR",
+      "sourceHash": "dde6a2922d6f46260f32067b3720f8d66e35210769b2438b73466feb5140874f",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/website.ubuntu26.warm.yml",
       "fieldPath": "/steps/0/description",
       "locale": "zh-CN",
-      "sourceHash": "adabd21f230784e27420849da88c587ae826ad015c0632fe06a4a98bedaa689e"
+      "sourceHash": "dde6a2922d6f46260f32067b3720f8d66e35210769b2438b73466feb5140874f",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21"
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/component/0/description",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21"
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "bc8d78dfc314ccbff1731beb28f5ccb85aedbe469fb4c45bcee2caf1e5d2b18e",
+      "sourceHash": "478dc436d6f9780b4e1f41ad35e57e2b8da68c39714922f66d1696da2284c086",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "bc8d78dfc314ccbff1731beb28f5ccb85aedbe469fb4c45bcee2caf1e5d2b18e",
+      "sourceHash": "478dc436d6f9780b4e1f41ad35e57e2b8da68c39714922f66d1696da2284c086",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "bc8d78dfc314ccbff1731beb28f5ccb85aedbe469fb4c45bcee2caf1e5d2b18e",
+      "sourceHash": "478dc436d6f9780b4e1f41ad35e57e2b8da68c39714922f66d1696da2284c086",
       "origin": "machine"
     },
     {
@@ -1293,94 +1380,106 @@
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "7c1e11227ca842e1bffd31079d49dc6057f79defa3f07b8cb92f3380c1ada18b"
-    },
-    {
-      "locale": "pt-BR",
-      "fieldPath": "/workload/1/description",
-      "sourceHash": "7c1e11227ca842e1bffd31079d49dc6057f79defa3f07b8cb92f3380c1ada18b",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml"
+      "sourceHash": "ddcee94951bd483e5934409a50a41b40b860cf133d07934bfdd704cc98598b7d",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/1/description",
+      "locale": "pt-BR",
+      "sourceHash": "ddcee94951bd483e5934409a50a41b40b860cf133d07934bfdd704cc98598b7d",
+      "origin": "machine"
+    },
+    {
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
+      "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "7c1e11227ca842e1bffd31079d49dc6057f79defa3f07b8cb92f3380c1ada18b"
+      "sourceHash": "ddcee94951bd483e5934409a50a41b40b860cf133d07934bfdd704cc98598b7d",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "he-IL",
-      "sourceHash": "b02992f3cfaf3f84c469bb2393e80e6aafff03c713545abd22706ab3371fff20",
+      "sourceHash": "883ce451d5aa1645b2c2adb97c6ee03f8dbfb9545c99e7e9b07a200c811ecd00",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "pt-BR",
-      "sourceHash": "b02992f3cfaf3f84c469bb2393e80e6aafff03c713545abd22706ab3371fff20",
+      "sourceHash": "883ce451d5aa1645b2c2adb97c6ee03f8dbfb9545c99e7e9b07a200c811ecd00",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "zh-CN",
-      "sourceHash": "b02992f3cfaf3f84c469bb2393e80e6aafff03c713545abd22706ab3371fff20",
+      "sourceHash": "883ce451d5aa1645b2c2adb97c6ee03f8dbfb9545c99e7e9b07a200c811ecd00",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21"
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/component/0/description",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21"
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/component/1/description",
       "locale": "he-IL",
-      "sourceHash": "7bb52c5da52735728708009f195ca250a9839196c73c8f48f8eba8dfe972cf21"
+      "sourceHash": "d485dbc4eceeb1647a0de245a336e770c14f2011778b8a5763ac2788a3709c31",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/component/1/description",
-      "sourceHash": "7bb52c5da52735728708009f195ca250a9839196c73c8f48f8eba8dfe972cf21",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "d485dbc4eceeb1647a0de245a336e770c14f2011778b8a5763ac2788a3709c31",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/component/1/description",
       "locale": "zh-CN",
-      "sourceHash": "7bb52c5da52735728708009f195ca250a9839196c73c8f48f8eba8dfe972cf21"
+      "sourceHash": "d485dbc4eceeb1647a0de245a336e770c14f2011778b8a5763ac2788a3709c31",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "765007177f28f34b590a5b425e69701a1de59c59321911794cb017c8b75ef090"
+      "sourceHash": "ce63e0804380eef881fc0340bf18a921dcff2bf203ab13838fa45a795a17b0eb",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/description",
-      "sourceHash": "765007177f28f34b590a5b425e69701a1de59c59321911794cb017c8b75ef090",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "ce63e0804380eef881fc0340bf18a921dcff2bf203ab13838fa45a795a17b0eb",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "765007177f28f34b590a5b425e69701a1de59c59321911794cb017c8b75ef090"
+      "sourceHash": "ce63e0804380eef881fc0340bf18a921dcff2bf203ab13838fa45a795a17b0eb",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
@@ -1404,19 +1503,22 @@
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "088776b74cae5eae23501636005538c4f1b747ec8bbd78c814ef4f5f6a157993"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/workload/1/description",
-      "sourceHash": "088776b74cae5eae23501636005538c4f1b747ec8bbd78c814ef4f5f6a157993",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "088776b74cae5eae23501636005538c4f1b747ec8bbd78c814ef4f5f6a157993"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
@@ -1440,96 +1542,105 @@
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/workload/3/description",
       "locale": "he-IL",
-      "sourceHash": "554508f11c3ad586134554bd839f3afde4711b0bad5112e9262cb629e4ebd3eb"
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/workload/3/description",
-      "sourceHash": "554508f11c3ad586134554bd839f3afde4711b0bad5112e9262cb629e4ebd3eb",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml",
       "fieldPath": "/workload/3/description",
       "locale": "zh-CN",
-      "sourceHash": "554508f11c3ad586134554bd839f3afde4711b0bad5112e9262cb629e4ebd3eb"
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "a25398c8e641980111c4f7a9069c057bff93d22fd5de99eeb5d45271007900cc",
+      "sourceHash": "bc7dca5d3a083593abcc78a3f667216a1b2525d17608ee4fca17ac73173855ae",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "pt-BR",
-      "sourceHash": "a25398c8e641980111c4f7a9069c057bff93d22fd5de99eeb5d45271007900cc",
+      "sourceHash": "bc7dca5d3a083593abcc78a3f667216a1b2525d17608ee4fca17ac73173855ae",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "a25398c8e641980111c4f7a9069c057bff93d22fd5de99eeb5d45271007900cc",
+      "sourceHash": "bc7dca5d3a083593abcc78a3f667216a1b2525d17608ee4fca17ac73173855ae",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/1/description",
       "locale": "he-IL",
-      "sourceHash": "fbe0e847184cdbd28d1c9c69e235e874c5c240110f7287bbc113290a44e86153"
+      "sourceHash": "8a70d4ddb5cba76bc552f96d4c64fc4ca565aa904a187cad1bccaa974723e98c",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/1/description",
-      "sourceHash": "fbe0e847184cdbd28d1c9c69e235e874c5c240110f7287bbc113290a44e86153",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "8a70d4ddb5cba76bc552f96d4c64fc4ca565aa904a187cad1bccaa974723e98c",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/1/description",
       "locale": "zh-CN",
-      "sourceHash": "fbe0e847184cdbd28d1c9c69e235e874c5c240110f7287bbc113290a44e86153"
+      "sourceHash": "8a70d4ddb5cba76bc552f96d4c64fc4ca565aa904a187cad1bccaa974723e98c",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/2/description",
       "locale": "he-IL",
-      "sourceHash": "06c2411db6690c9814580003d23274cb9fc3021ec0865498505f9def6bc2909f"
+      "sourceHash": "d79038f5cce5611e4ee98c5035fa640c80e0bdc3b00a6fe17c6bb18fb52a1a99",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/2/description",
-      "sourceHash": "06c2411db6690c9814580003d23274cb9fc3021ec0865498505f9def6bc2909f",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "d79038f5cce5611e4ee98c5035fa640c80e0bdc3b00a6fe17c6bb18fb52a1a99",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/2/description",
       "locale": "zh-CN",
-      "sourceHash": "06c2411db6690c9814580003d23274cb9fc3021ec0865498505f9def6bc2909f"
+      "sourceHash": "d79038f5cce5611e4ee98c5035fa640c80e0bdc3b00a6fe17c6bb18fb52a1a99",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "ae1708b10718db28064640de448d981003078fcbde28004fa7b92f401e645a2e",
+      "sourceHash": "13b97a1e8fbaa5a1b52244ca51c943e778631b48fe3c97510a541f9380a9e913",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "ae1708b10718db28064640de448d981003078fcbde28004fa7b92f401e645a2e",
+      "sourceHash": "13b97a1e8fbaa5a1b52244ca51c943e778631b48fe3c97510a541f9380a9e913",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "ae1708b10718db28064640de448d981003078fcbde28004fa7b92f401e645a2e",
+      "sourceHash": "13b97a1e8fbaa5a1b52244ca51c943e778631b48fe3c97510a541f9380a9e913",
       "origin": "machine"
     },
     {
@@ -1554,55 +1665,64 @@
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "253453ed0b159b84133c5693616785d1c7cfd93e6a736acfdc5328d76de86d99"
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/1/description",
-      "sourceHash": "253453ed0b159b84133c5693616785d1c7cfd93e6a736acfdc5328d76de86d99",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "253453ed0b159b84133c5693616785d1c7cfd93e6a736acfdc5328d76de86d99"
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "he-IL",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/2/description",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "zh-CN",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/component/0/description",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
@@ -1629,10 +1749,11 @@
       "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/component/0/steps/2/description",
+      "locale": "pt-BR",
       "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml"
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
@@ -1662,19 +1783,22 @@
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "329f504f0ca02a6ec5dc14291b6c13196fd099d8712244235f29bc8c4190979d"
+      "sourceHash": "043a2ab107faecaec9d83be61da2ff6947c9ed8916488b3e184081b45863d3e7",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/description",
-      "sourceHash": "329f504f0ca02a6ec5dc14291b6c13196fd099d8712244235f29bc8c4190979d",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "043a2ab107faecaec9d83be61da2ff6947c9ed8916488b3e184081b45863d3e7",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "329f504f0ca02a6ec5dc14291b6c13196fd099d8712244235f29bc8c4190979d"
+      "sourceHash": "043a2ab107faecaec9d83be61da2ff6947c9ed8916488b3e184081b45863d3e7",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
@@ -1698,19 +1822,22 @@
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/1/description",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
@@ -1734,19 +1861,22 @@
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/3/description",
       "locale": "he-IL",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/3/description",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/3/description",
       "locale": "zh-CN",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
@@ -1788,75 +1918,84 @@
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/6/description",
       "locale": "he-IL",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/6/description",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/6/description",
       "locale": "zh-CN",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/7/description",
       "locale": "he-IL",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/7/description",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d",
-      "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml",
       "fieldPath": "/workload/7/description",
       "locale": "zh-CN",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21"
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/component/0/description",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21"
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "567ca89b5d5baa17efb47b590ad3abefa6ca1ac54ea8c91b7960d69d5dfe6fb4",
+      "sourceHash": "569e18444993ac821d5d555da4b30a6fa4f1888b93c214b1660a711a5f6226c0",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "567ca89b5d5baa17efb47b590ad3abefa6ca1ac54ea8c91b7960d69d5dfe6fb4",
+      "sourceHash": "569e18444993ac821d5d555da4b30a6fa4f1888b93c214b1660a711a5f6226c0",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "567ca89b5d5baa17efb47b590ad3abefa6ca1ac54ea8c91b7960d69d5dfe6fb4",
+      "sourceHash": "569e18444993ac821d5d555da4b30a6fa4f1888b93c214b1660a711a5f6226c0",
       "origin": "machine"
     },
     {
@@ -1881,94 +2020,106 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "7c1e11227ca842e1bffd31079d49dc6057f79defa3f07b8cb92f3380c1ada18b"
-    },
-    {
-      "locale": "pt-BR",
-      "fieldPath": "/workload/1/description",
-      "sourceHash": "7c1e11227ca842e1bffd31079d49dc6057f79defa3f07b8cb92f3380c1ada18b",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml"
+      "sourceHash": "ddcee94951bd483e5934409a50a41b40b860cf133d07934bfdd704cc98598b7d",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/1/description",
+      "locale": "pt-BR",
+      "sourceHash": "ddcee94951bd483e5934409a50a41b40b860cf133d07934bfdd704cc98598b7d",
+      "origin": "machine"
+    },
+    {
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
+      "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "7c1e11227ca842e1bffd31079d49dc6057f79defa3f07b8cb92f3380c1ada18b"
+      "sourceHash": "ddcee94951bd483e5934409a50a41b40b860cf133d07934bfdd704cc98598b7d",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "he-IL",
-      "sourceHash": "e6e5fa7577ffecc67a967265cece7773592155e724a24553a5e0c8c649ed22a1",
+      "sourceHash": "e0cb7bda0d416b2082a05f0c7437f1c79fa8da126c7ec77d67cbbbd2c3430195",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "pt-BR",
-      "sourceHash": "e6e5fa7577ffecc67a967265cece7773592155e724a24553a5e0c8c649ed22a1",
+      "sourceHash": "e0cb7bda0d416b2082a05f0c7437f1c79fa8da126c7ec77d67cbbbd2c3430195",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "zh-CN",
-      "sourceHash": "e6e5fa7577ffecc67a967265cece7773592155e724a24553a5e0c8c649ed22a1",
+      "sourceHash": "e0cb7bda0d416b2082a05f0c7437f1c79fa8da126c7ec77d67cbbbd2c3430195",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21"
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/component/0/description",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "c93b4c8baa5866feb8a8ac12f9ac724b190b4dfa1adc3f599aca441df3f29e21"
+      "sourceHash": "3b31a0027a6ff7c2487df9d93c061d58286fc36a6af029a4bcf6afa8f3764770",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/component/1/description",
       "locale": "he-IL",
-      "sourceHash": "7bb52c5da52735728708009f195ca250a9839196c73c8f48f8eba8dfe972cf21"
+      "sourceHash": "d485dbc4eceeb1647a0de245a336e770c14f2011778b8a5763ac2788a3709c31",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/component/1/description",
-      "sourceHash": "7bb52c5da52735728708009f195ca250a9839196c73c8f48f8eba8dfe972cf21",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "d485dbc4eceeb1647a0de245a336e770c14f2011778b8a5763ac2788a3709c31",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/component/1/description",
       "locale": "zh-CN",
-      "sourceHash": "7bb52c5da52735728708009f195ca250a9839196c73c8f48f8eba8dfe972cf21"
+      "sourceHash": "d485dbc4eceeb1647a0de245a336e770c14f2011778b8a5763ac2788a3709c31",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "f24cf7769050ebb6aa4383476155b1afe023caee037b06c2f51de335751c9a31"
+      "sourceHash": "36cc08374d7a93c1cc152d15f2af0df9c16663016ff49f09a2a9d9dd1da13c71",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/description",
-      "sourceHash": "f24cf7769050ebb6aa4383476155b1afe023caee037b06c2f51de335751c9a31",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "36cc08374d7a93c1cc152d15f2af0df9c16663016ff49f09a2a9d9dd1da13c71",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "f24cf7769050ebb6aa4383476155b1afe023caee037b06c2f51de335751c9a31"
+      "sourceHash": "36cc08374d7a93c1cc152d15f2af0df9c16663016ff49f09a2a9d9dd1da13c71",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
@@ -1992,19 +2143,22 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "088776b74cae5eae23501636005538c4f1b747ec8bbd78c814ef4f5f6a157993"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/workload/1/description",
-      "sourceHash": "088776b74cae5eae23501636005538c4f1b747ec8bbd78c814ef4f5f6a157993",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "088776b74cae5eae23501636005538c4f1b747ec8bbd78c814ef4f5f6a157993"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
@@ -2028,96 +2182,105 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/workload/3/description",
       "locale": "he-IL",
-      "sourceHash": "554508f11c3ad586134554bd839f3afde4711b0bad5112e9262cb629e4ebd3eb"
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/workload/3/description",
-      "sourceHash": "554508f11c3ad586134554bd839f3afde4711b0bad5112e9262cb629e4ebd3eb",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml",
       "fieldPath": "/workload/3/description",
       "locale": "zh-CN",
-      "sourceHash": "554508f11c3ad586134554bd839f3afde4711b0bad5112e9262cb629e4ebd3eb"
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "2411d6ab732da3bcfc169699af646af96377e117fb6a4b1d34aa973f3b6ca019",
+      "sourceHash": "e0c091f0f164d5a96dd4c45a617e3d8921455c4ca30b21aa522091f4b64afb24",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "pt-BR",
-      "sourceHash": "2411d6ab732da3bcfc169699af646af96377e117fb6a4b1d34aa973f3b6ca019",
+      "sourceHash": "e0c091f0f164d5a96dd4c45a617e3d8921455c4ca30b21aa522091f4b64afb24",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "2411d6ab732da3bcfc169699af646af96377e117fb6a4b1d34aa973f3b6ca019",
+      "sourceHash": "e0c091f0f164d5a96dd4c45a617e3d8921455c4ca30b21aa522091f4b64afb24",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/1/description",
       "locale": "he-IL",
-      "sourceHash": "fbe0e847184cdbd28d1c9c69e235e874c5c240110f7287bbc113290a44e86153"
+      "sourceHash": "8a70d4ddb5cba76bc552f96d4c64fc4ca565aa904a187cad1bccaa974723e98c",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/1/description",
-      "sourceHash": "fbe0e847184cdbd28d1c9c69e235e874c5c240110f7287bbc113290a44e86153",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "8a70d4ddb5cba76bc552f96d4c64fc4ca565aa904a187cad1bccaa974723e98c",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/1/description",
       "locale": "zh-CN",
-      "sourceHash": "fbe0e847184cdbd28d1c9c69e235e874c5c240110f7287bbc113290a44e86153"
+      "sourceHash": "8a70d4ddb5cba76bc552f96d4c64fc4ca565aa904a187cad1bccaa974723e98c",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/2/description",
       "locale": "he-IL",
-      "sourceHash": "06c2411db6690c9814580003d23274cb9fc3021ec0865498505f9def6bc2909f"
+      "sourceHash": "d79038f5cce5611e4ee98c5035fa640c80e0bdc3b00a6fe17c6bb18fb52a1a99",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/2/description",
-      "sourceHash": "06c2411db6690c9814580003d23274cb9fc3021ec0865498505f9def6bc2909f",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "d79038f5cce5611e4ee98c5035fa640c80e0bdc3b00a6fe17c6bb18fb52a1a99",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/component/2/description",
       "locale": "zh-CN",
-      "sourceHash": "06c2411db6690c9814580003d23274cb9fc3021ec0865498505f9def6bc2909f"
+      "sourceHash": "d79038f5cce5611e4ee98c5035fa640c80e0bdc3b00a6fe17c6bb18fb52a1a99",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "dbe1cbaf847057f227eaa39fb6df5249933f3d45c568eef660bfc52ab980bdfb",
+      "sourceHash": "d8619e87d84787b055ee55e8eb1866cc65abec70acb70645a40afea397f43452",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "dbe1cbaf847057f227eaa39fb6df5249933f3d45c568eef660bfc52ab980bdfb",
+      "sourceHash": "d8619e87d84787b055ee55e8eb1866cc65abec70acb70645a40afea397f43452",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "dbe1cbaf847057f227eaa39fb6df5249933f3d45c568eef660bfc52ab980bdfb",
+      "sourceHash": "d8619e87d84787b055ee55e8eb1866cc65abec70acb70645a40afea397f43452",
       "origin": "machine"
     },
     {
@@ -2142,55 +2305,64 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "253453ed0b159b84133c5693616785d1c7cfd93e6a736acfdc5328d76de86d99"
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/1/description",
-      "sourceHash": "253453ed0b159b84133c5693616785d1c7cfd93e6a736acfdc5328d76de86d99",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "253453ed0b159b84133c5693616785d1c7cfd93e6a736acfdc5328d76de86d99"
+      "sourceHash": "3dc26a1386fed26a70e358f6490e47917e6ea1cac4facbbccf72c9d85251f457",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "he-IL",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/2/description",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml"
+      "locale": "pt-BR",
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "zh-CN",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/component/0/description",
       "locale": "he-IL",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/component/0/description",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/component/0/description",
       "locale": "zh-CN",
-      "sourceHash": "7e45c239af8ceb3c6dc3af397e374bf8dec1434b5efdeaaf9eec1e9608624ce4"
+      "sourceHash": "1ce3f1e25071e63269823ec036f6f28e8fea20cfcd550daa1b740afa4a335ce0",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
@@ -2217,10 +2389,11 @@
       "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/component/0/steps/2/description",
+      "locale": "pt-BR",
       "sourceHash": "e608ec06fdaf57f018a1212eff1ff84a8979e3b6d540ba70574d58e2094ee7d9",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml"
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
@@ -2250,19 +2423,22 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "45176bb64548907e62d84a5dc35bce31b647047e181a668e203aef7b46ffcf64"
+      "sourceHash": "6077e4edcf68662899ba3cf0be73b4f27ec4ad7762d0a20f839dbf5d7fe5b348",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/description",
-      "sourceHash": "45176bb64548907e62d84a5dc35bce31b647047e181a668e203aef7b46ffcf64",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "6077e4edcf68662899ba3cf0be73b4f27ec4ad7762d0a20f839dbf5d7fe5b348",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "45176bb64548907e62d84a5dc35bce31b647047e181a668e203aef7b46ffcf64"
+      "sourceHash": "6077e4edcf68662899ba3cf0be73b4f27ec4ad7762d0a20f839dbf5d7fe5b348",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
@@ -2286,19 +2462,22 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/1/description",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "03b256191ab06c37259b3e8b13a2d0ca4f2f2784b23560e41d4b3bfd61784a0c"
+      "sourceHash": "74051d327502b6810dfb18fecfacd28b9aa3fb0884e6cf86d2e5aa97dd2a95e1",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
@@ -2322,19 +2501,22 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/3/description",
       "locale": "he-IL",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/3/description",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/3/description",
       "locale": "zh-CN",
-      "sourceHash": "c65d9a2bccaba1a6c9d67a9fc82c7f596d1aceec0e88cfa862c7cb104263ee9a"
+      "sourceHash": "7babe2e5bd010341c33044961f6ed0691b17b3fced14aa5f9db2dae77e48e3d9",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
@@ -2376,57 +2558,63 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/6/description",
       "locale": "he-IL",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
-    },
-    {
-      "locale": "pt-BR",
-      "fieldPath": "/workload/6/description",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/6/description",
+      "locale": "pt-BR",
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
+    },
+    {
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
+      "fieldPath": "/workload/6/description",
       "locale": "zh-CN",
-      "sourceHash": "73b6786c0a608a6a059050c9258e447ad5e0b000e13dec8c0193395209a2a9ef"
+      "sourceHash": "a6705373cc5f54a152dad52542755cb29c104e495896330a02c433d1817434e5",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/7/description",
       "locale": "he-IL",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
-      "locale": "pt-BR",
+      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/7/description",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d",
-      "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml"
+      "locale": "pt-BR",
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml",
       "fieldPath": "/workload/7/description",
       "locale": "zh-CN",
-      "sourceHash": "e6b15ea7d48b5f9889dabe68060d163e9f628dc87099fd5a8c9de4c03a53649d"
+      "sourceHash": "7cf595c29003c56b02f0504a0ca9c8fbabc0a8fb0d6c85ac46e13579560e8200",
+      "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/description",
       "locale": "pt-BR",
-      "sourceHash": "c47274cced1edfe02c7341a15cb2d68ad91df1c13fa82ba6accd134801ee1dee",
+      "sourceHash": "fda4ae62da93903bf940080eaefa071082e61ab19ed141cc804929c70b4e7a0e",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/description",
       "locale": "zh-CN",
-      "sourceHash": "c47274cced1edfe02c7341a15cb2d68ad91df1c13fa82ba6accd134801ee1dee",
+      "sourceHash": "fda4ae62da93903bf940080eaefa071082e61ab19ed141cc804929c70b4e7a0e",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/description",
       "locale": "he-IL",
-      "sourceHash": "c47274cced1edfe02c7341a15cb2d68ad91df1c13fa82ba6accd134801ee1dee",
+      "sourceHash": "fda4ae62da93903bf940080eaefa071082e61ab19ed141cc804929c70b4e7a0e",
       "origin": "machine"
     },
     {
@@ -2475,63 +2663,63 @@
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/0/description",
       "locale": "pt-BR",
-      "sourceHash": "d73740e3d842e040aa1b1c625df72639705f052830285fdaf5db58d5fcc1d7a2",
+      "sourceHash": "3a174fb6d3db4dc4e1eb03ad36be1d3467209917d48c5deb74dd825e9307028b",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/0/description",
       "locale": "zh-CN",
-      "sourceHash": "d73740e3d842e040aa1b1c625df72639705f052830285fdaf5db58d5fcc1d7a2",
+      "sourceHash": "3a174fb6d3db4dc4e1eb03ad36be1d3467209917d48c5deb74dd825e9307028b",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/0/description",
       "locale": "he-IL",
-      "sourceHash": "d73740e3d842e040aa1b1c625df72639705f052830285fdaf5db58d5fcc1d7a2",
+      "sourceHash": "3a174fb6d3db4dc4e1eb03ad36be1d3467209917d48c5deb74dd825e9307028b",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "pt-BR",
-      "sourceHash": "401ab12864aa526716e220b588430c2cdebbab3f12d98166beafc3d30f4e62e5",
+      "sourceHash": "9c9313cef8bc4a50a76b398303eec5acc53a1471dd742169f210b51181eb7efa",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "zh-CN",
-      "sourceHash": "401ab12864aa526716e220b588430c2cdebbab3f12d98166beafc3d30f4e62e5",
+      "sourceHash": "9c9313cef8bc4a50a76b398303eec5acc53a1471dd742169f210b51181eb7efa",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/1/description",
       "locale": "he-IL",
-      "sourceHash": "401ab12864aa526716e220b588430c2cdebbab3f12d98166beafc3d30f4e62e5",
+      "sourceHash": "9c9313cef8bc4a50a76b398303eec5acc53a1471dd742169f210b51181eb7efa",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "pt-BR",
-      "sourceHash": "d55f7dff4e1ae58cd3846d64f59fba742f87088ddc1f80a0b38679b7b59dcd21",
+      "sourceHash": "4125016c6a8fd49ef56cb24b988dfe7332c3da5a108fce0ec58fe2a16bc8eb52",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "zh-CN",
-      "sourceHash": "d55f7dff4e1ae58cd3846d64f59fba742f87088ddc1f80a0b38679b7b59dcd21",
+      "sourceHash": "4125016c6a8fd49ef56cb24b988dfe7332c3da5a108fce0ec58fe2a16bc8eb52",
       "origin": "machine"
     },
     {
       "path": "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml",
       "fieldPath": "/workload/2/description",
       "locale": "he-IL",
-      "sourceHash": "d55f7dff4e1ae58cd3846d64f59fba742f87088ddc1f80a0b38679b7b59dcd21",
+      "sourceHash": "4125016c6a8fd49ef56cb24b988dfe7332c3da5a108fce0ec58fe2a16bc8eb52",
       "origin": "machine"
     },
     {

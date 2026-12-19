@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:1d893032-60d4-55e2-838e-fdae2feb5a14",
+  "serialNumber": "urn:uuid:c633f06f-5bc1-5d44-866e-b19b95f993d8",
   "version": 1,
   "metadata": {
     "component": {
@@ -11,14 +11,14 @@
       "properties": [
         {
           "name": "yuruna:source-inputs-sha256",
-          "value": "8fdf053dd868e600d790fde5324c02f05291031b9aee82e9cc2e8a719761d215"
+          "value": "ebf0b14c1bc3b0784c7f39be0da8c942f9954c254663f87817aa454efe45bf32"
         },
         {
           "name": "yuruna:inventory-kind",
           "value": "declared-source"
         }
       ],
-      "version": "2026.12.14"
+      "version": "2026.12.18"
     }
   },
   "components": [
@@ -79,7 +79,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 143, \"path\": \"tools/example-workload.sh\"}, {\"detail\": \"target=shared-or-configured; action=container run; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 152, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"2.8.3\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 143, \"path\": \"tools/example-workload.sh\"}, {\"detail\": \"target=shared-or-configured; action=container run; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 151, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"2.8.3\"}"
         }
       ],
       "group": "yuruna-project:guests:shared-or-configured"

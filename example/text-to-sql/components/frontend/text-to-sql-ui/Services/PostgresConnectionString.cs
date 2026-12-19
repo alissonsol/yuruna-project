@@ -5,10 +5,8 @@ using Npgsql;
 
 namespace TextToSqlUi.Services;
 
-// Chooses the PostgreSQL connection string. The repository holds no credential:
-// the read-only agent role gets a new password for each deployment, so a connection
-// with no source for one fails at startup instead of falling back to a value
-// that anyone who reads the repository already knows.
+// Each deployment sets a new password for the read-only role.
+// If the password has no source, startup fails. The repository contains no default password.
 internal static class PostgresConnectionString
 {
     internal const string ConnectionVariable = "TEXT2SQL_PG_CONN";
@@ -26,8 +24,8 @@ internal static class PostgresConnectionString
         if (!string.IsNullOrWhiteSpace(fromConfiguration)) return fromConfiguration;
         if (!string.IsNullOrWhiteSpace(password))
         {
-            // The builder quotes a password that holds ; = or quote characters. Text
-            // concatenation would let such a password add or replace connection keywords.
+            // The builder puts quotation marks around passwords with special characters.
+            // These characters could change the keywords in a connection string.
             return new NpgsqlConnectionStringBuilder
             {
                 Host = "localhost",

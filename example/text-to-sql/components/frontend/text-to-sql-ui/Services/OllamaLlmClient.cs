@@ -1,8 +1,8 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 42a675db-3ca2-4a07-b45f-5bbf91f3ca4d
-// ISqlGenerator backed by a local Ollama server; see README service notes:
-// https://yuruna.link/4286c679-0007
+// This SQL generator uses a local Ollama server.
+// See https://yuruna.link/4286c679-0007
 
 using System.Text;
 using System.Text.Json;
@@ -26,10 +26,9 @@ public sealed class OllamaLlmClient : ISqlGenerator, IDisposable
     private static readonly TimeSpan HttpTimeout = TimeSpan.FromSeconds(180);
     private static readonly TimeSpan RetryWindow = TimeSpan.FromSeconds(240);
 
-    // Same operating contract as the Claude system prompt: read-only, no PII,
-    // LIMIT 200, refuse honestly. The JSON-shape instruction replaces Claude's
-    // tool-use schema -- Ollama's format:"json" mode guarantees valid JSON, and
-    // the required keys are spelled out here so the parse below is total.
+    // The prompts for Ollama and Claude have the same SQL rules.
+    // The Ollama JSON format controls the syntax of the response.
+    // The prompt gives the necessary keys. Claude uses a tool schema for this function.
     private static readonly string SystemPrompt = @"
 You are a read-only SQL agent for a SaaS subscription analytics database.
 
@@ -68,8 +67,8 @@ after -- with EXACTLY these keys:
     {
         var userMessage = $"Question: {question}\n\nSchema:\n{schemaSlice}";
 
-        // Ollama /api/chat with stream=false returns a single JSON envelope;
-        // format="json" constrains message.content to a valid JSON document.
+        // With stream=false, /api/chat returns one JSON object.
+        // The format="json" option keeps message.content in JSON format.
         var requestBody = new
         {
             model = _model,
@@ -93,7 +92,7 @@ after -- with EXACTLY these keys:
         }
         catch (Exception ex)
         {
-            // The caller logs this once with the full failure; the exception keeps the parse error.
+            // The caller makes one log entry for the failure. The exception keeps the parse error.
             throw result.ParseFailure(ex);
         }
     }

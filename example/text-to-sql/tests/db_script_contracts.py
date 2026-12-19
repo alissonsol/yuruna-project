@@ -1,7 +1,7 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 422d37af-b7c3-46d7-af79-2fb1a7b020dd
-"""Run guest database fixtures; see https://yuruna.link/4286c679-0009."""
+"""Run the database fixtures for the guest. See https://yuruna.link/4286c679-0009."""
 import os
 from pathlib import Path
 import re
@@ -22,8 +22,9 @@ DEMO_PASSWORD = 'agent_demo_' + 'password'
 
 # --- REGION: find_bash
 def find_bash():
-    """Git's usr/bin bash on Windows, never the bin/bash.exe wrapper, which puts the real
-    /usr/bin ahead of the fixture directory so that fixture commands lose to the real ones."""
+    """Use usr/bin/bash.exe from Git for Windows.
+    The wrapper in bin/ puts system commands before the test fixtures on PATH.
+    """
     if os.name != 'nt':
         return shutil.which('bash') or '/bin/bash'
     candidates = [Path(os.environ[name]) / 'Git' for name in ('ProgramFiles', 'ProgramW6432') if name in os.environ]
@@ -128,7 +129,7 @@ class Sandbox:
         self.sidecar = self.home / '.text-to-sql' / 'agent_ro.password'
         for folder in ['bin', 'log', 'etc/postgresql/18/main', 'usr/local/lib/yuruna', 'var/log/postgresql']:
             (self.root / folder).mkdir(parents=True, exist_ok=True)
-        db = self.home / 'yuruna/project/example/text-to-sql/db'
+        db = self.home / 'yuruna/data/work/project/example/text-to-sql/db'
         db.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SCHEMA, db / 'schema.sql')
         shutil.copyfile(PERMISSIONS, db / 'test-agent-permissions.sql')

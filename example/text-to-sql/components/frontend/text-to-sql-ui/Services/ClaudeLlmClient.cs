@@ -1,8 +1,8 @@
 // LICENSEURI https://yuruna.link/license
 // Copyright (c) 2019-2026 by Alisson Sol et al.
 // GUID: 4231e854-fcb8-4fa1-8137-1099ba6367eb
-// ISqlGenerator backed by the Anthropic Messages API; see README service notes:
-// https://yuruna.link/4286c679-0007
+// This SQL generator uses the Anthropic Messages API.
+// See https://yuruna.link/4286c679-0007
 
 using System.Net.Http.Headers;
 using System.Text;
@@ -22,9 +22,8 @@ public sealed class ClaudeLlmClient : ISqlGenerator, IDisposable
     private const string AnthropicVersion = "2023-06-01";
     private const string DefaultModel = "claude-opus-4-8";
 
-    // Per-request HTTP timeout + total retry window. The default HttpClient 100s
-    // timeout would otherwise be the only bound, so a hung connection could
-    // stall the whole run; these cap it and bound the transient-failure retry.
+    // The default HttpClient timeout of 100 seconds applies to one request only.
+    // A shorter timeout lets the client try again before the retry budget expires.
     private static readonly TimeSpan HttpTimeout = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan RetryWindow = TimeSpan.FromSeconds(90);
 
@@ -124,7 +123,7 @@ In the plan field, show your step-by-step reasoning before arriving at the SQL.
         }
         catch (Exception ex)
         {
-            // The caller logs this once with the full failure; the exception keeps the parse error.
+            // The caller makes one log entry for the failure. The exception keeps the parse error.
             throw result.ParseFailure(ex);
         }
     }

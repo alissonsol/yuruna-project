@@ -1,14 +1,13 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 426a1810-37c6-4a68-b6f8-0b331b9054e6
-# Cycle sequence list. The runner reads this at cycle start
-# to know which top-level sequences to run continuously, one cycle after
-# another.
+# At the start of each cycle, the runner reads this cycle plan (test.runner.yml).
+# The plan lists the top-level sequences that the runner runs in each cycle.
 
 # See https://yuruna.link/42e220c4-0011
 sequences:
   - workload.guest.windows.11
-  - workload.guest.ubuntu.server.26.k8s.website
+  - workload.guest.ubuntu.server.26.k8s.website.warm.ssh
 #  - workload.guest.amazon.linux.2023
 #  - workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline
 #  - workload.guest.ubuntu.server.24.k8s.text-to-sql.test

@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.14
+.VERSION 2026.12.18
 .GUID 42a7af8e-a2dc-48dd-8ac0-3c92a1d7e80a
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -16,9 +16,9 @@
 
 #requires -version 7
 
-# Checks Set-DatabaseSecret.ps1 against a stand-in kubectl that records its arguments and the Secret
-# it receives on standard input, then checks that the workloads configuration and the chart wire the
-# Secret to the pod. No cluster, registry, or PostgreSQL is needed.
+# The test uses a substitute for kubectl to record arguments and the Secret from standard input.
+# It also examines how the workload configuration and chart give the pod access to the Secret.
+# The test runs without a cluster, registry, or PostgreSQL.
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
@@ -148,7 +148,7 @@ try {
         Assert-SecretContract ($run.Exit -eq 0 -and (Get-SecretPassword -Secret $run.Secret) -ceq $password) "A sidecar with $($shape.Name) must give the same Secret: $($run.Text)"
     }
 
-    # Each deployment gets the password its database step just generated; the old Secret is replaced first.
+    # Each deployment replaces the previous Secret with the password from the database step.
     $replacement = New-RandomHex
     Write-Sidecar -Path $sidecar -Content "$replacement`n"
     $run = Invoke-SecretCreator -Arguments $common
@@ -268,6 +268,7 @@ try {
     }
 } finally {
     # --- REGION: Restore environment
+    # [NullString]::Value removes the variable. With $null, the variable stays empty.
     foreach ($name in $variables) {
         [Environment]::SetEnvironmentVariable($name, $(if ($null -eq $ambient[$name]) { [NullString]::Value } else { $ambient[$name] }))
     }

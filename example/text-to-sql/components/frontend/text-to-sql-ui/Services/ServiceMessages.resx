@@ -6,24 +6,24 @@
     <value>2.0</value>
   </resheader>
   <data xml:space="preserve" name="InvalidDecision">
-    <value>Model response has an invalid SQL/refusal decision.</value>
-    <comment>Source; sourceHash=f2b13142f1fa2f314c3da650cf165c3f6668c4bf6ff2a02e64ecd551d230ad61</comment>
+    <value>The model response has an invalid decision about SQL or refusal.</value>
+    <comment>Source; sourceHash=210563dff7c3ec77f781e4030dba3a94e45aa388ad5deff4252655436e1d9ba8</comment>
   </data>
   <data xml:space="preserve" name="RetryDeadline">
-    <value>Model API retry deadline exceeded after {0} attempt(s) in {1} ms (last error: {2}; dependency: {3}).</value>
-    <comment>Source; sourceHash=117e9e0456652c94edf37d9986e48a1ca00f6356ca90521899a82017cbebf6eb</comment>
+    <value>The retry budget for the model API ({3}) expired after {1} ms. The request count was {0}. The last error was {2}.</value>
+    <comment>Source; sourceHash=8a02f611b02d3b80ed9b33ebc72decd29502390768ac81b6777652c04c684a30</comment>
   </data>
   <data xml:space="preserve" name="ApiError">
     <value>HTTP error {0} from the model API ({1}).</value>
     <comment>Source; sourceHash=34ee6d4daf8af91c4a8f2dfea3adc81c81170ac20d4df341d6cf23d9fb3cdbce</comment>
   </data>
   <data xml:space="preserve" name="RateLimitExceeded">
-    <value>Rate limit exceeded on the model API (HTTP {0}, {1}).</value>
-    <comment>Source; sourceHash=c8ad1525e362213c4f75c47d66a1ca3f7dec9b54ebc5be3679826304b779f9d6</comment>
+    <value>The model API returned HTTP {0} ({1}). The request rate was too high (rate-limit).</value>
+    <comment>Source; sourceHash=de76bf43e8b91f81729f82679941d9f297438410dfbddc1ed48ebca89fd65f3b</comment>
   </data>
   <data xml:space="preserve" name="ParseError">
-    <value>Failed to parse model response: {0}</value>
-    <comment>Source; sourceHash=c8e68a394699fc249a4f5d8f4dbc08ee129da0ae00740c2af3a9869bfd8bee00</comment>
+    <value>The client could not parse the model response ({0}).</value>
+    <comment>Source; sourceHash=9482253f20392d271ee55eeef4ac51a304116feaecb22b8069de54ae65f67408</comment>
   </data>
   <data xml:space="preserve" name="PlanMissing">
     <value>EXPLAIN response has no plan.</value>

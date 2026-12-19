@@ -12,12 +12,9 @@ A interface do site exibe as páginas Home e Privacy do exemplo de site do Yurun
 
 ## Bibliotecas do lado do cliente (LibMan)
 
-`wwwroot/lib/*` é ignorado pelo Git; as bibliotecas do lado do cliente declaradas em
-`libman.json` são restauradas durante a compilação. O Docker faz isso
-automaticamente (`Dockerfile` instala
-`Microsoft.Web.LibraryManager.Cli` e executa `libman restore` antes de
-`dotnet publish --no-restore`). Para executar `dotnet run` localmente, fora do Docker, faça a restauração
-uma vez com:
+O Git ignora `wwwroot/lib/*`. A compilação restaura as bibliotecas de `libman.json`.
+O Dockerfile instala `Microsoft.Web.LibraryManager.Cli` e executa `libman restore` antes de `dotnet publish --no-restore`.
+Para usar `dotnet run` localmente fora do Docker, execute estes comandos uma vez.
 
 ```powershell
 dotnet tool install -g Microsoft.Web.LibraryManager.Cli
@@ -30,30 +27,30 @@ libman restore
 
 ## Certificado de desenvolvimento
 
-A imagem do contêiner não contém certificado nem senha. O Kestrel lê o PFX
-de um arquivo montado pela plataforma e a senha de uma variável de ambiente,
-para que nem este repositório, nem uma camada da imagem, nem um manifesto contenha
-uma chave ou uma senha.
+Um contêiner de software executa o site com o Kestrel.
+A imagem do contêiner contém o aplicativo e suas dependências, sem certificado nem senha.
+O Kestrel lê o arquivo PFX montado e obtém a senha de uma variável de ambiente.
+O repositório, as camadas da imagem e os manifestos de implantação não contêm chave nem senha.
 
-O exemplo procura a senha do seu PFX em dois lugares, nesta ordem:
+O exemplo procura a senha do PFX nesta ordem.
 
-1. A variável de ambiente `ASPNETCORE_Kestrel__Certificates__Default__Password`,
-   quando não está vazia.
-2. O arquivo de senha ao lado do PFX, `~/.aspnet/https/aspnetapp.pfx.password`, quando
-   a variável não está definida ou está vazia: uma linha de texto simples (os caracteres CR e LF no final são ignorados).
-   Um arquivo vazio é considerado ausente.
+1. Se `ASPNETCORE_Kestrel__Certificates__Default__Password` tiver um valor, o exemplo o usará.
+   Uma senha diferente no arquivo não terá efeito.
+2. Se a variável não tiver valor, o exemplo lerá `~/.aspnet/https/aspnetapp.pfx.password` ao lado do PFX.
+   O arquivo de senha contém uma linha de texto simples.
+   O exemplo ignora os caracteres CR e LF no fim do arquivo.
+   Se o arquivo ficar vazio, o exemplo o ignorará.
 
-Sem nenhuma das duas opções, o PFX é aberto sem senha, o que funciona apenas para um arquivo
-exportado sem senha. A variável tem prioridade sempre que não está vazia, mesmo quando o arquivo contém
-uma senha diferente.
+Se as 2 fontes não tiverem valor, o exemplo abrirá o PFX sem senha.
+Isso só é possível para um PFX sem senha.
 
-Os convidados Ubuntu e Windows não precisam de nenhuma delas: seus scripts de provisionamento
-`k8s` exportam `aspnetapp.pfx` com uma senha aleatória (32 bytes do gerador do sistema operacional,
-representados por 64 caracteres hexadecimais) e a guardam em `aspnetapp.pfx.password`, criado com acesso
-de leitura apenas para o proprietário (modo `600` no Ubuntu, uma ACL restrita ao usuário atual no Windows).
-A senha nunca aparece na linha de comando nem na saída do script. Não há uma senha fixa em lugar algum:
-um PFX sem arquivo de senha (por exemplo, um arquivo exportado com uma senha fixa) precisa ser substituído;
-para isso, execute novamente a carga de trabalho `k8s`.
+Nos convidados Ubuntu e Windows, os scripts de `k8s` exportam `aspnetapp.pfx` com uma senha aleatória.
+O sistema operacional fornece 32 bytes aleatórios. O script salva os 64 caracteres hexadecimais em `aspnetapp.pfx.password`.
+Somente o proprietário pode ler o arquivo. O Ubuntu usa o modo `600`. O Windows restringe a ACL ao usuário atual.
+
+A senha não aparece na linha de comando nem na saída.
+Os scripts não têm senha fixa.
+Se o PFX do convidado não tiver um arquivo de senha, execute a carga de trabalho `k8s` novamente para substituir o PFX.
 
 Na sua máquina, crie o certificado uma vez com uma senha de sua escolha:
 
@@ -67,16 +64,17 @@ dotnet dev-certs https --trust
 
 Se aparecer "A valid HTTPS certificate is already present" -> execute `dotnet dev-certs https --clean` e tente novamente.
 
-Depois, mantenha essa senha na variável em cada shell que compila, implanta ou executa o
-exemplo, ou salve-a uma vez no arquivo de senha e deixe a variável sem definição:
+Mantenha a senha na variável em cada shell usado para compilar, implantar ou executar o exemplo.
+Ou salve a senha no arquivo uma vez. Depois, deixe a variável sem definir.
 
 ```powershell
 Set-Content -LiteralPath $HOME/.aspnet/https/aspnetapp.pfx.password -Value $env:ASPNETCORE_Kestrel__Certificates__Default__Password
 ```
 
-`dotnet dev-certs` grava a chave privada apenas quando `-p` é fornecido; sem ele,
-o arquivo contém somente o certificado público e não pode servir HTTPS. Um PFX de outra ferramenta
-também funciona, inclusive com senha vazia (deixe a variável e o arquivo de senha vazios ou ausentes).
+O comando `dotnet dev-certs` só grava a chave privada com `-p`.
+Um certificado público sem essa chave não pode fornecer HTTPS.
+Você também pode usar um PFX de outra ferramenta.
+Para um PFX sem senha, a variável e o arquivo de senha podem estar vazios ou ausentes.
 
 <a id="where-the-certificate-goes"></a>
 
@@ -86,41 +84,34 @@ também funciona, inclusive com senha vazia (deixe a variável e o arquivo de se
 
 | Execução | Certificado | Senha |
 | --- | --- | --- |
-| `Start-WebsiteFrontendContainer.ps1`, `docker-run-dev.cmd` | `~/.aspnet/https` montado somente para leitura em `/https` | a variável acima, passada ao Docker pelo nome; obtida de `aspnetapp.pfx.password` quando a variável não está definida ou está vazia |
+| `Start-WebsiteFrontendContainer.ps1`, `docker-run-dev.cmd` | Montagem somente leitura de `~/.aspnet/https` em `/https` | O Docker recebe o nome da variável. Se a variável não tiver valor, o script lerá `aspnetapp.pfx.password`. |
 | Cluster, `Deploy-Workload.ps1` | Secret do Kubernetes `website-pod-cert`, montado em `/https` | aleatória a cada implantação, lida por `secretKeyRef` |
 | Automação sem certificado de desenvolvimento (`YURUNA_EXAMPLE_SELF_SIGNED_CERT=1`) | o mesmo Secret, contendo um certificado autoassinado descartável | a mesma |
 
-Em um cluster, cada `config/<cloud>/workloads.yml` executa
-[Set-TlsCertificateSecret.ps1](../../../../../../../example/website/components/frontend/website/Set-TlsCertificateSecret.ps1) imediatamente antes de instalar o
-chart. O chart não pode ser instalado primeiro: `helm upgrade --install --atomic` espera pelo
-pod, e o pod não pode iniciar sem seu Secret. O script abre seu PFX com
-a senha do ambiente ou, quando ela não está definida ou está vazia, do arquivo de senha ao lado do PFX
-(ou emite o certificado descartável), gera uma
-senha com 256 bits aleatórios, exporta o certificado com essa senha e envia
-o Secret para `kubectl create`.
+Cada `config/<cloud>/workloads.yml` executa
+[Set-TlsCertificateSecret.ps1](../../../../../../../example/website/components/frontend/website/Set-TlsCertificateSecret.ps1) imediatamente antes de instalar o chart.
+O comando `helm upgrade --install --atomic` espera pelo pod.
+O pod não pode iniciar sem seu Secret.
 
-O projeto mantém a senha fora de tudo que persiste ou é registrado em logs:
+O script abre o PFX com a senha do ambiente ou do arquivo adjacente.
+Na implantação automática, também pode emitir um certificado temporário.
+O script cria na memória uma senha com 256 bits aleatórios.
+Exporta o certificado com essa senha e envia o Secret para `kubectl create` pela entrada padrão.
 
-- Ela é gerada dentro do script, em memória. Não é uma variável de carga de trabalho (o
-  mecanismo de implantação copia variáveis para `values.yaml`, o ambiente e os logs de depuração),
-  nem um argumento de linha de comando (o mecanismo exibe um comando que falhou, e a lista
-  de processos mostra os argumentos), nem um arquivo.
-- O manifesto chega a `kubectl` pela entrada padrão. Usa-se `create` em vez de
-  `apply` para que os dados não sejam copiados para uma anotação `last-applied-configuration`.
-- Cada implantação exclui e recria seu namespace, portanto o Secret e sua senha
-  duram exatamente uma implantação. A senha do seu próprio PFX é usada apenas para abrir esse arquivo;
-  o cluster nunca a recebe.
-- O pod monta apenas `aspnetapp.pfx`, legível pelo proprietário e pelo grupo (modo `0440`), e
-  recebe a senha como variável de ambiente. O único processo da imagem é executado como
-  root e lê o arquivo de qualquer forma; `fsGroup: 1654`, o ID que as imagens base .NET atribuem
-  ao usuário e ao grupo sem privilégios de root, permite que esse usuário também o leia se a imagem passar a executar sem root.
-- `.dockerignore` exclui `*.pfx`, `*.p12`, `*.pem` e `*.key`, para que uma chave esquecida
-  na árvore de trabalho não alcance nenhuma etapa de compilação.
+- O script mantém a nova senha fora das variáveis de carga de trabalho, arquivos e argumentos de comandos.
+  O mecanismo de implantação copia variáveis para `values.yaml`, o ambiente e os logs de depuração.
+  Também exibe comandos que falharam. Uma lista de processos pode mostrar os argumentos.
+- A operação `create` impede que os dados do Secret apareçam na anotação `last-applied-configuration`.
+- Cada implantação exclui o namespace e o cria novamente. O Secret e a senha duram uma implantação.
+  Apenas o script usa a senha original para abrir seu arquivo. O cluster nunca recebe essa senha.
+- O pod monta apenas `aspnetapp.pfx` com modo `0440`. Recebe a senha de uma variável de ambiente.
+  O aplicativo é executado como root e pode ler o arquivo.
+  A configuração `fsGroup: 1654` também permite a leitura pelo usuário sem privilégios de root da imagem base .NET.
+- O arquivo `.dockerignore` exclui `*.pfx`, `*.p12`, `*.pem` e `*.key` de todas as etapas de compilação.
 
-`Assert-DevelopmentTlsCertificate.ps1` verifica se é possível abrir o certificado de
-desenvolvimento e se ele contém a chave privada. A automação define
-`YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` quando não existe certificado de desenvolvimento ou sua senha
-é desconhecida, como fazem as cargas de trabalho dos convidados Ubuntu; o certificado descartável vale por 30 dias.
+O script `Assert-DevelopmentTlsCertificate.ps1` abre o certificado e procura a chave privada.
+Se o certificado não existir ou a senha for desconhecida, a automação poderá definir `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1`.
+As cargas de trabalho do Ubuntu usam essa configuração. O certificado temporário é válido por 30 dias.
 
 <a id="checking-an-image-and-a-deployment"></a>
 
@@ -155,20 +146,19 @@ echo | openssl s_client -connect localhost:8443 2>/dev/null | openssl x509 -noou
 curl -ksS -o /dev/null -w '%{http_code}\n' http://localhost/             # 200 through the ingress, as test-localhost.sh checks
 ```
 
-A espera pela disponibilidade é a verificação mais forte: a sonda de prontidão faz uma requisição HTTPS à porta 443,
-portanto ela só passa quando o Kestrel carregou o PFX com a senha do Secret.
+A sonda de prontidão envia uma solicitação HTTPS à porta 443.
+O resultado só é satisfatório se o Kestrel abrir o PFX com a senha do Secret.
+As implantações do Helm do site e do Text-to-SQL e o pod independente do site usam a mesma sonda.
+Ela começa após 5 segundos e é executada a cada 5 segundos. O limite é de 12 falhas.
 
-As implantações do Helm do site e do text-to-SQL, além do Pod independente do
-site, compartilham essa sonda de prontidão: ela começa após cinco segundos,
-verifica a cada cinco segundos e permite doze falhas. A sonda TCP de atividade
-começa após sessenta segundos e permite seis falhas com dez segundos de
-intervalo antes de reiniciar um processo que nunca abre a porta ou deixa de
-aceitar conexões. A sonda de atividade não consulta o banco de dados nem um
-serviço externo de modelos. O Pod independente usa os mesmos limites de CPU,
-memória e armazenamento efêmero do site; o text-to-SQL mantém seu limite de
-memória específico. Ambos os ingresses mantêm desativado o redirecionamento de
-HTTP para HTTPS, para que a verificação HTTP receba 200 diretamente enquanto
-o tráfego para o backend usa HTTPS.
+A sonda TCP de atividade começa após 60 segundos.
+Se o processo não aceitar conexões, 6 falhas com intervalos de 10 segundos causarão uma reinicialização.
+Essa sonda não envia solicitações ao banco de dados nem a um serviço externo de modelos.
+
+O pod independente usa os mesmos limites de CPU, memória e armazenamento temporário da implantação do site.
+O Text-to-SQL tem outro limite de memória.
+Os 2 ingresses desativam o redirecionamento de HTTP para HTTPS.
+O teste HTTP recebe o status 200 diretamente. O tráfego para a aplicação usa HTTPS.
 
 <a id="regenerating-and-modifying-the-website-project"></a>
 
@@ -196,11 +186,23 @@ o tráfego para o backend usa HTTPS.
 
 ### Docker
 
-- Inicie a compilação Docker pelo depurador do VS -- executa como `website:dev`, com o nome `website`. Parar o depurador pode deixar o contêiner em execução; faça a limpeza.
-- Ou use [Start-WebsiteFrontendContainer.ps1](../../../../../../../example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1): compila `yrn42website-prefix/website:latest`, executa como `yrn42website-prefix-example-website` e monta `~/.aspnet/https` somente para leitura. Ele para antes da compilação quando o certificado não pode ser aberto com a senha de `ASPNETCORE_Kestrel__Certificates__Default__Password` ou, quando ela não está definida ou está vazia, de `~/.aspnet/https/aspnetapp.pfx.password`; quando a variável não está definida ou está vazia, cada script lê esse arquivo para seu próprio ambiente durante a execução, para que o Docker continue recebendo a senha pelo nome, sem exibir nenhum valor. [docker-run-dev.cmd](../../../../../../../example/website/components/frontend/website/docker-run-dev.cmd) faz o mesmo sem a verificação inicial. Abra `http://localhost:8000/` ou `https://localhost:8001/`.
-  Ambos compilam a partir de seu próprio diretório e param quando essa compilação
-  falha; uma falha na execução do contêiner também retorna um erro ao shell chamador.
-- Ou compile com `Publish-Component.ps1 website localhost` e depois execute de forma interativa (a variável de senha é passada pelo nome, portanto seu valor não é digitado aqui):
+- Para executar `website:dev` com o nome `website`, inicie a compilação Docker no depurador do Visual Studio.
+  Se o contêiner continuar em execução após a parada do depurador, pare o contêiner.
+- Ou execute [Start-WebsiteFrontendContainer.ps1](../../../../../../../example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1).
+  Ele compila `yrn42website-prefix/website:latest` e executa o contêiner como `yrn42website-prefix-example-website`.
+  O script monta `~/.aspnet/https` somente para leitura.
+  Se não conseguir abrir o certificado, para antes da compilação.
+  O script [docker-run-dev.cmd](../../../../../../../example/website/components/frontend/website/docker-run-dev.cmd) faz as mesmas operações sem essa verificação inicial.
+  Abra `http://localhost:8000/` ou `https://localhost:8001/`.
+
+  Se `ASPNETCORE_Kestrel__Certificates__Default__Password` não tiver valor, cada script lerá `~/.aspnet/https/aspnetapp.pfx.password` para essa execução.
+  O Docker recebe o nome da variável. O script não exibe a senha.
+  Cada script compila no próprio diretório e para se a compilação falhar.
+  Se o contêiner falhar, o script retornará um erro ao shell.
+
+- Ou compile a imagem com `Publish-Component.ps1 website localhost`.
+  Depois, execute o contêiner de forma interativa.
+  O comando passa ao Docker apenas o nome da variável de senha.
 
   ```
   docker run --rm -it -p 8000:80 -p 8001:443 --name "test-website" \
@@ -235,6 +237,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.14
+Last review: 2026.12.18
 
 Back to [Website example](../../../../../../../example/website/README.md) - [yuruna-project](../../../../../../../README.md) - [Yuruna](https://yuruna.com)

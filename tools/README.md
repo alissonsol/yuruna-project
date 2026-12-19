@@ -5,72 +5,84 @@ See [SBOM maintenance](../docs/sbom/README.md) for the formats, comparison files
 and local pre-commit setup. It uses existing declarations and locks without
 restoring dependencies.
 
-`example-workload.sh` owns local registry preparation and bounded cache cleanup
-for the Ubuntu website and text-to-SQL workloads. Both examples use Publish-Component
-as their sole build/push pipeline; the shared build/push helper remains available
-for entrypoints that do not call Publish-Component. Entrypoints source it
-from the extracted project checkout, pass example/component names explicitly,
-and keep deployment and readiness checks local. Preserve this file when serving
-or copying project archives. Registry, pull, build, and push failures stop before
-deployment, through `example_fail <class> <message>`: it prints one
-`YURUNA_RESULT` line naming a canonical failure class, which the runner's ssh
-verbs read in place of a generic script error, and exits 1. Each workload exports `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` before publishing, so the
-deployment gives the pod a throwaway certificate: a run then needs neither the
-guest's development certificate nor the password file beside it, and the image
-carries none. The local registry publishes port 5000 on `127.0.0.1` only: the
-deployment client and the node that pulls from it share the guest, and a port
-open to the LAN would take pushes from any machine there. A registry container
-an earlier run published on every address is created again. The registry runs
-one exact release, `registry:2.8.3`, written once as `REGISTRY_TAG`. The
-framework's caching proxy keeps that tag warm by name, so another release also
-changes the proxy's warm set and reaches the cache with a proxy rebuild.
-`Invoke-ExampleBuildTest.ps1` verifies the synchronized PowerShell build modules, the
-certificate Secret (generated password, no password in any output or argument, the
-wrapper's exit codes, and redaction when kubectl echoes the submitted Secret), the rendered charts when Helm and powershell-yaml are installed, and that no example ships key material
-or a literal certificate password. The Docker command timeout
-(`Invoke-BoundedDocker -DockerCommandTimeoutSeconds`) covers execution and output capture.
-The wrapper passes each Docker argument literally, captures both output streams
-concurrently, and reserves time inside that budget for process-tree termination.
-An incomplete output drain fails the operation instead of accepting a partial result.
-The checks restore their fixture environment before returning to the calling shell.
-The development launcher checks use a native Docker stand-in. They verify that
-the launchers pass the certificate password by environment variable name and
-use the adjacent password file for the current run when the variable is unset.
-On Windows the batch launcher must call the `.cmd` stand-in and resume when
-it returns.
+The `example-workload.sh` script prepares the registry and limits cache cleanup for
+the website and Text-to-SQL workloads on Ubuntu. Each example uses `Publish-Component`
+to build and push images. Other entry points can use the functions in this script.
 
-Both seeding paths read each base image from the component Dockerfile's
-`FROM ${REGISTRY}<image>` lines and the upstream from `ARG REGISTRY=<upstream>/`.
-They reject a prefixed image without a default upstream and reuse local images
-under any registry prefix only when the repository and tag match exactly.
-References such as `base:RC` and `base:rc` can name different builds. When there are no
-prefixed images, the PowerShell helper has nothing to seed. The Bash build
-helper requires at least one and stops before building if it finds none.
-PowerShell base-image seeding and the Bash registry helper resolve the cache from
-`http_proxy`, then `/etc/yuruna/host.env`, then a ten-second probe of
-`yuruna-caching-proxy-service:5000`. Seeding discovers it once per run, only when
-a base image is absent from both the registry and the local Docker store. A failed
-cache pull retains the bounded MCR fallback. The build tests cover this precedence,
-the direct-lab case, and cache-first pull ordering without a network connection.
+Each entry point loads the script from the project checkout and gives the example and component names.
+The entry point controls deployment and readiness tests.
+Keep this script in copies of the project archive.
+
+If registry setup, a pull, a build, or a push fails, `example_fail <class> <message>` stops the script before deployment.
+It writes one `YURUNA_RESULT` line and returns exit code 1.
+The SSH actions read the failure class in `canonicalFailureClass`.
+The `errorMessage` field gives the cause. For example, an upstream registry can limit image pulls
+and return `toomanyrequests`.
+
+Each workload sets `YURUNA_EXAMPLE_SELF_SIGNED_CERT=1` before publication.
+Deployment gives the pod a temporary certificate.
+The guest can run without a development certificate or password file.
+The container image contains no certificate or password file.
+
+The client and the node use the same guest. The local registry opens port 5000 only on `127.0.0.1`.
+An open port on the LAN lets each machine on that network push images.
+The script replaces a registry container that listens on all addresses.
+
+The `REGISTRY_TAG` variable gives the exact release for `registry:2.8.3`.
+The caching proxy of the framework keeps this tag in the cache.
+For a new release, change the tag in the list for the proxy.
+Then rebuild the proxy to put the new release in the cache.
+
+The `Invoke-ExampleBuildTest.ps1` script compares the copies of the PowerShell module.
+It examines the certificate Secret, the new password, and the exit codes of the wrapper.
+No argument or output can contain the password. This also applies if kubectl returns the Secret.
+The examples must contain no private keys or literal certificate passwords.
+If Helm and powershell-yaml are available, the test also examines the output of the charts.
+
+The time limit for `Invoke-BoundedDocker -DockerCommandTimeoutSeconds` includes execution and the output drain.
+The wrapper gives Docker the exact arguments and reads the 2 output streams at the same time.
+The time limit includes time to stop the process tree.
+If the wrapper cannot read all the output, the operation fails.
+
+The launcher tests use a substitute for Docker.
+Each launcher gives Docker the name of the environment variable for the certificate password.
+If the variable has no value, the launcher reads the adjacent password file for this run.
+On Windows, the batch launcher must continue after the substitute `.cmd` file returns.
+The tests restore the fixture environment before they return to the shell.
+
+The PowerShell and Bash functions read base images from each `FROM ${REGISTRY}<image>` line in the component Dockerfile.
+The `ARG REGISTRY=<upstream>/` line gives the default registry.
+If a base image has this prefix, a default registry is necessary.
+A local image can have a different registry prefix. The repository and tag must be the same.
+For example, `base:RC` and `base:rc` can identify different builds.
+
+Without a prefixed image, the PowerShell function has no images to prepare.
+The Bash function stops before the build if it cannot find a prefixed image.
+
+The functions look for the cache in `http_proxy` and then in `/etc/yuruna/host.env`.
+The last test waits a maximum of 10 seconds for `yuruna-caching-proxy-service:5000`.
+If the base image is missing from the registry and local Docker store, the functions do one search for each run.
+If the cache pull fails, the function tries MCR with a time limit.
+The tests examine this sequence and the operation without a cache. They run offline.
 
 The text-to-SQL schema retriever caches a name index for each successfully loaded
 catalog and preserves FK expansion order. Run the service contract executable
 with `--schema-index` for the synthetic catalog check. Agent runs use `Complete`
 to record their final result and duration.
 
-Run `python3 tools/test_example_consistency.py` to compare shared deployment
-phases, build wrappers, local resource declarations, and Ubuntu release sequences.
-The two localhost workload configurations must run the same deployment steps,
-except the database Secret step only text-to-SQL declares, and share their
-infrastructure variables. The ingress controller chart is installed from a
-downloaded release file only after that file matches the SHA-256 its chart
-repository's index publishes (`ingressChartVersion`, `ingressChartSha256`); the
-chart pins its controller image by digest.
-The guest-user fixture also checks sudo selection, literal home paths, and failed
-account lookups without running a deployment. On Windows the source parity
-checks run while the POSIX command fixture is skipped. Shared behavior belongs
-in the same named regions; identity metadata and release-specific configuration
-remain local. See [source consistency](https://yuruna.link/42e220c4-0009).
+Run `python3 tools/test_example_consistency.py` to compare deployment phases, build wrappers, local resources, and sequences for Ubuntu.
+The localhost examples use the same infrastructure variables and deployment steps.
+Only Text-to-SQL has a step for the database Secret.
+
+Before installation, the deployment compares the SHA-256 hash of the downloaded ingress chart with the hash from the repository index.
+See `ingressChartVersion` and `ingressChartSha256` for the release and hash.
+The chart identifies the controller image by its digest.
+
+The fixture for the guest account tests sudo selection, literal home paths, and failures to find an account.
+It runs without a deployment. On Windows, the tests compare the sources without the POSIX command fixture.
+Use the same named regions for shared operations.
+For each release, keep the metadata and configuration in the files for that release.
+See [source consistency](https://yuruna.link/42e220c4-0009).
 
 ---
 
@@ -78,6 +90,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.14
+Last review: 2026.12.18
 
 Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)
