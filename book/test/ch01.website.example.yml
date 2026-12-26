@@ -3,18 +3,18 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 
-sequenceGuid: 42001283-d9e8-4f12-a78e-5c5f2206926c
-sequenceRevision: 2
+sequence_guid: 42001283-d9e8-4f12-a78e-5c5f2206926c
+sequence_revision: 2
 
 description: "This test opens a website on Amazon Linux 2023."
-descriptionLocalized:
+description_localized:
   pt-BR: "Este teste acessa um site no Amazon Linux 2023."
   zh-CN: "此测试在 Amazon Linux 2023 上访问网站。"
   he-IL: "בדיקה זו פותחת אתר ב־⁦Amazon Linux 2023⁩."
-keystrokeMechanism: gui
+keystroke_mechanism: gui
 
-# --- REGION: guestPrerequisites
-guestPrerequisites:
+# --- REGION: guest_prerequisites
+guest_prerequisites:
   amazon.linux.2023:
     - start.guest.amazon.linux.2023
 variables:
@@ -24,68 +24,68 @@ variables:
 # --- REGION: component
 component:
   - action: retry
-    maxAttempts: 2
+    max_attempts: 2
     description: "Log in. If necessary, try again."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Faça login. Se necessário, tente novamente."
       zh-CN: "登录。必要时重试。"
       he-IL: "היכנסו למערכת. אם צריך, נסו שוב."
     steps:
-      - snippet: firstLoginPrime
+      - snippet: first_login_prime
 
-      - action: passwdPrompt
+      - action: passwd_prompt
         pattern: "login:"
-        timeoutSeconds: 600
+        timeout_seconds: 600
         text: "${username}"
         description: "OCR: login:"
-        descriptionLocalized:
+        description_localized:
           pt-BR: "OCR: login:"
           zh-CN: "光学字符识别：login:"
           he-IL: "זיהוי תווים אופטי: login:"
 
-      - action: passwdPrompt
+      - action: passwd_prompt
         pattern: "Password:"
         text: "${ext:authentication.GetPassword(${username})}"
         description: "OCR: Password:"
-        descriptionLocalized:
+        description_localized:
           pt-BR: "OCR: Password:"
           zh-CN: "光学字符识别：Password:"
           he-IL: "זיהוי תווים אופטי: Password:"
 
-  - action: waitForText
+  - action: wait_for_text
     pattern: "${username}@${hostname}"
-    noSegmentMatch: true
-    timeoutSeconds: 90
+    no_segment_match: true
+    timeout_seconds: 90
     description: "OCR: ${username}@${hostname}"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "OCR: ${username}@${hostname}"
       zh-CN: "光学字符识别：${username}@${hostname}"
       he-IL: "זיהוי תווים אופטי: ${username}@${hostname}"
 
-  - snippet: shellInputPrime
+  - snippet: shell_input_prime
 
 # --- REGION: workload
 workload:
-  - action: fetchAndExecute
+  - action: fetch_and_execute
     text: "curl -so /dev/null -w '\\nReturn code: %{http_code}\\n\\n' example.com"
     description: "curl example.com"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "curl example.com"
       zh-CN: "curl example.com"
       he-IL: "⁦curl example.com⁩"
-    waitPattern: "200"
+    wait_pattern: "200"
 
   - action: breakpoint
     id: ch01.website.example
     description: "Breakpoint"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Ponto de interrupção"
       zh-CN: "断点"
       he-IL: "נקודת עצירה"
 
-  - action: networkRelease
+  - action: network_release
     description: "Release the network resources."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Libere os recursos de rede."
       zh-CN: "释放网络资源。"
       he-IL: "שחררו את משאבי הרשת."

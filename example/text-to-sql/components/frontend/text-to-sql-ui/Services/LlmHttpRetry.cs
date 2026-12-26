@@ -7,12 +7,12 @@ using System.Text;
 namespace TextToSqlUi.Services;
 
 // A model call that eventually succeeded, with what it cost to get the answer.
-internal sealed record LlmHttpResult(string Body, string Dependency, string? Host, int Attempts, TimeSpan Elapsed)
+internal sealed record LlmHttpResult(string body, string dependency, string? host, int attempts, TimeSpan elapsed)
 {
     // A response that arrived but could not be used keeps the cost of obtaining it.
     internal LlmClientException ParseFailure(Exception inner) =>
         new(ServiceMessages.Get("ParseError", inner.Message),
-            new LlmFailure(Dependency, Host, LlmFailureKind.Parse, Attempts, Elapsed, null, false), inner);
+            new LlmFailure(dependency, host, LlmFailureKind.Parse, attempts, elapsed, null, false), inner);
 }
 
 internal static class LlmHttpRetry
@@ -21,7 +21,7 @@ internal static class LlmHttpRetry
     // They must not include credentials or the URL query. A cancellation by the caller causes OperationCanceledException.
     // If the retry budget expires, the client throws LlmClientException.
     internal static async Task<LlmHttpResult> PostAsync(HttpClient http, string url, string json,
-        TimeSpan budget, bool retryRateLimit, CancellationToken ct,
+        TimeSpan budget, bool retry_rate_limit, CancellationToken ct,
         string dependency = "llm", ILogger? log = null)
     {
         var watch = Stopwatch.StartNew();
@@ -32,17 +32,17 @@ internal static class LlmHttpRetry
         var attempt = 0;
         // If the retry budget expires during a request, keep the last service or network error.
         // This error can identify the cause of the failure.
-        LlmFailureKind? lastKind = null;
-        int? lastStatus = null;
-        Exception? lastError = null;
+        LlmFailureKind? last_kind = null;
+        int? last_status = null;
+        Exception? last_error = null;
 
-        LlmFailure Snapshot(LlmFailureKind kind, bool budgetExpired) =>
-            new(dependency, host, kind, attempt, watch.Elapsed, lastStatus, budgetExpired);
+        LlmFailure Snapshot(LlmFailureKind kind, bool budget_expired) =>
+            new(dependency, host, kind, attempt, watch.Elapsed, last_status, budget_expired);
         void Record(LlmFailureKind kind, Exception error, int? status = null)
         {
-            lastKind = kind;
-            lastStatus = status;
-            lastError = error;
+            last_kind = kind;
+            last_status = status;
+            last_error = error;
         }
 
         try
@@ -61,32 +61,32 @@ internal static class LlmHttpRetry
                     Record(status == 429 ? LlmFailureKind.RateLimitExceeded : LlmFailureKind.HttpStatus,
                         new HttpRequestException($"HTTP {status} ({response.ReasonPhrase}) from {dependency}", null, response.StatusCode),
                         status);
-                    if (!(status >= 500 && status <= 599 || retryRateLimit && status == 429))
+                    if (!(status >= 500 && status <= 599 || retry_rate_limit && status == 429))
                         throw new LlmClientException(status == 429
                             ? ServiceMessages.Get("RateLimitExceeded", status, response.ReasonPhrase)
                             : ServiceMessages.Get("ApiError", status, response.ReasonPhrase),
-                            Snapshot(lastKind!.Value, false), lastError);
+                            Snapshot(last_kind!.Value, false), last_error);
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
                 catch (HttpRequestException ex) { Record(LlmFailureKind.Transport, ex); }
                 catch (IOException ex) { Record(LlmFailureKind.Transport, ex); }
                 catch (OperationCanceledException ex) { Record(LlmFailureKind.Timeout, ex); } // The timeout for one request does not reset the retry budget.
-                var delayMs = Math.Min(8000, 250 * (1 << Math.Min(attempt - 1, 5))) + Random.Shared.Next(250);
+                var delay_ms = Math.Min(8000, 250 * (1 << Math.Min(attempt - 1, 5))) + Random.Shared.Next(250);
                 log?.LogWarning(
                     "{Dependency} attempt {Attempt} failed ({LastError}: {Error}); retrying in {DelayMs} ms ({ElapsedMs} of {BudgetMs} ms used).",
-                    dependency, attempt, Snapshot(lastKind!.Value, false).LastErrorText,
-                    $"{lastError!.GetType().Name}: {lastError.Message}", delayMs, watch.ElapsedMilliseconds, (long)budget.TotalMilliseconds);
-                await Task.Delay(delayMs, token);
+                    dependency, attempt, Snapshot(last_kind!.Value, false).last_error_text,
+                    $"{last_error!.GetType().Name}: {last_error.Message}", delay_ms, watch.ElapsedMilliseconds, (long)budget.TotalMilliseconds);
+                await Task.Delay(delay_ms, token);
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (OperationCanceledException ex)
         {
-            var failure = Snapshot(lastKind ?? LlmFailureKind.Canceled, true);
+            var failure = Snapshot(last_kind ?? LlmFailureKind.Canceled, true);
             throw new LlmClientException(
-                ServiceMessages.Get("RetryDeadline", failure.Attempts, (long)failure.Elapsed.TotalMilliseconds,
-                    failure.LastErrorText, failure.Dependency),
-                failure, lastError ?? ex);
+                ServiceMessages.Get("RetryDeadline", failure.attempts, (long)failure.elapsed.TotalMilliseconds,
+                    failure.last_error_text, failure.dependency),
+                failure, last_error ?? ex);
         }
     }
 

@@ -3,19 +3,19 @@
 # GUID: 42d61ab6-ff94-4e74-9ca1-b042a7e0bbd8
 # Components information - aws
 ---
-# --- REGION: globalVariables
-globalVariables:
+# --- REGION: global_variables
+global_variables:
   DOCKER_SCAN_SUGGEST:   "false"
-  containerPrefix:       "yrn42website-prefix"
-  registryName:          "componentsRegistry"
-  buildCommand: docker build --rm -f ${env:dockerfile} -t "${env:containerPrefix}/${env:project}:latest" "${env:buildPath}"
-  # buildCommand: docker build --rm --build-arg DEV=1 --no-cache -f ${env:dockerfile} -t "${env:containerPrefix}/${env:project}:latest" "${env:buildPath}"
-  # The registryName value is the prefix of the registry variable.
-  tagCommand: docker tag "${env:containerPrefix}/${env:project}:latest" "$([Environment]::GetEnvironmentVariable("${env:registryName}.registryLocation"))/${env:containerPrefix}/${env:project}:latest"
-  pushCommand: docker push "$([Environment]::GetEnvironmentVariable("${env:registryName}.registryLocation"))/${env:containerPrefix}/${env:project}:latest"
+  container_prefix:       "yrn42website-prefix"
+  registry_name:          "components_registry"
+  build_command: docker build --progress=plain --rm --no-cache -f ${env:dockerfile} -t "${env:container_prefix}/${env:project}:latest" "${env:build_path}"
+  # build_command: docker build --progress=plain --rm -f ${env:dockerfile} -t "${env:container_prefix}/${env:project}:latest" "${env:build_path}"
+  # The registry_name value is the prefix of the registry variable.
+  tag_command: docker tag "${env:container_prefix}/${env:project}:latest" "$([Environment]::GetEnvironmentVariable("${env:registry_name}.registry_location"))/${env:container_prefix}/${env:project}:latest"
+  push_command: docker push "$([Environment]::GetEnvironmentVariable("${env:registry_name}.registry_location"))/${env:container_prefix}/${env:project}:latest"
 
 # --- REGION: components
 components:
 - project: "website"
-  buildPath: "frontend/website"
+  build_path: "frontend/website"
   variables:

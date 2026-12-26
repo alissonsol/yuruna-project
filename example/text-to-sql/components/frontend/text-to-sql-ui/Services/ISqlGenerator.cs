@@ -8,20 +8,20 @@ namespace TextToSqlUi.Services;
 
 public interface ISqlGenerator
 {
-    Task<SqlDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default);
+    Task<SqlDecision> GenerateSqlAsync(string question, string schema_slice, CancellationToken ct = default);
 }
 
 public sealed record SqlDecision(
-    bool Refused,
-    string? Sql,
-    string? RefusalReason,
-    string? PlanText        // plan for the timeline
+    bool refused,
+    string? sql,
+    string? refusal_reason,
+    string? plan_text        // plan for the timeline
 )
 {
     public SqlDecision Validate()
     {
-        if (Refused ? string.IsNullOrWhiteSpace(RefusalReason) || !string.IsNullOrWhiteSpace(Sql)
-                    : string.IsNullOrWhiteSpace(Sql) || !string.IsNullOrWhiteSpace(RefusalReason))
+        if (refused ? string.IsNullOrWhiteSpace(refusal_reason) || !string.IsNullOrWhiteSpace(sql)
+                    : string.IsNullOrWhiteSpace(sql) || !string.IsNullOrWhiteSpace(refusal_reason))
             throw new LlmClientException(ServiceMessages.Get("InvalidDecision"));
         return this;
     }
@@ -35,20 +35,20 @@ public enum LlmFailureKind { Timeout, Transport, HttpStatus, RateLimitExceeded, 
 // The log, timeline, and telemetry use the same failure data.
 // They do not have to parse the message.
 public sealed record LlmFailure(
-    string Dependency,           // logical service name, for example "anthropic"
-    string? Host,                // host[:port] only, without credentials, path, or query
-    LlmFailureKind LastErrorKind,
-    int Attempts,                // requests started, including one the budget cut off
-    TimeSpan Elapsed,
-    int? LastStatusCode,         // HTTP status of the last response, or null for no response
-    bool BudgetExpired)          // false if the call failed before the retry budget expired
+    string dependency,           // logical service name, for example "anthropic"
+    string? host,                // host[:port] only, without credentials, path, or query
+    LlmFailureKind last_error_kind,
+    int attempts,                // requests started, including one the budget cut off
+    TimeSpan elapsed,
+    int? last_status_code,         // HTTP status of the last response, or null for no response
+    bool budget_expired)          // false if the call failed before the retry budget expired
 {
     // Messages and logs use the same token in all locales. HTTP 429 from a model service gives rate-limit.
-    public string LastErrorText
+    public string last_error_text
     {
         get
         {
-            var token = LastErrorKind switch
+            var token = last_error_kind switch
             {
                 LlmFailureKind.Timeout => "timeout",
                 LlmFailureKind.Transport => "transport",
@@ -57,7 +57,7 @@ public sealed record LlmFailure(
                 LlmFailureKind.Canceled => "canceled",
                 _ => "parse",
             };
-            return LastStatusCode is { } status ? $"{token} {status}" : token;
+            return last_status_code is { } status ? $"{token} {status}" : token;
         }
     }
 }
@@ -65,12 +65,12 @@ public sealed record LlmFailure(
 // The client returns a SqlDecision for a model refusal.
 // It throws an exception for a transport, HTTP, or parse error.
 // The orchestrator records the failed step and the run error for monitoring.
-// After a model request, Failure gives the data and InnerException gives the last error.
+// After a model request, failure gives the data and InnerException gives the last error.
 public sealed class LlmClientException : Exception
 {
     public LlmClientException(string message) : base(message) { }
     public LlmClientException(string message, Exception inner) : base(message, inner) { }
-    public LlmClientException(string message, LlmFailure failure, Exception? inner = null) : base(message, inner) => Failure = failure;
+    public LlmClientException(string message, LlmFailure failure, Exception? inner = null) : base(message, inner) => this.failure = failure;
 
-    public LlmFailure? Failure { get; }
+    public LlmFailure? failure { get; }
 }

@@ -9,9 +9,76 @@
 example_fail() {
     local class="$1" message
     message=$(printf '%s' "$2" | sed 's/\\/\\\\/g; s/"/\\"/g')
-    printf 'YURUNA_RESULT {"success":false,"canonicalFailureClass":"%s","errorMessage":"%s"}\n' "$class" "$message"
+    printf 'YURUNA_RESULT {"success":false,"canonical_failure_class":"%s","error_message":"%s"}\n' "$class" "$message"
     exit 1
 }
+
+# --- REGION: registry_image_matches
+# The registry prefix can change when the image comes from the cache.
+registry_image_matches() {
+    docker image inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' "$1" 2>/dev/null |
+        cut -s -d '@' -f 2 | grep -Fx "$REGISTRY_DIGEST" >/dev/null
+}
+
+# --- REGION: Registry readiness and recovery
+# A proxy or a redirect can give HTTP 200 when the local registry is not in operation.
+registry_ready() {
+    local attempt code
+    for ((attempt=1; attempt<=10; attempt++)); do
+        if code=$(curl -q --noproxy '*' --max-time 2 -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5000/v2/) && [ "$code" = 200 ]; then
+            return 0
+        fi
+        if [ "$attempt" -lt 10 ]; then sleep 1; fi
+    done
+    echo "The local registry did not return HTTP 200 for /v2/." >&2
+    return 1
+}
+
+restore_registry() {
+    local candidate="$1" previous="$2" saved="$3" running="$4" binding="$5"
+    if [ -n "$previous" ]; then
+        docker rm -f "$candidate" >/dev/null || return 1
+    else
+        docker rm -fv "$candidate" >/dev/null || return 1
+    fi
+    if [ "$saved" = true ]; then
+        docker rename "$previous" registry || return 1
+        # Do not start a container that can publish the registry on a different interface.
+        if [ "$binding" != "127.0.0.1:5000 " ]; then
+            echo "The script does not restart the previous registry. Check its ports before a manual start." >&2
+            echo "Docker can start the registry automatically when the daemon starts again." >&2
+        elif [ "$running" = true ]; then
+            docker start "$previous" >/dev/null || return 1
+        fi
+    fi
+}
+
+# Keep the previous container until the new one can serve requests.
+# The subshell limits the recovery trap to this operation.
+activate_registry() (
+    local candidate="$1" previous="$2" binding="$3" saved=false running=false image_id
+    trap 'restore_registry "$candidate" "$previous" "$saved" "$running" "$binding" || echo "Cannot complete registry recovery." >&2' EXIT
+
+    # A different process can change the image tag after the download.
+    image_id=$(docker inspect -f '{{.Image}}' "$candidate") || return 1
+    registry_image_matches "$image_id" || return 1
+    if [ -n "$previous" ]; then
+        # The operator can replace or stop the registry during the download.
+        if [ "$(docker inspect -f '{{.Id}}' registry)" != "$previous" ]; then
+            echo "The registry container changed. The installation stopped." >&2
+            return 1
+        fi
+        docker rename "$previous" registry-previous || return 1
+        saved=true
+        running=$(docker inspect -f '{{.State.Running}}' "$previous") || return 1
+        docker stop "$previous" >/dev/null || return 1
+    fi
+    docker rename "$candidate" registry || return 1
+    docker start "$candidate" >/dev/null || return 1
+    registry_ready || return 1
+    trap - EXIT
+    if [ "$saved" = true ]; then docker rm "$previous" >/dev/null; fi
+)
 
 # --- REGION: example_registry_prepare
 example_registry_prepare() {
@@ -70,20 +137,20 @@ find_local_image() {
 # --- REGION: warm_manifest
 # See https://yuruna.link/42e220c4-0010
 warm_manifest() {
-    local repo="$1" tag="$2" probe code elapsed
+    local repo="$1" digest="$2" probe code elapsed
     # In a lab without a cache, the pull uses the upstream registry directly.
     [ -n "$CACHE_HOST" ] || return 0
-    echo "Warming ${CACHE_HOST}:5000/${repo}:${tag} (up to ${PULL_STALL}s)"
+    echo "Request for ${CACHE_HOST}:5000/${repo}@${digest} (maximum ${PULL_STALL} s)"
     local probe_rc=0
     probe=$(curl -s -o /dev/null -w '%{http_code} %{time_total}' \
             --max-time "$PULL_STALL" -H "$ACCEPT_HDR" \
-            "http://${CACHE_HOST}:5000/v2/${repo}/manifests/${tag}") || probe_rc=$?
+            "http://${CACHE_HOST}:5000/v2/${repo}/manifests/${digest}") || probe_rc=$?
     code="${probe%% *}"
     elapsed="${probe##* }"
     elapsed="${elapsed%%.*}"
     case "$code" in
         200)
-            echo "  -> cache holds ${repo}:${tag} (answered in ${elapsed}s)"
+            echo "  -> ${repo}@${digest} in the cache (response after ${elapsed} s)"
             ;;
         ''|000)
             # See https://yuruna.link/42010605-009f
@@ -104,23 +171,34 @@ warm_manifest() {
 # --- REGION: Start local registry
 # See https://yuruna.link/42f6b05f-0019
 # See https://yuruna.link/42e220c4-0010
-# One exact release. The caching proxy keeps this tag warm by name, so another
-# release here also changes the proxy's warm set and needs a proxy rebuild.
-REGISTRY_TAG="2.8.3"
+# The image index can change for the same release tag.
+# Use the digest for downloads. Keep the tag for the local container and the proxy configuration.
+REGISTRY_TAG="3.1.5"
+REGISTRY_DIGEST="sha256:4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e"
 REGISTRY_IMAGE="registry:${REGISTRY_TAG}"
 if [ -n "$CACHE_HOST" ]; then
-    REGISTRY_PULL_REF="${CACHE_HOST}:5000/library/registry:${REGISTRY_TAG}"
+    REGISTRY_PULL_REF="${CACHE_HOST}:5000/library/registry@${REGISTRY_DIGEST}"
 else
-    REGISTRY_PULL_REF="$REGISTRY_IMAGE"
+    REGISTRY_PULL_REF="registry@${REGISTRY_DIGEST}"
 fi
 # --- REGION: Restrict registry to loopback
 # See https://yuruna.link/42e220c4-0010
 REGISTRY_PUBLISH="127.0.0.1:5000:5000"
-if docker inspect registry >/dev/null 2>&1; then
-    registry_bind=$(docker inspect -f '{{range (index .HostConfig.PortBindings "5000/tcp")}}{{.HostIp}} {{end}}' registry 2>/dev/null || true)
-    if [ "$registry_bind" != "127.0.0.1 " ]; then
-        echo "Re-creating the registry container to publish port 5000 on 127.0.0.1 only"
-        docker rm -f registry >/dev/null 2>&1 || true
+
+local registry_id registry_volume="" registry_running registry_bind="" registry_candidate registry_previous
+if registry_previous=$(docker inspect --type container -f '{{.Id}}' registry 2>/dev/null); then
+    registry_bind=$(docker inspect -f '{{if and (ne .HostConfig.NetworkMode "host") (not .HostConfig.PublishAllPorts) (eq (len .HostConfig.PortBindings) 1)}}{{range (index .HostConfig.PortBindings "5000/tcp")}}{{.HostIp}}:{{.HostPort}} {{end}}{{end}}' "$registry_previous")
+    registry_id=$(docker inspect -f '{{.Image}}' "$registry_previous")
+    if [ "$registry_bind" = "127.0.0.1:5000 " ] && registry_image_matches "$registry_id"; then
+        registry_running=$(docker inspect -f '{{.State.Running}}' "$registry_previous")
+        if docker start "$registry_previous" && registry_ready; then return 0; fi
+        if [ "$registry_running" = false ]; then docker stop "$registry_previous" >/dev/null; fi
+        example_fail provisioning_failure "Cannot start the local registry."
+    fi
+    # The 2 registry versions use the same Docker volume for image data.
+    registry_volume=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/lib/registry"}}{{if eq .Type "volume"}}{{.Name}}{{else if eq .Type "bind"}}{{.Source}}{{end}}{{end}}{{end}}' "$registry_previous")
+    if [ -z "$registry_volume" ]; then
+        example_fail provisioning_failure "Cannot replace the registry. No volume or bind mount at /var/lib/registry."
     fi
 fi
 # --- REGION: https://yuruna.link/42f6b05f-0019
@@ -128,27 +206,28 @@ fi
 registry_attempts=5
 registry_delay=10
 for attempt in $(seq 1 "$registry_attempts"); do
-    # Fast path / idempotent restart of an already-created container.
-    if docker start registry 2>/dev/null; then
-        break
-    fi
-    # If docker run fails, a container can keep the name registry.
-    # The next run must have this name available.
-    docker rm -f registry >/dev/null 2>&1 || true
     registry_local=""
     docker_out=""
-    if ! registry_local=$(find_local_image "$REGISTRY_IMAGE"); then
+    if ! registry_local=$(find_local_image "$REGISTRY_IMAGE") || ! registry_image_matches "$registry_local"; then
+        registry_local=""
         # See https://yuruna.link/42010605-009e
-        warm_manifest "library/registry" "$REGISTRY_TAG"
+        warm_manifest "library/registry" "$REGISTRY_DIGEST"
         if docker_out=$(run_bounded "$PULL_STALL" docker pull "$REGISTRY_PULL_REF" 2>&1); then
             registry_local="$REGISTRY_PULL_REF"
         fi
     fi
     if [ -n "$registry_local" ]; then
-        # The docker run command uses the tag without a prefix.
+        if ! registry_image_matches "$registry_local"; then
+            example_fail provisioning_failure "The registry image does not match the SHA-256 digest."
+        fi
+        # The docker create command uses the tag without a prefix.
         # This tag must identify the local image without a network request.
         [ "$registry_local" = "$REGISTRY_IMAGE" ] || docker tag "$registry_local" "$REGISTRY_IMAGE"
-        if docker_out=$(run_bounded 180 docker run -d -p "$REGISTRY_PUBLISH" --restart=always --name registry "$REGISTRY_IMAGE" 2>&1); then
+        # Keep the previous container until the replacement image passes the digest check.
+        if registry_candidate=$(run_bounded 180 docker create -p "$REGISTRY_PUBLISH" --pull=never --restart=always \
+                -v "${registry_volume:+$registry_volume:}/var/lib/registry" "$REGISTRY_IMAGE"); then
+            activate_registry "$registry_candidate" "$registry_previous" "$registry_bind" ||
+                example_fail provisioning_failure "Cannot start the local registry."
             break
         fi
     fi
@@ -200,8 +279,7 @@ for attempt in $(seq 1 "$registry_attempts"); do
         echo "NOTE: the cache at ${CACHE_HOST}:5000 accepted the connection but did not" >&2
         echo "      return response headers in time. That is a SLOW cache, not a down" >&2
         echo "      one -- a liveness check against it will pass while pulls fail." >&2
-        echo "      What it is doing while you wait is revalidating this tag against" >&2
-        echo "      its upstream; the runtime's patience is shorter than that can take." >&2
+        echo "      More time can be necessary for the download from the upstream registry." >&2
         echo "      Its own reading of that latency, and of the shared upstream pull" >&2
         echo "      budget behind it:" >&2
         echo "           curl -fsS http://${CACHE_HOST}/cache-health" >&2
@@ -393,7 +471,6 @@ build_attempts=3
 build_delay=10
 for attempt in $(seq 1 "$build_attempts"); do
     if run_bounded 600 docker build --progress=plain --rm \
-            --build-arg DEV=1 \
             --build-arg "REGISTRY=${REGISTRY}" \
             -f Dockerfile -t "${example_name}/${component_name}:latest" .; then
         break

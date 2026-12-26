@@ -3,25 +3,25 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 
-sequenceGuid: 42da5179-0a82-42cd-829d-dc45be49f808
-sequenceRevision: 4
+sequence_guid: 42da5179-0a82-42cd-829d-dc45be49f808
+sequence_revision: 4
 
 description: "The test uses SSH to create a Kubernetes baseline snapshot on Ubuntu Server 24.04 for the website."
-descriptionLocalized:
+description_localized:
   pt-BR: "O teste usa SSH para criar um snapshot de referência do Kubernetes no Ubuntu Server 24.04 para o site."
   zh-CN: "测试通过 SSH 在 Ubuntu Server 24.04 上为网站创建 Kubernetes 基准快照。"
   he-IL: "הבדיקה משתמשת ב־⁦SSH⁩ ליצירת תמונת בסיס של ⁦Kubernetes⁩ עבור האתר ב־⁦Ubuntu Server 24.04⁩."
-keystrokeMechanism: ssh
+keystroke_mechanism: ssh
 
-# --- REGION: guestPrerequisites
-guestPrerequisites:
+# --- REGION: guest_prerequisites
+guest_prerequisites:
   ubuntu.server.24:
     # Docker builds the application. The Code workload is not necessary.
     - start.guest.ubuntu.server.24.ssh
-snapshotPolicy:
-  maxAgeHours: 24
-  rebuildOnMismatch: true
-  sourceFiles:
+snapshot_policy:
+  max_age_hours: 24
+  rebuild_on_mismatch: true
+  source_files:
     - framework/guest/ubuntu.server.24/*.sh
     - framework/guest/shared/ubuntu.*.sh
     - framework/host/*/guest.ubuntu.server.24/*.ps1
@@ -54,38 +54,38 @@ variables:
 
 # --- REGION: component
 component:
-  - action: sshWaitReady
-    timeoutSeconds: 300
+  - action: ssh_wait_ready
+    timeout_seconds: 300
     description: "After the restart, wait for sshd."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Após a reinicialização, aguarde o sshd."
       zh-CN: "重新启动后，等待 sshd 就绪。"
       he-IL: "לאחר ההפעלה מחדש, המתינו ל־⁦sshd⁩."
 
 # --- REGION: workload
 workload:
-  - action: sshFetchAndExecute
+  - action: ssh_fetch_and_execute
     command: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/ubuntu.server.24/ubuntu.server.24.k8s.sh"
-    timeoutSeconds: 3000
+    timeout_seconds: 3000
     description: "ubuntu.server.24.k8s.sh"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "ubuntu.server.24.k8s.sh"
       zh-CN: "ubuntu.server.24.k8s.sh"
       he-IL: "⁦ubuntu.server.24.k8s.sh⁩"
 
-  - action: sshExec
+  - action: ssh_exec
     command: "kubectl wait --for=condition=Ready nodes --all --timeout=300s && sudo kubeadm certs check-expiration"
-    timeoutSeconds: 360
+    timeout_seconds: 360
     description: "Wait for the Ready condition on all nodes. Then do a check of the certificate expiration dates."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Aguarde até que todos os nós estejam no estado Ready. Em seguida, verifique as datas de validade dos certificados."
       zh-CN: "等待所有节点进入 Ready 状态。然后检查证书的到期日期。"
       he-IL: "המתינו עד שכל הצמתים יהיו במצב ⁦Ready⁩. לאחר מכן בדקו את תאריכי התפוגה של האישורים."
 
-  - action: saveDiskSnapshot
+  - action: save_disk_snapshot
     id: ubuntu-server-24-04-kubernetes-baseline-snapshot
     description: "Save the Kubernetes baseline snapshot for Ubuntu Server 24.04."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Salve o snapshot de referência do Kubernetes para o Ubuntu Server 24.04."
       zh-CN: "保存 Ubuntu Server 24.04 的 Kubernetes 基准快照。"
       he-IL: "שמרו את תמונת הבסיס של ⁦Kubernetes⁩ עבור ⁦Ubuntu Server 24.04⁩."

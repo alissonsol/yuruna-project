@@ -1,10 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
-<SoftwareIdentity xmlns="http://standards.iso.org/iso/19770/-2/2015/schema.xsd" xmlns:sbom="urn:yuruna:sbom:1" name="yuruna-project-repository" tagId="urn:uuid:06772428-4d73-5f54-bdf7-1dc9dc919218" version="2026.12.18" versionScheme="alphanumeric" tagVersion="0" corpus="true">
+<SoftwareIdentity xmlns="http://standards.iso.org/iso/19770/-2/2015/schema.xsd" xmlns:sbom="urn:yuruna:sbom:1" name="yuruna-project-repository" tagId="urn:uuid:27fc8ba6-e5ba-542a-917c-046faa0caabb" version="2026.12.26" versionScheme="alphanumeric" tagVersion="0" corpus="true">
   <Entity name="Alisson Sol et al." regid="yuruna.com" role="tagCreator" />
   <Meta sbom:generator="tools/Sync-Sbom.py" sbom:scope="repository" sbom:inventory-kind="declared-source" />
-  <Link rel="requires" href="swid/repository-ea2f91e9bbca1611793d.swidtag" />
-  <Link rel="requires" href="swid/repository-4b6b54d1176af290a839.swidtag" />
-  <Link rel="requires" href="swid/repository-c7b717f34133afa62fd4.swidtag" />
   <Link rel="requires" href="swid/repository-f60ec61076d471b23b6c.swidtag" />
   <Link rel="requires" href="swid/repository-4a0487878343df7140c0.swidtag" />
   <Link rel="requires" href="swid/repository-649c4fdc6abb56b17f9b.swidtag" />
@@ -19,8 +16,8 @@
   <Link rel="requires" href="swid/repository-e54640d022906dab65ef.swidtag" />
   <Link rel="requires" href="swid/repository-0468b25886befc09329e.swidtag" />
   <Link rel="requires" href="swid/repository-b084746e51300e0932fd.swidtag" />
-  <Link rel="requires" href="swid/repository-982e9d75022f18a3a3e5.swidtag" />
+  <Link rel="requires" href="swid/repository-96cc5a3bbeaf7d57b3be.swidtag" />
   <Link rel="requires" href="swid/repository-af977196b447243ff8e3.swidtag" />
-  <Link rel="requires" href="swid/repository-e511d5bdbceb38a571f5.swidtag" />
+  <Link rel="requires" href="swid/repository-5cf39de6be0e82bd8fba.swidtag" />
   <Link rel="requires" href="swid/repository-d4da385fc11f7e9f7d15.swidtag" />
 </SoftwareIdentity>

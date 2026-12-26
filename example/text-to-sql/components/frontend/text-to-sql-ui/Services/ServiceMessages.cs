@@ -8,8 +8,8 @@ namespace TextToSqlUi.Services;
 
 internal static class ServiceMessages
 {
-    private static readonly ResourceManager Resources = new("TextToSqlUi.Services.ServiceMessages", typeof(ServiceMessages).Assembly);
+    private static readonly ResourceManager resources = new("TextToSqlUi.Services.ServiceMessages", typeof(ServiceMessages).Assembly);
     internal static string Get(string key, params object?[] args) =>
-        string.Format(CultureInfo.CurrentCulture, Resources.GetString(key, CultureInfo.CurrentUICulture)
+        string.Format(CultureInfo.CurrentCulture, resources.GetString(key, CultureInfo.CurrentUICulture)
             ?? throw new MissingManifestResourceException(key), args);
 }

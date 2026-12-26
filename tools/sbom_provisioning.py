@@ -47,7 +47,7 @@ def _eligible(path: str) -> bool:
         return False
     if any(token in lower for token in (".tests.", ".test.", "_test.", "test_", "fixture")):
         return False
-    # Only 2 scripts in framework/tools/ supply software for the installation.
+    # Only 2 scripts in the tools folders supply software for the installation.
     # Each example guest uses example-workload.sh to start its registry.
     # Each host installer uses Install-TestModule.ps1 to install Pester and PSScriptAnalyzer.
     if lower.startswith(("framework/tools/", "tools/")) and lower not in {"tools/example-workload.sh", "framework/tools/install-testmodule.ps1"}:
@@ -212,7 +212,7 @@ def _tokens(value: str) -> list[str]:
 
 
 # --- REGION: Literal values and source-only uncertainty
-def _bindings(text: str) -> dict[str, list[str]]:
+def _bindings(text: str, *, shell: bool = False) -> dict[str, list[str]]:
     result: dict[str, list[str]] = {}
     # Arrays are read as declarations, not executed. A later append contributes
     # conditional architecture alternatives, each retained as separate values.
@@ -226,6 +226,11 @@ def _bindings(text: str) -> dict[str, list[str]]:
             result.setdefault(match[1].lower(), []).extend(values)
     assignment = re.compile(r"(?m)(?:^\s*|[;{)]\s*|\bexport\s+|\blocal\s+|\bARG\s+)(?:\$)?([A-Za-z_][\w]*)\s*=\s*(?:\"([^\"\n]*)\"|'([^'\n]*)'|([^\s;\n]+))")
     for match in assignment.finditer(text):
+        # A PowerShell assignment cannot set a shell variable.
+        # An unquoted PowerShell command gives no literal package name.
+        if text[match.start(1) - 1:match.start(1)] == "$":
+            if shell or (match[4] and match[4][0].isalpha()):
+                continue
         value = next((part for part in match.groups()[1:] if part is not None), "")
         if not value or value.startswith(("$(", "@(", "(", "[")) or re.search(r"[;|&]", value):
             continue
@@ -302,7 +307,7 @@ def _target(path: str, command: str = "") -> tuple[str, str]:
     else:
         bucket = "hosts"
     patterns = (
-        (r"(?:windows\.hyper-v|windows\.11|^install/install-yurunahypervhost\.ps1$)", "windows"),
+        (r"(?:windows\.hyper-v|windows\.11|^framework/deployment/install-yurunahypervhost\.ps1$)", "windows"),
         (r"(?:macos\.utm|macos\.26)", "macos"),
         (r"amazon\.linux\.2023", "amazon-linux-2023"),
         (r"ubuntu\.server\.(24|26)", None),
@@ -382,6 +387,7 @@ class _Collector:
             "YURUNA_FLANNEL_VERSION": ("flannel-io/flannel", "generic", True),
             "YURUNA_MKCERT_VERSION": ("FiloSottile/mkcert", "generic", True),
             "YURUNA_NVM_VERSION": ("nvm-sh/nvm", "download", True),
+            "YURUNA_N8N_VERSION": ("n8nio/n8n", "oci", True),
             "YURUNA_NODE_MAJOR": ("node", "nvm", False),
         }
         for number, raw in enumerate(_without_comments(text).splitlines(), 1):
@@ -414,7 +420,7 @@ class _Collector:
             if version:
                 record["version"] = version
             elif constraint:
-                record["versionConstraint"] = constraint
+                record["version_constraint"] = constraint
             self.records[key] = record
         record = self.records[key]
         if evidence not in record["evidence"]:
@@ -482,7 +488,7 @@ class _Collector:
     def scan(self, path: str, raw: str, common: dict[str, list[str]]):
         text = _without_comments(_mask_help_strings(raw))
         values = dict(common)
-        values.update(_bindings(text))
+        values.update(_bindings(text, shell=path.lower().endswith(".sh")))
         self._seed_packages(path, text)
         stages = set()
         # Identify the cloud-config file before the loop.
@@ -492,6 +498,9 @@ class _Collector:
         for line, command in _logical_lines(text):
             if not command:
                 continue
+            if path.endswith("caching-proxy-service.base.user-data") and command.startswith("WORKLOAD_REFS="):
+                for reference in _tokens(command.partition("=")[2].strip("\"'")):
+                    self.image(path, line, reference, "cache warmup")
             if cloud_config:
                 sequence_command = re.fullmatch(r"-\s*(['\"])(.*)\1", command)
                 if sequence_command:
@@ -672,7 +681,7 @@ class _Collector:
         if not re.search(r"(?:\.(?:sh|ps1|deb|rpm|msi|exe|zip|tgz|tar|iso|img|qcow2|vhd)\b|-o\b|--output\b|-OutFile\b|-Destination\b|\|\s*(?:sudo\s+)?(?:bash|sh)\b|Save-(?:CachedHttpUri|YurunaImage))", command, re.I):
             return
         candidates = [match.group() for match in _URL.finditer(command)]
-        for match in re.finditer(r"(?:-Uri|-Source|-SourceUrl|-SourceUri)\s+([^\s]+)", command, re.I):
+        for match in re.finditer(r"(?:-Uri|-Source|-source_url|-SourceUri)\s+([^\s]+)", command, re.I):
             candidates.append(match[1].strip("'\""))
         for token in _tokens(command):
             if _VARIABLE.fullmatch(token):

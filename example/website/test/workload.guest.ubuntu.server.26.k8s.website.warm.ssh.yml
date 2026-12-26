@@ -3,26 +3,26 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 
-sequenceGuid: 425b9d12-45f9-4dbc-aa2c-d862daf76235
-sequenceRevision: 3
+sequence_guid: 425b9d12-45f9-4dbc-aa2c-d862daf76235
+sequence_revision: 3
 
 description: "The test restores the Kubernetes baseline snapshot for Ubuntu Server 26.04. It uses SSH to deploy the website. It then tests for HTTP 200."
-descriptionLocalized:
+description_localized:
   pt-BR: "O teste restaura o snapshot de referência do Kubernetes para o Ubuntu Server 26.04. Usa SSH para implantar o site e verifica o código HTTP 200."
   zh-CN: "测试还原 Ubuntu Server 26.04 的 Kubernetes 基准快照，通过 SSH 部署网站，然后检查是否返回 HTTP 200。"
   he-IL: "הבדיקה משחזרת את תמונת הבסיס של ⁦Kubernetes⁩ עבור ⁦Ubuntu Server 26.04⁩. היא פורסת את האתר דרך ⁦SSH⁩ ובודקת אם התקבל ⁦HTTP 200⁩."
-keystrokeMechanism: ssh
+keystroke_mechanism: ssh
 
-# --- REGION: guestPrerequisites
-guestPrerequisites:
+# --- REGION: guest_prerequisites
+guest_prerequisites:
   ubuntu.server.26:
     - workload.guest.ubuntu.server.26.k8s.website.baseline.ssh
-requiresSnapshot:
+requires_snapshot:
   id: ubuntu-server-26-04-kubernetes-baseline-snapshot
-snapshotPolicy:
-  maxAgeHours: 2
-  rebuildOnMismatch: true
-  sourceFiles:
+snapshot_policy:
+  max_age_hours: 2
+  rebuild_on_mismatch: true
+  source_files:
     - framework/guest/ubuntu.server.26/*.sh
     - framework/guest/shared/ubuntu.*.sh
     - framework/host/*/guest.ubuntu.server.26/*.ps1
@@ -55,23 +55,23 @@ variables:
 
 # --- REGION: component
 component:
-  - action: loadDiskSnapshot
+  - action: load_disk_snapshot
     id: ubuntu-server-26-04-kubernetes-baseline-snapshot
     description: "Restore the Kubernetes baseline snapshot for Ubuntu Server 26.04."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Restaure o snapshot de referência do Kubernetes para o Ubuntu Server 26.04."
       zh-CN: "还原 Ubuntu Server 26.04 的 Kubernetes 基准快照。"
       he-IL: "שחזרו את תמונת הבסיס של ⁦Kubernetes⁩ עבור ⁦Ubuntu Server 26.04⁩."
 
-  - action: sshWaitReady
-    timeoutSeconds: 600
+  - action: ssh_wait_ready
+    timeout_seconds: 600
     description: "After you restore the snapshot, wait for sshd."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Depois de restaurar o snapshot, aguarde o sshd."
       zh-CN: "还原快照后，等待 sshd 就绪。"
       he-IL: "לאחר שחזור תמונת המצב, המתינו ל־⁦sshd⁩."
 
-  - action: sshExec
+  - action: ssh_exec
     command: |-
       set -e
       mkdir -p "$HOME/.kube"
@@ -86,9 +86,9 @@ component:
       done
       kubectl wait --for=condition=Ready nodes --all --timeout=300s
       sudo kubeadm certs check-expiration
-    timeoutSeconds: 510
+    timeout_seconds: 510
     description: "Update the client configuration. Then do a check of the nodes and certificates."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Atualize a configuração do cliente. Depois, verifique os nós e os certificados."
       zh-CN: "更新客户端配置。然后检查节点和证书。"
       he-IL: "עדכנו את תצורת הלקוח. לאחר מכן בדקו את הצמתים ואת האישורים."
@@ -96,28 +96,28 @@ component:
 # --- REGION: workload
 workload:
   # See https://yuruna.link/42e220c4-0011
-  - action: sshFetchAndExecute
+  - action: ssh_fetch_and_execute
     command: "/usr/local/lib/yuruna/fetch-and-execute.sh data/work/project/example/website/test/ubuntu.server.26/ubuntu.server.26.workload.k8s.website.sh"
-    timeoutSeconds: 3600
+    timeout_seconds: 3600
     description: "ubuntu.server.26.workload.k8s.website.sh"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "ubuntu.server.26.workload.k8s.website.sh"
       zh-CN: "ubuntu.server.26.workload.k8s.website.sh"
       he-IL: "⁦ubuntu.server.26.workload.k8s.website.sh⁩"
 
-  - action: sshFetchAndExecute
+  - action: ssh_fetch_and_execute
     command: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/runner/test-localhost.sh"
-    timeoutSeconds: 240
+    timeout_seconds: 240
     description: "Make sure that the test output shows HTTP 200."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Verifique se a saída do teste mostra HTTP 200."
       zh-CN: "确认测试输出中显示 HTTP 200。"
       he-IL: "ודאו שפלט הבדיקה מציג ⁦HTTP 200⁩."
 
-  - action: saveSystemDiagnostic
+  - action: save_system_diagnostic
     id: k8s.website.warm
     description: "Save the diagnostic data."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Salve os dados de diagnóstico."
       zh-CN: "保存诊断数据。"
       he-IL: "שמרו את נתוני האבחון."

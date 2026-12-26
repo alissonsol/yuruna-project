@@ -8,6 +8,6 @@ namespace TextToSqlUi.Pages;
 
 public class ErrorModel : PageModel
 {
-    public string? RequestID { get; private set; }
-    public void OnGet() => RequestID = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+    public string? request_id { get; private set; }
+    public void OnGet() => request_id = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
 }

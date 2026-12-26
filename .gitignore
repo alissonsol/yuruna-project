@@ -14,11 +14,11 @@ Thumbs.db
 CLAUDE.md
 !/CLAUDE.md
 
-# Yuruna test harness SSH keys are generated per-host on first run and now
-# live under test/status/ssh/ (covered by the umbrella status-subdirs
-# ignore below). The legacy test/.ssh/ path is kept here so that an
-# upgrade with a stale per-host key folder doesn't suddenly appear as
-# untracked in `git status`.
+# Previous versions of the Yuruna test harness kept the SSH key of each host
+# in test/.ssh/ and then in test/status/ssh/. The framework keeps this key in
+# the data folder of the framework checkout. This rule and the test/status/
+# rules below stay. Thus an old key folder does not show as untracked in
+# `git status`.
 test/.ssh/
 
 # User-specific files
@@ -363,35 +363,16 @@ crash.log
 # Test configuration (contains credentials)
 test/test-config.json
 
-# Project tree (cloned per cycle from test.config.yml's repositories.projectUrl)
-project/
-
-# All harness runtime state lives under test/status/<subdir>/ -- one
-# umbrella rule covers every subdirectory the runner creates:
-#   test/status/runtime/    pids, status.json, control flags,
-#                           ipaddresses.txt, caching-proxy-service.txt, server.err,
-#                           yuruna-caching-proxy-service.yml, host.uuid,
-#                           .host-service.ps1, etc. See Test.YurunaDirectory.psm1
-#                           in the yuruna repo -- $env:YURUNA_RUNTIME_DIR
-#                           defaults here so the host service can serve
-#                           /runtime/<name>.
-#   test/status/log/        HTML transcripts, OCR debug artifacts, failure
-#                           screenshots.
-#   test/status/perf/       JSONL perf rows + content-addressed host/guest
-#                           dump sidecars.
-#   test/status/extension/  Per-extension runtime state (authentication
-#                           vault, notification transports.yml with Resend
-#                           API key, auth events.log).
-#   test/status/captures/   Sequence debug screenshots + per-cycle training
-#                           captures.
-#   test/status/ssh/        Generated per-host ed25519 key pair injected
-#                           into every guest's cloud-init.
-# Only the committed UI files at the test/status/ root stay tracked.
+# Previous versions of the Yuruna test harness kept their runtime state in
+# the subfolders of test/status/, for example runtime/, log/, perf/,
+# extension/, captures/ and ssh/. Some of these files contain secrets, for
+# example the authentication vault and the SSH key. The framework keeps this
+# state in the data folder of the framework checkout and does not read these
+# folders. The rules stay. Thus old files do not show as untracked.
 test/status/*/
 
-# Legacy paths from before the status reorg. The umbrella rule above
-# catches the new locations; these explicit rules cover the OLD paths so
-# an upgrade with leftover files does not surface them as untracked.
+# Previous versions of the Yuruna test harness also used these paths. The
+# rules stay. Thus old files do not show as untracked.
 test/status/track/
 test/extension/authentication/vault.lock
 test/extension/authentication/vault.yml

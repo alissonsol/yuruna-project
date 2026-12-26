@@ -12,33 +12,33 @@
   The schema retriever uses table comments, column names, and foreign keys.
   The model prompt includes only the schema slice for the question.
 </p>
-@foreach (var t in Model.Tables)
+@foreach (var t in Model.tables)
 {
   <section class="schema-table">
-    <h2>@t.Name</h2>
-    @if (!string.IsNullOrWhiteSpace(t.Comment))
+    <h2>@t.name</h2>
+    @if (!string.IsNullOrWhiteSpace(t.comment))
     {
-      <p class="muted">@t.Comment</p>
+      <p class="muted">@t.comment</p>
     }
     <table class="schema-cols">
       <thead><tr><th>Column</th><th>Type</th><th>Nullable</th><th>Notes</th></tr></thead>
       <tbody>
-        @foreach (var c in t.Columns)
+        @foreach (var c in t.columns)
         {
           <tr>
-            <td>@c.Name</td>
-            <td>@c.DataType</td>
-            <td>@(c.Nullable ? "yes" : "--")</td>
-            <td>@(c.IsPii ? "PII (redacted by policy)" : "")</td>
+            <td>@c.name</td>
+            <td>@c.data_type</td>
+            <td>@(c.nullable ? "yes" : "--")</td>
+            <td>@(c.is_pii ? "PII (redacted by policy)" : "")</td>
           </tr>
         }
       </tbody>
     </table>
-    @if (t.FkOut.Count > 0)
+    @if (t.fk_out.Count > 0)
     {
       <div class="fk-list">
         <strong>Outgoing FKs</strong>
-        @foreach (var (n, e) in t.FkOut)
+        @foreach (var (n, e) in t.fk_out)
         {
           <span class="fk-pill">@e &rarr; @n</span>
         }

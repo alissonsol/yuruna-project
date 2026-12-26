@@ -13,14 +13,14 @@ public sealed class RuleBasedSqlGenerator : ISqlGenerator
     private readonly ILogger<RuleBasedSqlGenerator> _log;
     public RuleBasedSqlGenerator(ILogger<RuleBasedSqlGenerator> log) => _log = log;
 
-    public Task<SqlDecision> GenerateSqlAsync(string question, string schemaSlice, CancellationToken ct = default)
+    public Task<SqlDecision> GenerateSqlAsync(string question, string schema_slice, CancellationToken ct = default)
     {
         var q = question.ToLowerInvariant();
 
         // Always include the planner's "thinking" so the UI can show it --
         // this is what makes the pipeline look agentic, not just templated.
         string Plan(string s) => "Plan:\n" + s + "\n\nSchema slice (truncated): "
-                                + (schemaSlice.Length > 220 ? schemaSlice[..220] + "..." : schemaSlice);
+                                + (schema_slice.Length > 220 ? schema_slice[..220] + "..." : schema_slice);
 
         // --- REGION: Churn by tier and region
         if (q.Contains("churn") && (q.Contains("tier") || q.Contains("plan"))

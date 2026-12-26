@@ -9,22 +9,43 @@ using Npgsql;
 
 namespace TextToSqlUi.Services;
 
+internal static class AgentSettings
+{
+    // An environment variable with a previous name must have priority over a default in appsettings.json.
+    internal static T Read<T>(IConfiguration cfg, string key, string previous_key, T fallback) where T : struct
+    {
+        if (cfg is IConfigurationRoot root)
+        {
+            foreach (var source in root.Providers.Reverse())
+            {
+                if (source.TryGet(key, out _)) return cfg.GetValue(key, fallback);
+                if (source.TryGet(previous_key, out _)) return cfg.GetValue(previous_key, fallback);
+            }
+            return fallback;
+        }
+        return cfg.GetValue(cfg[key] is null ? previous_key : key, fallback);
+    }
+
+    internal static int StatementTimeout(IConfiguration cfg) =>
+        Read(cfg, "agent:statement_timeout_ms", "Agent:StatementTimeoutMs", 5000);
+}
+
 public sealed class SqlValidator
 {
     private readonly NpgsqlDataSource _ds;
     private readonly ILogger<SqlValidator> _log;
-    private readonly int _estimatedRowThreshold;
+    private readonly int _estimated_row_threshold;
     private readonly SqlQueryPolicy _policy;
-    public int MaxRows => _policy.MaxRows;
-    private readonly int _timeoutMs;
+    public int max_rows => _policy.max_rows;
+    private readonly int _timeout_ms;
 
     public SqlValidator(NpgsqlDataSource ds, ILogger<SqlValidator> log, IConfiguration cfg)
     {
         _ds = ds;
         _log = log;
-        _policy              = new SqlQueryPolicy(cfg.GetValue("Agent:MaxRowsReturned", 200));
-        _timeoutMs           = cfg.GetValue("Agent:StatementTimeoutMs", 5000);
-        _estimatedRowThreshold = cfg.GetValue("Agent:ExplainRefuseRows", 1_000_000);
+        _policy = new SqlQueryPolicy(AgentSettings.Read(cfg, "agent:max_rows_returned", "Agent:MaxRowsReturned", 200));
+        _timeout_ms = AgentSettings.StatementTimeout(cfg);
+        _estimated_row_threshold = AgentSettings.Read(cfg, "agent:explain_refuse_rows", "Agent:ExplainRefuseRows", 1_000_000);
     }
 
     public StaticCheckResult ValidateStaticSql(string sql) => _policy.Check(sql);
@@ -38,16 +59,16 @@ public sealed class SqlValidator
         {
             conn = await _ds.OpenConnectionAsync(ct);
             tx = await conn.BeginTransactionAsync(ct);
-            await using (var st = new NpgsqlCommand($"SET LOCAL statement_timeout = {_timeoutMs};", conn, tx))
+            await using (var st = new NpgsqlCommand($"SET LOCAL statement_timeout = {_timeout_ms};", conn, tx))
                 await st.ExecuteNonQueryAsync(ct);
             await using var cmd = new NpgsqlCommand("EXPLAIN (FORMAT JSON) " + sql, conn, tx);
             var raw = (string?)await cmd.ExecuteScalarAsync(ct) ?? "[]";
-            var estimatedRowCount = GetMaxEstimatedRowCount(raw);
+            var estimated_row_count = GetMaxEstimatedRowCount(raw);
             await tx.RollbackAsync(ct);
-            return estimatedRowCount > _estimatedRowThreshold
-                ? ExplainResult.Refuse(estimatedRowCount,
-                    $"The plan estimates {estimatedRowCount:N0} rows, above the estimated row threshold of {_estimatedRowThreshold:N0}.")
-                : ExplainResult.Allow(estimatedRowCount);
+            return estimated_row_count > _estimated_row_threshold
+                ? ExplainResult.Refuse(estimated_row_count,
+                    $"The plan estimates {estimated_row_count:N0} rows, above the estimated row threshold of {_estimated_row_threshold:N0}.")
+                : ExplainResult.Allow(estimated_row_count);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex) when (ex is NpgsqlException or IOException or TimeoutException
@@ -88,7 +109,7 @@ public sealed class SqlValidator
     }
 }
 
-public sealed record ExplainResult(bool Allowed, long EstimatedRowCount, string? Reason, bool ParseFailed)
+public sealed record ExplainResult(bool allowed, long estimated_row_count, string? reason, bool parse_failed)
 {
     public static ExplainResult Allow(long rows)            => new(true, rows, null, false);
     public static ExplainResult Refuse(long rows, string r) => new(false, rows, r, false);

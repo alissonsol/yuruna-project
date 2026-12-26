@@ -16,8 +16,8 @@
   </p>
 
   <form method="post" class="ask-form">
-    <textarea aria-label="Question" name="Question" rows="3" required
-              placeholder="e.g. churn rate by plan tier in EMEA">@Model.Question</textarea>
+    <textarea aria-label="Question" name="question" rows="3" required
+              placeholder="e.g. churn rate by plan tier in EMEA">@Model.question</textarea>
     <div class="ask-controls">
       <button type="submit">Ask</button>
       <div class="examples">
@@ -32,67 +32,67 @@
   </form>
 </section>
 
-@if (Model.Run is { } run)
+@if (Model.run is { } run)
 {
-  <section class="run-summary @(run.Succeeded ? "ok" : (run.RefusalReason is not null ? "refused" : "fail"))">
+  <section class="run-summary @(run.succeeded ? "ok" : (run.refusal_reason is not null ? "refused" : "fail"))">
     <div class="run-summary-head">
-      <span class="pill">@(run.Succeeded ? "success" : (run.RefusalReason is not null ? "refused" : "failure"))</span>
-      <span class="muted">@(run.TotalMs) ms total - @(run.ResultRows.Count) rows - @(run.Steps.Count) steps</span>
+      <span class="pill">@(run.succeeded ? "success" : (run.refusal_reason is not null ? "refused" : "failure"))</span>
+      <span class="muted">@(run.total_ms) ms total - @(run.result_rows.Count) rows - @(run.steps.Count) steps</span>
     </div>
-    @if (run.RefusalReason is not null)
+    @if (run.refusal_reason is not null)
     {
-      <div class="refusal"><strong>Refusal reason</strong> @run.RefusalReason</div>
+      <div class="refusal"><strong>Refusal reason</strong> @run.refusal_reason</div>
     }
-    @if (run.Error is not null)
+    @if (run.error is not null)
     {
-      <div class="refusal"><strong>Failure</strong> @run.Error</div>
+      <div class="refusal"><strong>Failure</strong> @run.error</div>
     }
   </section>
 
   <section class="timeline">
     <h2>Agent timeline</h2>
     <ol>
-      @foreach (var step in run.Steps)
+      @foreach (var step in run.steps)
       {
-        <li class="step step-@step.Status">
-          <span class="step-name">@step.Name</span>
-          <span class="step-status">@(step.Status switch { "ok" => "success", "fail" => "failure", _ => step.Status })</span>
-          <span class="step-ms">@step.ElapsedMs ms</span>
-          <span class="step-note">@step.Note</span>
+        <li class="step step-@step.status">
+          <span class="step-name">@step.name</span>
+          <span class="step-status">@(step.status switch { "ok" => "success", "fail" => "failure", _ => step.status })</span>
+          <span class="step-ms">@step.elapsed_ms ms</span>
+          <span class="step-note">@step.note</span>
         </li>
       }
     </ol>
   </section>
 
-  @if (!string.IsNullOrWhiteSpace(run.PlanText))
+  @if (!string.IsNullOrWhiteSpace(run.plan_text))
   {
     <section class="plan-block">
       <h2>Model planning notes</h2>
-      <pre>@run.PlanText</pre>
+      <pre>@run.plan_text</pre>
     </section>
   }
 
-  @if (!string.IsNullOrWhiteSpace(run.SafeSql))
+  @if (!string.IsNullOrWhiteSpace(run.safe_sql))
   {
     <section class="sql-block">
       <h2>Statically validated SQL</h2>
-      <pre>@run.SafeSql</pre>
+      <pre>@run.safe_sql</pre>
     </section>
   }
 
-  @if (run.ResultRows.Count > 0)
+  @if (run.result_rows.Count > 0)
   {
     <section class="results">
-      <h2>Results <span class="muted">(@run.ResultRows.Count rows)</span></h2>
+      <h2>Results <span class="muted">(@run.result_rows.Count rows)</span></h2>
       <div class="results-wrap">
         <table>
           <thead>
             <tr>
-              @foreach (var c in run.ResultColumns) { <th>@c</th> }
+              @foreach (var c in run.result_columns) { <th>@c</th> }
             </tr>
           </thead>
           <tbody>
-            @foreach (var row in run.ResultRows)
+            @foreach (var row in run.result_rows)
             {
               <tr>
                 @foreach (var v in row) { <td>@(v?.ToString() ?? "--")</td> }

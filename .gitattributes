@@ -11,6 +11,7 @@
 # extension; the bare-name patterns match them in any directory.
 *.sh         text eol=lf
 *.bash       text eol=lf
+*.py         text eol=lf
 *.yml        text eol=lf
 *.yaml       text eol=lf
 *.service    text eol=lf
@@ -31,7 +32,7 @@ Dockerfile   text eol=lf
 
 # The commit hook is a POSIX sh script with no extension; a CRLF checkout
 # breaks its first line.
-tools/githooks/pre-commit text eol=lf
+tools/githooks/* text eol=lf
 
 # Windows-only text formats -- must be CRLF.
 *.bat        text eol=crlf
@@ -48,6 +49,7 @@ tools/githooks/pre-commit text eol=lf
 *.cshtml     text eol=lf
 *.cshtml.css text eol=lf
 *.cs         text eol=lf
+*.resx       text eol=lf
 *.js         text eol=lf
 .gitignore   text eol=lf
 .gitattributes text eol=lf

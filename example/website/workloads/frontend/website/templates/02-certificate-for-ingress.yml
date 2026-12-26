@@ -1,0 +1,38 @@
+# LICENSEURI https://yuruna.link/license
+# Copyright (c) 2019-2026 by Alisson Sol et al.
+# GUID: 428c4788-1910-4657-8e60-0e70daf57f74
+# The ingress uses the Secret website_tls_secret. If a configuration sets website_tls_issuer,
+# cert-manager makes this Secret from the two resources in this file.
+# Other configurations make the Secret in workloads.yml.
+# The issuer signs the certificate with the key of the certificate. Thus the
+# certificate does not need a public DNS record, but a browser does not trust it.
+# reference: https://cert-manager.io/docs/configuration/selfsigned/
+{{- if .Values.website_tls_issuer }}
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ .Values.website_tls_issuer }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: website
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: website-tls
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: website
+spec:
+  secretName: {{ required "website_tls_secret is required for the TLS ingress" .Values.website_tls_secret }}
+  commonName: {{ required "website_host is required for the TLS ingress" .Values.website_host }}
+  dnsNames:
+  - {{ .Values.website_host }}
+  issuerRef:
+    group: cert-manager.io
+    kind: Issuer
+    name: {{ .Values.website_tls_issuer }}
+{{- end }}

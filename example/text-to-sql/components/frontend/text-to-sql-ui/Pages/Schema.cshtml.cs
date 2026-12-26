@@ -11,7 +11,7 @@ public class SchemaModel : PageModel
     private readonly SchemaCatalog _catalog;
     public SchemaModel(SchemaCatalog catalog) { _catalog = catalog; }
 
-    public IReadOnlyList<TableInfo> Tables { get; private set; } = Array.Empty<TableInfo>();
+    public IReadOnlyList<TableInfo> tables { get; private set; } = Array.Empty<TableInfo>();
 
-    public async Task OnGetAsync() => Tables = await _catalog.GetAllAsync();
+    public async Task OnGetAsync() => tables = await _catalog.GetAllAsync();
 }

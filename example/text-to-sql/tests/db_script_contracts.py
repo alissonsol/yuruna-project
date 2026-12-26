@@ -379,12 +379,23 @@ class CommittedFiles(unittest.TestCase):
         self.assertIn('ALTER ROLE yuruna_agent_ro NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;', text)
         self.assertIn('ALTER ROLE yuruna_agent_ro SET default_transaction_read_only = on;', text)
 
+    def test_local_start_instructions_set_the_connection_before_startup(self):
+        for folder in (ROOT, ROOT.parents[1] / 'docs/pt-BR/example/text-to-sql'):
+            if folder != ROOT and not folder.exists():
+                continue
+            with self.subTest(folder=folder):
+                guide = (folder / 'README.md').read_text(encoding='utf-8')
+                start = guide.index('\ndotnet run\n')
+                for name in ('TEXT2SQL_PG_CONN', 'ConnectionStrings:Postgres', '$env:TEXT2SQL_PG_PASSWORD = Read-Host -MaskInput'):
+                    self.assertIn(name, guide[:start])
+                self.assertIn('http://localhost:5080', guide[start:])
+
     def test_no_file_that_ships_with_the_example_carries_the_demo_password(self):
-        paths = [SCRIPT, SCHEMA, ROOT / 'README.md', ROOT / 'workloads/frontend/text-to-sql-ui/templates/01-text-to-sql-ui.yml',
+        paths = [SCRIPT, SCHEMA, ROOT / 'README.md', ROOT / 'read.more.md', ROOT / 'workloads/frontend/text-to-sql-ui/templates/01-text-to-sql-ui.yml',
                  ROOT / 'components/frontend/text-to-sql-ui/appsettings.json', ROOT / 'components/frontend/text-to-sql-ui/Program.cs']
         translated = ROOT.parents[1] / 'docs/pt-BR/example/text-to-sql/README.md'
         if translated.exists():
-            paths.append(translated)
+            paths.extend([translated, translated.with_name('read.more.md')])
         for path in paths:
             self.assertNotIn(DEMO_PASSWORD, path.read_text(encoding='utf-8'), str(path))
 

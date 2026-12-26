@@ -4,10 +4,14 @@
 This repository contains project templates and examples.
 The [framework](https://github.com/alissonsol/yuruna) is in a different repository.
 
-## 2026.12.18
+## 2026.12.26
 
-- Align script versions, example Helm chart metadata, and generated inventories
-  with framework release `2026.12.18`.
+- **Dependency upgrades.** The examples use F5 NGINX Ingress Controller, cert-manager 1.22,
+  and Distribution 3. The AWS and Azure website examples use Kubernetes 1.37.
+- **Also in this release.** A registry upgrade keeps the previous container until the
+  new container responds. The AWS configuration makes the website image repository.
+  The Azure configuration makes a self-signed certificate. The script versions, chart
+  metadata, and inventories use framework release `2026.12.26`.
 
 ## 2026.11.08
 
@@ -19,7 +23,7 @@ The [framework](https://github.com/alissonsol/yuruna) is in a different reposito
 - **Behavior change.** On localhost, the website and Text-to-SQL configurations do not install or delete cert-manager.
   Deployment keeps cert-manager available for other projects in the same cluster.
   In the examples and template, a namespace deletion stops after 300 seconds if a finalizer does not finish.
-- **Image builds.** The 2 localhost examples set `buildRetry: 3`.
+- **Image builds.** The 2 localhost examples set `build_retry: 3`.
   If a temporary problem stops the build, the system tries again.
   For example, the registry connection can stop during the build.
   A build error stops the operation immediately.
@@ -36,20 +40,20 @@ The [framework](https://github.com/alissonsol/yuruna) is in a different reposito
 
 ## 2026.10.11
 
-- **Behavior change.** the website and text-to-SQL images no longer
-  carry the development certificate or its password. Each deployment
-  generates a   Kubernetes Secret with a new password. Set
+- **Behavior change.** The website and text-to-SQL images do not
+  contain the development certificate or its password. Each deployment
+  generates a Kubernetes Secret with a new password. Set
   `ASPNETCORE_Kestrel__Certificates__Default__Password` or keep it in
   `aspnetapp.pfx.password`, and remove earlier images.
-- **Behavior change.** the text-to-SQL example no longer carries a
+- **Behavior change.** The text-to-SQL example does not contain a
   database password. Setup generates a random one per run and publishes
   it as a Secret. Startup fails without a connection setting. Replace
   the old demo password.
 - **Also in this release.** `testSets` is removed from
-  `test/test.runner.yml`. The   text-to-SQL example gains column-level
-  grants, bounded query handling, richer   LLM failure details, and
-  recovery checks. Both examples share   `Example.Build.psm1`. Warm
-  snapshots and SSH checks are hardened. Simplified   Chinese and Hebrew
+  `test/test.runner.yml`. The text-to-SQL example gains column-level
+  grants, bounded query handling, richer LLM failure details, and
+  recovery checks. Both examples share `Example.Build.psm1`. Warm
+  snapshots and SSH checks are hardened. Simplified Chinese and Hebrew
   machine-translation drafts are added.
 
 ## 2026.07.31
@@ -101,6 +105,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.18
+Last review: 2026.12.26
 
 Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

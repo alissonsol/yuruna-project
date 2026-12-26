@@ -3,18 +3,18 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 
-sequenceGuid: 42fc40f3-2c75-4821-b149-335141637597
-sequenceRevision: 1
+sequence_guid: 42fc40f3-2c75-4821-b149-335141637597
+sequence_revision: 1
 
 description: "The test uses SSH to deploy the website on Ubuntu Server 26.04. A browser in the guest tests the pages."
-descriptionLocalized:
+description_localized:
   pt-BR: "O teste usa SSH para implantar o site no Ubuntu Server 26.04. Um navegador no convidado testa as páginas."
   zh-CN: "测试使用 SSH 在 Ubuntu Server 26.04 上部署网站。客户机中的浏览器测试各页面。"
   he-IL: "הבדיקה משתמשת ב־⁦SSH⁩ לפריסת האתר ב־⁦Ubuntu Server 26.04⁩. דפדפן במערכת האורחת בודק את הדפים."
-keystrokeMechanism: ssh
+keystroke_mechanism: ssh
 
-# --- REGION: guestPrerequisites
-guestPrerequisites:
+# --- REGION: guest_prerequisites
+guest_prerequisites:
   ubuntu.server.26:
     # The SSH sequence installs Kubernetes and deploys the website.
     # It waits for HTTP 200 before the page tests start.
@@ -25,20 +25,20 @@ variables:
 
 # --- REGION: component
 component:
-  - action: sshWaitReady
-    timeoutSeconds: 300
+  - action: ssh_wait_ready
+    timeout_seconds: 300
     description: "Wait for sshd before the page check"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Aguarde pelo sshd antes da verificação das páginas"
       zh-CN: "在页面检查前等待sshd就绪"
       he-IL: "המתינו ל-sshd לפני בדיקת הדפים"
 
   # The page tests use a browser only in the guest.
-  - action: sshFetchAndExecute
+  - action: ssh_fetch_and_execute
     command: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/shared/ubuntu.browser.sh"
-    timeoutSeconds: 1800
+    timeout_seconds: 1800
     description: "ubuntu.browser.sh"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "ubuntu.browser.sh"
       zh-CN: "ubuntu.browser.sh"
       he-IL: "⁦ubuntu.browser.sh⁩"
@@ -50,36 +50,36 @@ workload:
   # The page has 2 Privacy links. A small window hides the Home link.
   - step: "open page http://localhost/Privacy"
     on: page
-    timeoutSeconds: 60
+    timeout_seconds: 60
     description: "Open the Privacy page through the Kubernetes Ingress."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Abra a página Privacy pelo Ingress do Kubernetes."
       zh-CN: "通过 Kubernetes Ingress 打开 Privacy 页面。"
       he-IL: "פתחו את הדף ⁦Privacy⁩ דרך ⁦Kubernetes Ingress⁩."
 
   - step: "expect heading 'Privacy'"
     on: page
-    timeoutSeconds: 30
+    timeout_seconds: 30
     description: "Make sure that the heading is “Privacy”."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Verifique se o título é “Privacy”."
       zh-CN: "确认标题为“Privacy”。"
       he-IL: "ודאו שהכותרת היא ״⁦Privacy⁩״."
 
   - step: "click link 'Yuruna website example'"
     on: page
-    timeoutSeconds: 30
+    timeout_seconds: 30
     description: "Click the website name to open the home page."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Clique no nome do site para abrir a página inicial."
       zh-CN: "点击网站名称以打开主页。"
       he-IL: "לחצו על שם האתר כדי לפתוח את דף הבית."
 
   - step: "expect heading 'Welcome to the Yuruna website example'"
     on: page
-    timeoutSeconds: 30
+    timeout_seconds: 30
     description: "The home page shows its welcome heading"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "A página inicial mostra seu título de boas-vindas"
       zh-CN: "首页显示其欢迎标题"
       he-IL: "דף הבית מציג את כותרת הפתיחה שלו"

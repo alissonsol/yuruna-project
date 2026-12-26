@@ -2,118 +2,122 @@
   "schema": "yuruna.sbom-inventory/v1",
   "generator": "tools/Sync-Sbom.py",
   "name": "yuruna-project",
-  "sourceInputsSha256": "ebf0b14c1bc3b0784c7f39be0da8c942f9954c254663f87817aa454efe45bf32",
-  "sourceFiles": {
-    ".gitattributes": "ff39823f16565ee86dcb2b3e796471eecaf142d5461070054acf295af5012c6a",
-    ".gitignore": "71235ff9e6bd334234daa993fc2ebe3cf3caf13286852bce64717fe944236517",
-    "AGENTS.md": "412d05f95c726c061045e90f2ab6b260c75535f670b432d2bede3c94cfb3f159",
-    "LICENSE.md": "cb3ffb257aa0cd0ed6e6309135d725ce410320bcc36c4aedc388c10b76b19fb9",
-    "PSScriptAnalyzerSettings.psd1": "4b2ad0a972b9fc4352187a44c5731e0321e8764f771a0c8e8a179723799556f0",
-    "README.md": "0fa8a0b51e50eae4c76478d17a3cc8daa9e2cf866ad7d8c2d745dcad5b0ab693",
-    "VERSION": "e8bdcb6e89799fda7b64e22b06f5412340cc13623c5c78a2bcac0c785d282aeb",
-    "book/test/ch01.website.example.no-break.yml": "8a6b35bf6d67564ba02a96f0ed4acc78ab287d8f0bb3d4a47cf075af4c62e710",
-    "book/test/ch01.website.example.yml": "8e7dd04b18c30ce0ae3f2d3f03470a245e7f0f54f8d6862563d3971a4c77f8cb",
-    "book/test/ch02.website.k8s.dotnet.no-break.yml": "ace4cf71e7e4d94e510f42ffbab98e0668216aa7491e5d566fbd8c1e279ffed3",
-    "book/test/ch02.website.k8s.dotnet.yml": "787ecb504a648a8499ecd0e6e85fd53cf0943c1aa555fab3e5de92cc3455adf7",
-    "docs/CHANGELOG.md": "713f18ad11b71ee7bfabfa577834480e9149122f4c0855c383d5f5487b645200",
-    "docs/globalization.md": "08ece80cf2615ea0a924738038c07b81cbbcfa6dacb3bb586aa085ebb092294a",
-    "docs/pt-BR/README.md": "85db3438fb0f59218dd671350f7a67c34aec63e647d732839cb2f5ab1ccd8776",
-    "docs/pt-BR/example/README.md": "624f5dd6d3538d4faa44a15cb0049985283969840770b6d3085f7deaa7bc1983",
-    "docs/pt-BR/example/text-to-sql/README.md": "ad29e0c842b6e64b7d9842ce992908711111721a947f350d42d8a98e86660c00",
-    "docs/pt-BR/example/website/README.md": "ba708091896d77bc1bad5a920a19b1b0d886d25316eccece0dc8c271ae1c74b0",
-    "docs/pt-BR/example/website/components/frontend/website/README.md": "dde394af60a6e3af2e0369cf7678cc96e12f78edde96e6c9c8ee4de56d0c0fe2",
-    "docs/pt-BR/index.md": "456b1fd5f4261c889aee758c7f4b07066ae9628809326c2ca1beabf11e9f4089",
-    "docs/pt-BR/template/README.md": "8369e51280332a26fccb41f9c9b194cfbbe5c4d085fbfaf06bbb2417e1e3ab8f",
-    "example/README.md": "a430a9fb9a2b8f6d5eb88927a558a1e7a2b71055b7cf4e66b0f614747523999d",
-    "example/nested.host/test/install-yuruna.sh": "430bfb64e6736ceb9fe8fc19fe65d4882c6e8a831a0d8e8a1b1dd39623f25ec7",
-    "example/text-to-sql/README.md": "08c6fe7727d2526833aebd6fc13e2bd03816608d8fb375e9f434b83800573dd2",
+  "source_inputs_sha256": "e8e7556231d4ed5537ef0aa1b37f19405eb32082ed195fe9ef2f475bb1c89787",
+  "source_files": {
+    ".gitattributes": "25a80422b0f184a811ebf28db0e33f3af08cd492055383b71d905fa3f6342a4a",
+    ".gitignore": "93f10a8f632b7f6b91f4e21a7d36b578893d67ce10c23ce640702b4188ad8fc7",
+    "AGENTS.md": "c200e7fd8e2c5738a2cbe63202759a3ee14f6d6872788b86c0ca72453adc2b61",
+    "LICENSE.md": "b572c1164e7458c54c0ca50248389e92c9275c79d5cf0a88d5e35d2fb0394bf2",
+    "PSScriptAnalyzerSettings.psd1": "a43417fa880793d19708f039d74d90c6157304d3d8ce3a28ce6028eb8051ef59",
+    "README.md": "4758efaf2395f3eb4b42bf1bac8499d51b9a4c616bfe2c90d9f2fed4ef450308",
+    "VERSION": "7d8dad83dee7b0b10be8df1e4b8201ca02f121eb845f84a0cd3100e9b1f6ba1b",
+    "book/test/ch01.website.example.no-break.yml": "bffbcecff06261314b0a288736cbfb525c7fcc3319d1493f58566ae27c79be46",
+    "book/test/ch01.website.example.yml": "6d230ff5f0b0487488dfb0e04a382f1d10919a8f600e68627604a1892e2ba4f4",
+    "book/test/ch02.website.k8s.dotnet.no-break.yml": "27b457309828b77c22f62e310040e7edc0c3cfe46c67e80adb2c515157dcb695",
+    "book/test/ch02.website.k8s.dotnet.yml": "00f1db9920d0ef2b7fad967b9df9be927bb0c2b9cde6260b4fa93ba39f7f9e71",
+    "docs/CHANGELOG.md": "cb69af3c5d9d6c6c3ad274f837767334cb648d741025b73c8b698f1fbaa0d45e",
+    "docs/globalization.md": "c164fc6a1a97cb37ee4f7a172a82a02f92a57e38c5541892cdf074d823b3aa86",
+    "docs/pt-BR/README.md": "a9d4f96f5c8a87fd6be5220fc5912b1442c691c0a734a0cb5521c6acfbe75505",
+    "docs/pt-BR/example/README.md": "6785b73f88226ad18fb7b4f786afb9b360e3502ef2fc76e1f5219bf5814bb886",
+    "docs/pt-BR/example/text-to-sql/README.md": "d98f3a9c136ffa360c81dc5904ac5ca41c185840307bef2f415260d93abecac9",
+    "docs/pt-BR/example/text-to-sql/read.more.md": "2a4d45c68547330bb81bc02cade7fa3929920df2fb90669e0379689f2e3ed6e8",
+    "docs/pt-BR/example/website/README.md": "a336f6eb952eb83dac3dae1862013188a2331b1fa316e25fc4b28436a4be6465",
+    "docs/pt-BR/example/website/components/frontend/website/README.md": "42d35714b64052ab1808d69f9c1ae5723ede54f2369069e6cb4517c6270e4724",
+    "docs/pt-BR/example/website/components/frontend/website/read.more.md": "e6c31e57df04ce3c975ced4b4f2aae7a9a70dd80f8998a5005e9cec90b5a08aa",
+    "docs/pt-BR/example/website/read.more.md": "3aacb73e25a478fd9a53998c9a2c5192fed5b519f768546fbb8cd87905213b90",
+    "docs/pt-BR/index.md": "7adf01550aca593c5a16481c2d4859bd502b91f57e457bf4d1139ea7e55b0bb0",
+    "docs/pt-BR/read.more.md": "c2882c6b554b563f5d4cf8f19c46d63c108f81cb11d5c8b0e9f7aeb9cf6b3966",
+    "docs/pt-BR/template/README.md": "e650e6c39a1271b7c47b960ae2fc8238a9e290e1dca75c7911547eb9dc51b84e",
+    "example/README.md": "2ab0909604ae2d0ae7f603ad41af753d819008ad82f6d1cbe9f37034f61f9fc9",
+    "example/text-to-sql/README.md": "974070e8e389023d9d996f4e62caed63b00382b540f8989df41ad3996cbd029e",
     "example/text-to-sql/components/frontend/text-to-sql-ui/.dockerignore": "03c7879f9701871a9fb87055cee1d027cc4471914b14792b4e73807e940301da",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Assert-DevelopmentTlsCertificate.ps1": "dfef851b8c9adc393ddc8825c7fd54840c0bf6cda00152f617a579be2bf428a5",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Assert-DevelopmentTlsCertificate.ps1": "326e0bac5eeea1df0e11b124a8eaa8ac61112cb02b9806c9fee0727b72d51dab",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile": "910f6685207fc4298bb3fdc6b8022cce1fc439223632adbf15f9fe9c9d52a732",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Example.Build.psm1": "faff5654d55cbd934f3f0d8af437a360fa9d7e2462882ccee7115c416a838460",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Example.Build.psm1": "3bc204a2bab53638721c7ff8abc6fd9a51dd44c07e8de4c039f2e63e26b768d5",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/About.cshtml": "74cc30f8e3147458539ba4151983902c3209ca41a9d21b8a5f81b30e545e79dd",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Error.cshtml": "fa2f95a96bb921890572ad5df923e066ca0cdcecd360f8fefd6a2d626cfa4ce3",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Error.cshtml.cs": "d8a7b0ede949e71b7edeadf699262a95ec534947a33f25d45e4fb73a85e1a97e",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Index.cshtml": "eec4b19c512deb61e8f48835abadfa45225b6dbaa11da382397fd6a13c2a02ac",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Index.cshtml.cs": "b18f48b807639717ed930c7543d87bce8b1f18d0d4f0d9216da0fe7eac5c3146",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Schema.cshtml": "818a44aafef92df96fa71cb9a5215961b9c7c1db5c17d479cc5d7223b5d6b011",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Schema.cshtml.cs": "86c04e4a5f3590bceef90d2f0974b8f6a16fab9b55bc37d5ff72391e04299612",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Error.cshtml": "38342f10fb12ec2d3e95a893e5c509ee62b783d2a611124e9a0c2ffc973d489d",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Error.cshtml.cs": "ebd7ea4a29b910ca358872e4910795d29a928194298de7f1b937863225f9744b",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Index.cshtml": "b0a2db466fbe6c9321e534c41fb70857ec635dc078cba1d9c7cb8cbd527d30be",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Index.cshtml.cs": "10d3307882b39549a5b09502592a66a6751c27f8e76be92211d37f439ff84931",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Schema.cshtml": "3479df076c1c7ad7c8708e0e949ae7e433d1514feb65a030d73d0ccc997f6f1c",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Schema.cshtml.cs": "f07e77ec25776e8343a8d6330364b61abd7eaeea564a61a649e9f19468b9a3c6",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/Shared/_Layout.cshtml": "83abbeac9d04ae59b8e567b83c85970b84a32c37c1cc807268e1c61feb5236ce",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/_ViewImports.cshtml": "6017c876ed2268cb9293854c4fb0003ea251ab4de1442e7a77a642fa03bf53de",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Pages/_ViewStart.cshtml": "048849283392e051fe7b9c17ff97ed27ded9df80e0bade8032d64dd3177534cf",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Program.cs": "a96bb57ba33dce71202adf380449580fa093c4066632ad1f6c959ff14f0b8de5",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Program.cs": "db3043b1c8b5ece6bca13e8c0a87098db35bafc40ddda108dd3d714371e7a015",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Properties/launchSettings.json": "d14970828d9242b716b7b4e06ba71ba9cfb281179c3790dde1af55267c07f8b5",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Publish-BaseContainerImage.ps1": "20c4756e1459c16f569aba8b84d291f862ebdbbbc65a8298af0238e29f82d922",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/AgentOrchestrator.cs": "d1c3d4e3d886af41ed2810eb0c7e5264c2bbfbddb079189f25d058733311e930",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ClaudeLlmClient.cs": "a3a936a2d95bddd7ae13a6821808070e9b7796a93ba368fea9ab304ac25d5442",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ISqlGenerator.cs": "35398dfe21f96ab298f6a424baabaa3b2f753f137606e2bb53968cd3582f4afc",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/LlmHttpRetry.cs": "11516b519fa0e435571dc1454ae3991da00e97d9529e48877e200b6f645fb286",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/OllamaLlmClient.cs": "e2b99532745332078f71af4ccf92f1e41eda8dba81db147526e222908ff3d745",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/PostgresConnectionString.cs": "da9e84145b8f549c4bd781c4141b071f266f7780600e73c1c0464d8d05d82ed1",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/RuleBasedSqlGenerator.cs": "348277936fdfb228d9d5adbed7d60cc5c4388b00d25a0b3cbae2c1cff9f698b5",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/SchemaCatalog.cs": "d385f4c0716b05d07ad1163e42c81aa87a66f43f87b29ecb3eef00114798f587",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ServiceMessages.cs": "86bb7effe93252539e41fea69855172b154fc712387e61b3bdcbeb1268227e0e",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Publish-BaseContainerImage.ps1": "b55ed3bdebf7d12d179d9c1360feb2f01754f2b335a45d06f869c2d1a51d9c75",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/AgentOrchestrator.cs": "a4e03c0da0b24b831f4154fdc68257aa5c31d69c2bd0aebd31d652be96918bab",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ClaudeLlmClient.cs": "440daf8549bb14b01a7febd1933bde60f32bfd594d14de6de3862bc8e5539483",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ISqlGenerator.cs": "209268161c8da04afafafac41db00231884c6fbab0101d7da2980b84a9def269",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/LlmHttpRetry.cs": "6111a144b3c59af68d31620d5ad944ed586715ed82ea929e74fdc5f1cc430cdc",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/OllamaLlmClient.cs": "0ccddcbb81b986a855c62c64eed0196dfbba13e80a0345a65ced34febc4f20aa",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/PostgresConnectionString.cs": "f7ae67fa648131f7604d038cd66d7b8c92e5dd5933fde36d3346faff4d2e9640",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/RuleBasedSqlGenerator.cs": "bc7c62c0b9e9677bd51ea39db809df568846c92d9b9663a0e13baa71dffa5e07",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/SchemaCatalog.cs": "ba002e4c05a82b8dac377f3ce8c7894b0c018e78a65f5a911929bbf29b30290b",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ServiceMessages.cs": "975309fb1368d2d511a134c86948fc00721f839af40ed87745cd2f0cc80dec37",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ServiceMessages.he-IL.resx": "41003a52df56c0398017a5cd06214e662b9b61635f16e8252a27d6e4130b3389",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ServiceMessages.pt-BR.resx": "1e97862c00a518e748fe92ee6ad3466e9b8c2f13eca8724da3dd6345f00d24d2",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ServiceMessages.resx": "1f6a8bbf526aae1e72cce3ddfce1a7944d2f830fd90bd53ce47d20fca5db80d5",
     "example/text-to-sql/components/frontend/text-to-sql-ui/Services/ServiceMessages.zh-CN.resx": "129b2d15bc9b9d5843757536dbcb7f2af502514cfac1d08e812e8d6ae73682e7",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/SqlQueryPolicy.cs": "fd5e5f928f6505173b01861c0b9f2564cf95de4b0188f81d68bb6569a4d32399",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/SqlResultReader.cs": "e734e90583df4e68c9e6bdfda76d9a6aa399d7a90c86e1c9f053ed7a4775fc0b",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/SqlValidator.cs": "5e9f0462b67057ebf6b0d4d0ede1f59b6cea9fe8e8ed16253b34bccebbae021e",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Set-DatabaseSecret.ps1": "00d85d2aae356861a9c30baf814f56ca24b7ee1112ea983fed1644242a4f4369",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/Set-TlsCertificateSecret.ps1": "3bcc23fc9b00bf7e5937f4313bf137d58237d8e9bd57c6acd2eeff2c06a71322",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/SqlQueryPolicy.cs": "a36995f79bd6fff286be62e6e3258f26e79c0c7abd5111ca848d1d860a732d3c",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/SqlResultReader.cs": "ce40cc932d6b519764a930b610563e379573866cdd03951c38104ec837a2a7ec",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Services/SqlValidator.cs": "13baf59b51a4cb7aa1e11c1282b1275e37c52cd488f140e381a0a143baa1ecd0",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Set-DatabaseSecret.ps1": "6a8114bff6dfbd1633648e4bc7b74edf3ae9e023cff1aa124fade3888f4b4173",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/Set-TlsCertificateSecret.ps1": "206e05753ea4f10d089d941e6cdfeac507615caa55fbddc0df14d9bf91e04a4c",
     "example/text-to-sql/components/frontend/text-to-sql-ui/appsettings.Development.json": "c7760b2cd71c2903e6c9939086d7d248f907c1962abd3e14303d628040407162",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/appsettings.json": "4cd1a1a05541678b83c85fdd543741cad0c953dc12c89f3681b057c518ea67d8",
-    "example/text-to-sql/components/frontend/text-to-sql-ui/text-to-sql-ui.csproj": "c47f129a88da245d07f0a4945ceb608ab13ba2ee2ecd0eda137d34735667c994",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/appsettings.json": "1e2db0f1bedcb54f64280493b0ddd7b3b16353b030a905b7f99df812fc086714",
+    "example/text-to-sql/components/frontend/text-to-sql-ui/text-to-sql-ui.csproj": "9e43f6d9e726f3b5a6675103add3534e91543e33d13666923b39b3f72591e1e1",
     "example/text-to-sql/components/frontend/text-to-sql-ui/wwwroot/css/site.css": "5f6ee74f7f8ff1a02aeba6231ed976e0e96c26af3247d3dceab5ac1adcecd042",
-    "example/text-to-sql/config/localhost/components.yml": "e365d8be505b773382f780a65dc19718681a6067606063693a79b4843f549b70",
-    "example/text-to-sql/config/localhost/resources.yml": "ae63f4802009600e77368ec071e5f04fdfd4c1392e5ad93d4d3ab8f1369e717a",
-    "example/text-to-sql/config/localhost/workloads.yml": "62afd8f2a8b5c011ff93bfe89db5607a61d844d1559354751bd8dc773093c76a",
+    "example/text-to-sql/config/localhost/components.yml": "5d04a976c6cb9de4ba096b63b2bc1991d60b4c8c8051e3275d6fccb28dd7f260",
+    "example/text-to-sql/config/localhost/resources.yml": "15996973076ffdf5c03d4dfa7c539385a719b75e52445aba1c3218229f4bab0d",
+    "example/text-to-sql/config/localhost/workloads.yml": "ad4e01e68701d93f9e2b6c67850520db6eceadb40d244662bbe34b9ad6188e78",
     "example/text-to-sql/db/schema.sql": "cf1b7a924139d1cedf628123e0f2bfa520697a43a73591c618e6ad3d163160aa",
     "example/text-to-sql/db/test-agent-permissions.sql": "8a14dd123e93258325c50f51b59213cce980c5332d49f14d3116c6f98664ad47",
+    "example/text-to-sql/read.more.md": "97029f74a71cec62ee9643c26cf962ee5b913413e7d7fc3ecd66c6be59d5b935",
     "example/text-to-sql/resources/placeholder": "60a8de4c3a9312789ab1aa9e41118485a14d5fab4b7dbaf56bdcbd95cfe918ef",
-    "example/text-to-sql/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.db.sh": "cb936ca2b30bf3e660ca50cf97021ae313a11ae48fad8ae8ddf3e62bf47bd349",
-    "example/text-to-sql/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.sh": "5f69363019d6133222075b4c1be03312b43f7cebd6abbb11e180a3454b721c80",
-    "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml": "60bbf7e9ade38bdad9f6576eae96ed48330b51b919f4d2764765a9bcfc6da7ac",
-    "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml": "a57d8721dcda35d01a55b965683c625cb61c13298609f0c7490d22f2853be206",
-    "example/text-to-sql/tests/Invoke-DatabaseSecretTest.ps1": "68f83cb38e0c0d1af288f8fa4ec21aa64786a3adc102a48a8c1547e607a9a7fd",
-    "example/text-to-sql/tests/ServiceContracts.Tests/Program.cs": "069bda3f5b7ccb99dc453912781341802f0a3c5a51f08f918dddbaa4d87dc59a",
-    "example/text-to-sql/tests/ServiceContracts.Tests/ServiceContracts.Tests.csproj": "bf6ae647022230f7ccfe8d8febda5db47c7032d834e5c259c8a7225b1d066d52",
+    "example/text-to-sql/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.db.sh": "ac88535ceddd1d2956a401dd8ae17b44d8f31dff59a37b227c67b55fcaf3edab",
+    "example/text-to-sql/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.text-to-sql.sh": "af1c4cfc85aaf4e7c082596dcc14365847f4feeb536f54ed8b9ae7c48de21cb9",
+    "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.baseline.yml": "680468c3de51e278f0a5a37d64eefce22faf5228e1724fc11a1c16a35f5e6b46",
+    "example/text-to-sql/test/workload.guest.ubuntu.server.24.k8s.text-to-sql.test.yml": "ddfb522be822fe2da416e550507f17419db4fa716ce145192efc712dfadcc9c4",
+    "example/text-to-sql/tests/Invoke-DatabaseSecretTest.ps1": "2f899349bf1bfeacf1f88b0d304361628d979094567fbb3e44b063ae9326dfa8",
+    "example/text-to-sql/tests/ServiceContracts.Tests/Program.cs": "f73c537d4d080f0525b7592086fafc639f1eeef7736626262574ac1c50ce9e65",
+    "example/text-to-sql/tests/ServiceContracts.Tests/ServiceContracts.Tests.csproj": "47575f85864ee9a0d540ce20abb851ba55e8b3b78962686f4fb19be1de64633d",
     "example/text-to-sql/tests/ServiceContracts.Tests/check_messages.py": "c5de3409d4e2f1d39250a34aaa608ccf32c300b1cca415c0c71f9dc566971479",
-    "example/text-to-sql/tests/SqlPolicy.Tests/Program.cs": "3f5a2471e339ae250bc6f2e5a23a166a7c4525641e431b5a1e48f229e5b4ceca",
+    "example/text-to-sql/tests/SqlPolicy.Tests/Program.cs": "8247c325bbd6aebe278f45fd521b3ad48da8ff864ef41b9405900ab35153a818",
     "example/text-to-sql/tests/SqlPolicy.Tests/SqlPolicy.Tests.csproj": "09fe28e9a744399e98c789b2297f7b7c40492fb2c71536a3a7f89c6d0d3137eb",
-    "example/text-to-sql/tests/db_script_contracts.py": "a40fa9ba260e01b1d7dff79e77b64a1a38c1fb4ebc5e39a2da7c4a9a83977d4c",
+    "example/text-to-sql/tests/db_script_contracts.py": "0fa63404151c2db079b96b581f6d6b51e700833b5eac6ddd5e1e4ac32ffeb6ac",
     "example/text-to-sql/workloads/frontend/text-to-sql-ui/.helmignore": "bb987e6a8ef45a99255d1d632812482d5f0f3255ea841520b4d90342df5fe2b3",
-    "example/text-to-sql/workloads/frontend/text-to-sql-ui/Chart.yaml": "b4947eee11646d49eefd5c8e857926bac8ffb41120ef57085e48b46cf2454585",
-    "example/text-to-sql/workloads/frontend/text-to-sql-ui/templates/01-text-to-sql-ui.yml": "90e83fc5eacefd8e5a580da58d9122d80ea4eabde2836a34e205473e0a510a15",
-    "example/text-to-sql/workloads/frontend/text-to-sql-ui/templates/03-ingress-to-text-to-sql-ui-with-tls.yml": "0c0f5549b8684f7a7e991d556bd22f47570f837d5eab3b4a83c0dd95e4496e0f",
+    "example/text-to-sql/workloads/frontend/text-to-sql-ui/Chart.yaml": "774faa4c373433dcb19cdb40a140693d90526dd4753b5f2314bb6cb3e3a073c7",
+    "example/text-to-sql/workloads/frontend/text-to-sql-ui/templates/01-text-to-sql-ui.yml": "05fee289e4a4e03313daedfd59b0f98a0b92f07f414c4d95ddcf249b304fb4b5",
+    "example/text-to-sql/workloads/frontend/text-to-sql-ui/templates/03-ingress-to-text-to-sql-ui-with-tls.yml": "80528a30bf2c3400834f51d612df6a0c4083f35b15999d842b1d61bd215c56be",
     "example/text-to-sql/workloads/frontend/text-to-sql-ui/values.yaml": "0fc6d0c6bdbf3fff924733c245689d81639a4648caaa47616f60a397d7091911",
-    "example/website/README.md": "3a779d0ca5cdaf5d8965a89d4535a5fde2183170f8353982a41bc4f991946ec7",
+    "example/website/README.md": "1dfb9710ec3cbefa5919da7125ca551a611bbb99e9a604610c88481ae76bc100",
     "example/website/components/frontend/website/.dockerignore": "03c7879f9701871a9fb87055cee1d027cc4471914b14792b4e73807e940301da",
-    "example/website/components/frontend/website/Assert-DevelopmentTlsCertificate.ps1": "f4273f6adfdbca65cd6318ec00fb80a3af54498b89cac14fcf8b371413042a5e",
+    "example/website/components/frontend/website/Assert-DevelopmentTlsCertificate.ps1": "d0e81ceaf708b5a80d83413e76a16e0ceed3ee929a974b6d3073bb8d4a0bd33c",
     "example/website/components/frontend/website/Dockerfile": "b1fde97619ccb7b629147c0ecfd1f9ccf029c0746bb85d3c2aeb8916f1bf9236",
-    "example/website/components/frontend/website/Example.Build.psm1": "faff5654d55cbd934f3f0d8af437a360fa9d7e2462882ccee7115c416a838460",
-    "example/website/components/frontend/website/Pages/Error.cshtml": "b54aa18ed696d34d45045de69697056b73f9ffe33c6222f43a93c046c428b94d",
-    "example/website/components/frontend/website/Pages/Error.cshtml.cs": "dc435cf644c5137de1c7afc0b8ff45a9f31f8ef665d5dc10c21b9fcbea113630",
+    "example/website/components/frontend/website/Example.Build.psm1": "3bc204a2bab53638721c7ff8abc6fd9a51dd44c07e8de4c039f2e63e26b768d5",
+    "example/website/components/frontend/website/Pages/Error.cshtml": "e43101cc0df4c70527ca70ec0409939aa212d9bd7829e8016c8b10b0878cd1cf",
+    "example/website/components/frontend/website/Pages/Error.cshtml.cs": "afe5116aadf8b040804f4afccd7070596d96c073a5c0017f8bdd48b4a832ae00",
     "example/website/components/frontend/website/Pages/Index.cshtml": "99ecc081b380df4f7086720e2f09fc144ca65c60ea5cad0b5516391ad6ae174e",
     "example/website/components/frontend/website/Pages/Index.cshtml.cs": "8b2fe45e369982c12ceaeb7ce8cdea00c2987e34a5731e4ce81f6a5585929e63",
     "example/website/components/frontend/website/Pages/Privacy.cshtml": "7032d15e7c6eaa689fdc8c29e4f741b5bff455007cb80b14eceda49c352f18f2",
     "example/website/components/frontend/website/Pages/Privacy.cshtml.cs": "8dc3b828aae90c77fa046dc0c0f38fb9167f7374058ca60ddcab6000bb5e957c",
-    "example/website/components/frontend/website/Pages/Shared/_Layout.cshtml": "719eee94af342dfebb7e985bfaa759d8b45792474d0f0a2e762a9aaecd671ff0",
+    "example/website/components/frontend/website/Pages/Shared/_Layout.cshtml": "9ac537f81f6a92ac4818942a9d03e49aafbb741bff534b5b05b11a47ab94c628",
     "example/website/components/frontend/website/Pages/Shared/_Layout.cshtml.css": "a4d8e90cfb9491e63739fc696621439188b9d776b3ed3df9ca4dbb6766548526",
-    "example/website/components/frontend/website/Pages/Shared/_ValidationScriptsPartial.cshtml": "be8c332d431cb4b35f987cd6b4f2eec24ceb8c2189fc9abf4163f6b57d3c2773",
     "example/website/components/frontend/website/Pages/_ViewImports.cshtml": "21a10e91dbbf9d3f895c34add67470160c52742caa9efe231b5d7ac989d7f475",
     "example/website/components/frontend/website/Pages/_ViewStart.cshtml": "cf0a3eabb4e249f58b16e9bdbe621febe76f39729879b97ca9c51307dac1f312",
     "example/website/components/frontend/website/Program.cs": "ac71c985b9013e3b436b20dbb8d40d4453962f7fc9f15a18095830402f775dc3",
     "example/website/components/frontend/website/Properties/launchSettings.json": "4bfcd4fa755c4c41416f74929a807e77a3998d941d2d5ac623af9ab051991798",
-    "example/website/components/frontend/website/Publish-BaseContainerImage.ps1": "7a192ed7be78e63ef478e0fcc9db3656a5dcb2609cc752e39c66b0f8702e4c1b",
-    "example/website/components/frontend/website/README.md": "676d6895d504dc4a6ac592f3efaa0b14369cc1a30782a4083e0b8a76dd0405c4",
-    "example/website/components/frontend/website/Set-TlsCertificateSecret.ps1": "036c9518c4d1959d88ef8b84c8cb75428821aa45d207c352953c4e3133c9384b",
-    "example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1": "724680dda7dca50f4cb8b4ff43187cecf7bb25ddfa71684cf26122413fab8359",
+    "example/website/components/frontend/website/Publish-BaseContainerImage.ps1": "9716a51a72048955ac9b5e71a9b53d7a7fb79df896a9e608838a373062e31964",
+    "example/website/components/frontend/website/README.md": "768a78ab987d8c9ee921cd99fc621be3c1f185b8c47e7ad783afc67ee46b04b2",
+    "example/website/components/frontend/website/Set-TlsCertificateSecret.ps1": "2a38b8d5b693ae8e47d2db20a463f58f362f7e79a55834e2ff2e01f0c4dfd2ff",
+    "example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1": "68052ebcaaa206c1a61fb71677e5671e0d3b516bc6e6aeac9530de106d58a689",
     "example/website/components/frontend/website/appsettings.Development.json": "ab25244dd1ea008dcbd08fe9220282aeeb9d64a12c0e2926e71955174f3bb857",
     "example/website/components/frontend/website/appsettings.json": "2d8bb40059df22089b94c025be8baad5a869b72d4d755d199c872f03bfe6f225",
-    "example/website/components/frontend/website/docker-run-dev.cmd": "6c9ce1826c5e8f0899d49505e3a883f65981b99251addf42b2d771f063c9ba9c",
-    "example/website/components/frontend/website/libman.json": "27d51b8e586d333bed7ffd095ddffc4885a87ea7b88ba1a888f6866635bf314b",
+    "example/website/components/frontend/website/docker-run-dev.cmd": "fd16ccaae2cffbc2bf4f1f02f36edc2d8d524028b34ec95f8ba33bdcbd753d1e",
+    "example/website/components/frontend/website/libman.json": "b682c2fe50d8eb39d3e4287a08268b95e3b914b780ba7f6dbefc9af823b25708",
+    "example/website/components/frontend/website/read.more.md": "f4c5f472f2facb7f5ff243cf4bb3ca7620d7e46f9e006b6f6e0c7ec62ede2117",
     "example/website/components/frontend/website/website-pod.yaml": "edbf98c7fe7dfea7c8fe67ed26a36f2ec9591f8ab776c11cb170f631854645e6",
     "example/website/components/frontend/website/website-service.yaml": "d430144111f5522a0ff7676eeb3dc049701829cbd4f31723f35b53cbfaceda77",
     "example/website/components/frontend/website/website.csproj": "aa947e6c660f020250c5c55501e3797a0ccadae2bf267af9bec8fff8593abf58",
@@ -121,122 +125,68 @@
     "example/website/components/frontend/website/wwwroot/css/site.css": "7668ca4c6382ed51079f521b9f8d20088995a623a3dae44bc23d26aa4ead6f8d",
     "example/website/components/frontend/website/wwwroot/favicon.ico": "26dc5ff4bfb9213291735808465e156d4a4691135f3815e3613761243e1f69c3",
     "example/website/components/frontend/website/wwwroot/js/site.js": "95713701227608265fb3beac5e77180592a360c5d429320424cf4cbfdfeb9ec7",
-    "example/website/config/aws/components.yml": "f75a97be249b3738fb1a4a1b25f89dbd234d2a2186f91ae7e4ad424a799d508c",
-    "example/website/config/aws/resources.yml": "3f45663932e5760d4eaff408bea70b0aec1d2217a3d97e0fddccc2f490b3ab02",
-    "example/website/config/aws/workloads.yml": "a47aa64f6efb535f5388ee267e595b1209e81699c9a6c275a37154da0b4c9040",
-    "example/website/config/azure/components.yml": "8c32d9c832fb0ebe67ecf2c62e8239af2900c3e964e32296f869ced07250f0c0",
-    "example/website/config/azure/resources.yml": "e5734aed2e6d4682f5e24c9039e908c6fa7878dc67b4511e2d81924c3362e734",
-    "example/website/config/azure/workloads.yml": "2b831c08712122c8c9808dea5e15edbef25b068277bbfac22623c34bc2a40633",
-    "example/website/config/localhost/components.yml": "6bb64a881b721b334805963d38692a5a7fb3e1c0bb35c1ac3d04ddd4ef483427",
-    "example/website/config/localhost/resources.yml": "a1695cc3d86b028cbc877f4b2a4d8584b3cf446f4fe9673aabe7ed5cbd8315b2",
-    "example/website/config/localhost/workloads.yml": "e936ebbcc2146ff2ef2d8c9bca478086baac89ac398d6021108e957888800b3c",
+    "example/website/config/aws/components.yml": "938c1436c53318ad0377848948c41db37885a2e25769cdd9e24a47b7980476cd",
+    "example/website/config/aws/resources.yml": "9ecb4c16985bc1ef2dd8666d48bb2a18a4a21bfb83baca6901aae15ebcae2bcf",
+    "example/website/config/aws/workloads.yml": "876683601b02fc87ebd41a2b930121d84586e981de830bee9169b1d921cae1b9",
+    "example/website/config/azure/components.yml": "af42956cc079966d6fb77be968a632e560df75272fc9b323a80b262fe83b2656",
+    "example/website/config/azure/resources.yml": "cdfd48f1698383514015f0948e709ff5465d91f9fa471b472abf7969e7f8a436",
+    "example/website/config/azure/workloads.yml": "3f00af7c5fe7dd1eef1f1a22318fe180576fd4a5989a1558d5ef8328a9be8398",
+    "example/website/config/localhost/components.yml": "ba9791ee342a904ad1fbbf0a21b47d5ed239cf52260f6cbd8eaffc4ba635567f",
+    "example/website/config/localhost/resources.yml": "df8c143aa1234747891b1484fe1cec85823fd4bda161d9e794d7308d81e2dcb2",
+    "example/website/config/localhost/workloads.yml": "bf3f58438ae4ee3a1344751c78e5019cabc4c91ca58385983d53a7f8c2bf36fe",
+    "example/website/read.more.md": "0586ee6580b70c587b1dcda5c9a558f4a21e9d460a6138a0cc7a8ccc8ac3ae8e",
     "example/website/resources/placeholder": "60a8de4c3a9312789ab1aa9e41118485a14d5fab4b7dbaf56bdcbd95cfe918ef",
-    "example/website/test/README.md": "ca4b6ddddd7cc409d4d389e7266a5b98c882d37a8f2a56ba2fd1f4d6d16ace07",
-    "example/website/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.website.sh": "0936f9a143b2d34da05237abd76b3bdd76fb2549f6d2e575b118228109988e4d",
-    "example/website/test/ubuntu.server.26/ubuntu.server.26.workload.k8s.website.sh": "6c66da796fef1719a0f46dd6efed2ccc212e9f3e7bc06f9751421c081328c024",
-    "example/website/test/website.ubuntu24.warm.yml": "6f3ef063725dd38b0131a010452838cdf16a4d7cc65e69cfc70946d5da6ca346",
-    "example/website/test/website.ubuntu26.warm.yml": "7f99be30f9af6da0145f6da082c876f13a485ffc20ae995586b7774bc25bd939",
-    "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml": "d3a500a4e935da744f4a35b8a4f3ec0b9e04b25ee13cfdadacaee80a2a50d005",
-    "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml": "797f880a2130702f5e1f373fc4035d8485eb2232b43d550041b14d8457f58e74",
-    "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml": "d08c6606fd6c37b8380debcdd1df142aa0a2d4765c19f6f2a43795a46fc44a3e",
-    "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml": "a0d06eecddce3ef92daa9bea8b69a2587ef6beb260ffd6fecd2ecd8fec6b563e",
-    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml": "89dc15c2eb2585fc7cfced78cab1b5a569b44b9a837a9c9a480af3580079c88e",
-    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml": "2e8eebac45cc73ffd5f08ac7124ffa39bb01f4e80ad4357c6a6d1b26d717f6c9",
-    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml": "712b4009d36ba5a6a006aaf7ce8541d493fab84a57c6c6a1286be553819a6fb0",
-    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml": "77802e2f340db406a4d73681e2d11ca90632b184092a47b23bd197b50011434c",
-    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml": "6a1ddbb3cfb7fb81e2ad1d84aad933c67144773c4e8920e50fe00c66d82c8138",
+    "example/website/test/README.md": "421edb52964894a4f79a8257141b3164c392e4e2882bec7a32bab3389f3a8bc1",
+    "example/website/test/read.more.md": "3d27967171e343fbc556d31f89fbbecd49d3831d2cf67a2ef1593b1106169108",
+    "example/website/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.website.sh": "46ecce66a4fc34eab97fc2575139ef8abcf0578c4c414b5eee4ca54d34679090",
+    "example/website/test/ubuntu.server.26/ubuntu.server.26.workload.k8s.website.sh": "63877f7edde5d315ab573f90c932c992cdf0ab70aba2cf2e166b41999df6e016",
+    "example/website/test/website.ubuntu24.warm.yml": "a9852b3dd7453cc0d70c0c7928dfd31861d1b5de1f2c64cf5241367add5e75b0",
+    "example/website/test/website.ubuntu26.warm.yml": "936fefdc3ac7dc57c54cbaaec27935d4eef0a9896a261ec68f7ddaa07e5b66a5",
+    "example/website/test/workload.guest.ubuntu.server.24.k8s.website.baseline.ssh.yml": "0344bacc6e361e5ba96e5a28797d2070026245b1085a4484b4b14b33a384fa89",
+    "example/website/test/workload.guest.ubuntu.server.24.k8s.website.ssh.yml": "24c6b070dae467db8ce846a794d05424564771578d531ebdc7f9bde88e8d4d32",
+    "example/website/test/workload.guest.ubuntu.server.24.k8s.website.warm.ssh.yml": "890bedc4c1ad055e6202618dc8e68106a1f4a2ea5e1eeaf9710db231dfd0c05f",
+    "example/website/test/workload.guest.ubuntu.server.24.k8s.website.yml": "29cac82c1e7a9d28c1f36b35839f6ef3660b11c65ab39db7bda1cb23756d1a8a",
+    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.baseline.ssh.yml": "499c9f4f6aa437ac81ea76d59ff67f19797ab940e6ba4791ec6642959d364c7a",
+    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.page.ssh.yml": "630629a4817f57ea83cb5543fb5fa5a0c5c8807b154d5ba7e20eaab2f4d9fb53",
+    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.ssh.yml": "e94e10fe7b381eca6ffdd88957a4f26985e8c40ac93a7fda7affb270efef91b0",
+    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.warm.ssh.yml": "c9ab88123ee2f73378f8ca21c82169c6205eaab8d2fd766f9bf0472bfee70b92",
+    "example/website/test/workload.guest.ubuntu.server.26.k8s.website.yml": "b45010b9818834995dfbee91ccbacdf0c63f77c9929f0cd3dc12647a344ed99d",
     "example/website/workloads/frontend/website/.helmignore": "bb987e6a8ef45a99255d1d632812482d5f0f3255ea841520b4d90342df5fe2b3",
-    "example/website/workloads/frontend/website/Chart.yaml": "73da67a386502a38ef301cec2de6a4ae941ef87d085e6074831ba506a4d8a6d4",
-    "example/website/workloads/frontend/website/templates/01-website.yml": "6ba518468a0bb37a51fc7d0734eb3de045b339b220217b6f9df791692fe026a7",
-    "example/website/workloads/frontend/website/templates/03-ingress-to-website-with-tls.yml": "72a910151eadf84ee3e7d5e09b694d7a18a32c5bdbf4205a4dec135967fd3bcc",
+    "example/website/workloads/frontend/website/Chart.yaml": "79d186a10309962fb68c63c6a345bff3cc8fa164b4a0477d0ba758a6e27b2f03",
+    "example/website/workloads/frontend/website/templates/01-website.yml": "587465480e643c53592ec9450d52c1360e47aa7e57c5e86e3ab590fd86ee8235",
+    "example/website/workloads/frontend/website/templates/02-certificate-for-ingress.yml": "0b4d2eecffd9fca0f847c656b7482b4e56fa96e7581d0acaebc0ffc2f9c81e1c",
+    "example/website/workloads/frontend/website/templates/03-ingress-to-website-with-tls.yml": "f39cd4bd863115eeaa863b4218c051931d82ea99b850e6c9ab37648d3a8ffee6",
     "example/website/workloads/frontend/website/values.yaml": "64a68dce587ea18523aefbc52199adc839d2ad8b4f038577d802842cdffad7b6",
-    "globalization/project-locale-source-hashes.json": "d680f7f460ce95426b83470bbdc47681ed86fc657076aee52231893ac0a7b813",
-    "template/README.md": "8e728c8760faacc11f251a48da45bc1a92016fefcf3ec53af303b7e7ee6e9d65",
+    "globalization/project-locale-source-hashes.json": "125b2817674662a04e63e5c2f1461568994e57151d4a1ec931c0044c8ed32fc4",
+    "read.more.md": "323d7375057e8b8589af5b421a559e99dbde6ea405ae2fb217cf6e33cd972c8f",
+    "template/README.md": "c237cdef979c940ed8e0d80c5a43c9be9114edda93ce73e7dd37e3a5d9de7b43",
     "template/components/yrn42template/placeholder": "7e9468317b96e261eed4f6247448e59eb5e8c618d18e9e5905fa9f7465d282cd",
-    "template/config/localhost/components.yml": "1293a7c2278712693c917d094c5807b2202b17c5d9a0bc0410d6167853e00481",
-    "template/config/localhost/resources.yml": "78eba4f5ad483e4c14cd6087da5fc18806c9bbdd7df6443fb6f5f11a86da3dbc",
-    "template/config/localhost/workloads.yml": "db4979923e832e40e174d83909dba6d9a165dfb6f6fdb5233052340c57603453",
+    "template/config/localhost/components.yml": "83ecfebf097bcffe17d2d9cffea00674f49a22500e79202e975b89cdab5d7736",
+    "template/config/localhost/resources.yml": "1129210cec99ee4f35652af75ab3fc73e54a7b8cc336c779ce96795a3cae914a",
+    "template/config/localhost/workloads.yml": "34583a1059c59a399e2c80838d21de922e4b5159abd32cbc41cde5877cf68760",
     "template/resources/placeholder": "60a8de4c3a9312789ab1aa9e41118485a14d5fab4b7dbaf56bdcbd95cfe918ef",
-    "template/workloads/yrn42template/Write-ProjectTemplateParameter.ps1": "216dcf098c213504f11b8eaa268c2bb0f65e1c81db7f9277ad1b3857f907d125",
+    "template/workloads/yrn42template/Write-ProjectTemplateParameter.ps1": "06f050c2442dec472fbcaeaeef66ec0a9b302955aded69353966e4e6b4efa20e",
     "test/test.runner.yml": "748240dcdb0f10e5a1186925c0a157b3e28c5563bde3e7a37739d16048577ede",
-    "tools/Example.Build.psm1": "faff5654d55cbd934f3f0d8af437a360fa9d7e2462882ccee7115c416a838460",
-    "tools/Invoke-ExampleBuildTest.ps1": "72c38e3ce2bac4252ddc63542bb0e8413b89bb41c2794176c4c578f2486254a2",
-    "tools/README.md": "f2f269a7f5acab5e12165d9924c881126b5f208e22335039594b092da3db17f0",
-    "tools/Sync-ExampleBuildModule.ps1": "d57bb12a5a1bb8ac7de842d5928304c95fcee8207551e08479544b389d204f96",
-    "tools/Sync-Sbom.py": "3686f4b204e1a9bfe8d23a205367dac7d3980e06ed3d54aad80c39c2d84bef69",
-    "tools/example-workload.sh": "6c482317dc68a3e69977417c63b0e2438be8c6e4305a31637e2ab9fe96ac67c4",
-    "tools/sbom-policy.json": "4f88067b9d60d44edbbd848cbde8b129d6ff9893cd112a9579491d3c9db99192",
-    "tools/sbom_dependencies.py": "2e79f5d484624ea919ceb7a431a071fc816b5fc5e3f08dddc7c8f961f4498ad9",
-    "tools/sbom_provisioning.py": "d102d0de45c56e4e284e78576fb661cf6175a7c6ab1f0f0c956745c3654d852b",
-    "tools/test_example_consistency.py": "d5a7d78f32c4e8ec57378ba6c69bd0f14a3b190c106292f93c56fd8ef921c6d6"
+    "tools/Analyzer.SilentCatch.psm1": "bfe09981559a731cd1e97d1d6c5efe6ddd2818e94ba6e8700d5a5460e246d4ec",
+    "tools/Example.Build.psm1": "3bc204a2bab53638721c7ff8abc6fd9a51dd44c07e8de4c039f2e63e26b768d5",
+    "tools/Invoke-ExampleBuildTest.ps1": "f3dc2078b5b57ae80761be4cd4baf5c74c925decbe13c3b9b1ec8401450969dd",
+    "tools/README.md": "4bc5ab65f6500a71ab9f40a8e9b014ac9a2e77f6d6d498643470616990a8f2bd",
+    "tools/Sync-ExampleBuildModule.ps1": "3132d7657c8bde7abb3eafc68e15451a0bda698985622dd541d7d8903a4e567f",
+    "tools/Sync-Sbom.py": "af2ca5d95fdffe8a3f26994c61e7725f5b06108b6a61bbc30fcd4ab98950c10f",
+    "tools/example-workload.sh": "d02d32f2d1e83ed898a3f9ec8f458b6cabed28465baeed9e691d29c678422292",
+    "tools/read.more.md": "308cb68100a50e08f6e345efc041e2e244796206a87ec14b42828f0579639887",
+    "tools/sbom-policy.json": "ca631e762c84bb901c78c202192e2b859efa5f05d55f058a6da36ec0f953a88b",
+    "tools/sbom_dependencies.py": "a78626d1ee4e05a723aeb1e03729e227417308e192ec2f634dbae0b4a451b1b1",
+    "tools/sbom_provisioning.py": "60cf5d4e490fd6299ec682ff60a34d555fb450f4847afcf158705f8c581fd781",
+    "tools/test_example_consistency.py": "4f10e657aab2ac4e5d77a5533c73e96b06a81bbc3204bd0e22a6643b99cd216f"
   },
   "counts": {
-    "repository": 21,
+    "repository": 18,
     "hosts": 0,
     "guests": 7
   },
   "components": {
     "repository": [
-      {
-        "name": "jquery-validate",
-        "kind": "library",
-        "ecosystem": "cdnjs",
-        "scope": "runtime",
-        "evidence": [
-          {
-            "path": "example/website/components/frontend/website/libman.json",
-            "line": 19,
-            "detail": "LibMan browser library"
-          }
-        ],
-        "hashes": [],
-        "dependencies": [],
-        "completeness": "declared",
-        "notes": [
-          "Provider declaration only; restored browser files are not inventoried."
-        ],
-        "version": "1.22.1"
-      },
-      {
-        "name": "jquery-validation-unobtrusive",
-        "kind": "library",
-        "ecosystem": "cdnjs",
-        "scope": "runtime",
-        "evidence": [
-          {
-            "path": "example/website/components/frontend/website/libman.json",
-            "line": 29,
-            "detail": "LibMan browser library"
-          }
-        ],
-        "hashes": [],
-        "dependencies": [],
-        "completeness": "declared",
-        "notes": [
-          "Provider declaration only; restored browser files are not inventoried."
-        ],
-        "version": "4.0.0"
-      },
-      {
-        "name": "jquery",
-        "kind": "library",
-        "ecosystem": "cdnjs",
-        "scope": "runtime",
-        "evidence": [
-          {
-            "path": "example/website/components/frontend/website/libman.json",
-            "line": 10,
-            "detail": "LibMan browser library"
-          }
-        ],
-        "hashes": [],
-        "dependencies": [],
-        "completeness": "declared",
-        "notes": [
-          "Provider declaration only; restored browser files are not inventoried."
-        ],
-        "version": "3.7.1"
-      },
       {
         "name": "twitter-bootstrap",
         "kind": "library",
@@ -281,7 +231,7 @@
           "Container OS/package contents were not scanned; tag-only images are mutable.",
           "FROM expression ${REGISTRY}dotnet/aspnet:10.0 uses declared ARG defaults; builds can override them."
         ],
-        "versionConstraint": "10.0"
+        "version_constraint": "10.0"
       },
       {
         "name": "mcr.microsoft.com/dotnet/sdk",
@@ -307,7 +257,7 @@
           "Container OS/package contents were not scanned; tag-only images are mutable.",
           "FROM expression ${REGISTRY}dotnet/sdk:10.0 uses declared ARG defaults; builds can override them."
         ],
-        "versionConstraint": "10.0"
+        "version_constraint": "10.0"
       },
       {
         "name": "Microsoft.AspNetCore.App",
@@ -348,7 +298,7 @@
         "hashes": [],
         "dependencies": [
           "dotnet:Microsoft.AspNetCore.App",
-          "nuget:Npgsql@10.0.3"
+          "nuget:Npgsql@10.0.4"
         ],
         "completeness": "declared",
         "notes": [
@@ -392,7 +342,7 @@
         ],
         "hashes": [],
         "dependencies": [
-          "nuget:Npgsql@10.0.3"
+          "nuget:Npgsql@10.0.4"
         ],
         "completeness": "declared",
         "notes": [
@@ -453,11 +403,12 @@
         ],
         "hashes": [],
         "dependencies": [
-          "helm:https://kubernetes.github.io/ingress-nginx#ingress-nginx"
+          "helm:https://helm.nginx.com/stable#nginx-ingress"
         ],
         "completeness": "declared",
         "notes": [
-          "Helm coverage at line 66: chart expression is not a literal package identity."
+          "Helm coverage at line 47: scalar or arguments require runtime interpretation.",
+          "Helm coverage at line 64: chart expression is not a literal package identity."
         ]
       },
       {
@@ -474,10 +425,13 @@
         ],
         "hashes": [],
         "dependencies": [
-          "helm:https://kubernetes.github.io/ingress-nginx#ingress-nginx"
+          "helm:https://helm.nginx.com/stable#nginx-ingress"
         ],
         "completeness": "declared",
-        "notes": []
+        "notes": [
+          "Helm coverage at line 48: scalar or arguments require runtime interpretation.",
+          "Helm coverage at line 63: chart expression is not a literal package identity."
+        ]
       },
       {
         "name": "example/website/config/azure/workloads.yml",
@@ -494,10 +448,13 @@
         "hashes": [],
         "dependencies": [
           "helm:https://charts.jetstack.io#cert-manager",
-          "helm:https://kubernetes.github.io/ingress-nginx#ingress-nginx"
+          "helm:https://helm.nginx.com/stable#nginx-ingress"
         ],
         "completeness": "declared",
-        "notes": []
+        "notes": [
+          "Helm coverage at line 49: scalar or arguments require runtime interpretation.",
+          "Helm coverage at line 69: chart expression is not a literal package identity."
+        ]
       },
       {
         "name": "example/website/config/localhost/workloads.yml",
@@ -513,11 +470,12 @@
         ],
         "hashes": [],
         "dependencies": [
-          "helm:https://kubernetes.github.io/ingress-nginx#ingress-nginx"
+          "helm:https://helm.nginx.com/stable#nginx-ingress"
         ],
         "completeness": "declared",
         "notes": [
-          "Helm coverage at line 63: chart expression is not a literal package identity."
+          "Helm coverage at line 44: scalar or arguments require runtime interpretation.",
+          "Helm coverage at line 61: chart expression is not a literal package identity."
         ]
       },
       {
@@ -546,53 +504,53 @@
           "Helm repository/source URL: https://charts.jetstack.io.",
           "Version range or expression is retained as declared; no runtime value was inferred."
         ],
-        "versionConstraint": "${env:certManagerLatest}"
+        "version_constraint": "${env:cert_manager_latest}"
       },
       {
-        "name": "https://kubernetes.github.io/ingress-nginx#ingress-nginx",
+        "name": "https://helm.nginx.com/stable#nginx-ingress",
         "kind": "library",
         "ecosystem": "helm",
         "scope": "runtime",
         "evidence": [
           {
-            "path": "example/website/config/aws/workloads.yml",
-            "line": 57,
+            "path": "example/website/config/localhost/workloads.yml",
+            "line": 59,
             "detail": "External Helm chart declaration"
           },
           {
-            "path": "example/website/config/localhost/workloads.yml",
+            "path": "example/website/config/aws/workloads.yml",
             "line": 61,
             "detail": "External Helm chart declaration"
           },
           {
             "path": "example/text-to-sql/config/localhost/workloads.yml",
-            "line": 64,
+            "line": 62,
             "detail": "External Helm chart declaration"
           },
           {
             "path": "example/website/config/azure/workloads.yml",
-            "line": 64,
+            "line": 67,
             "detail": "External Helm chart declaration"
-          },
-          {
-            "path": "example/website/config/aws/workloads.yml",
-            "line": 50,
-            "detail": "Helm repository declaration: https://kubernetes.github.io/ingress-nginx"
-          },
-          {
-            "path": "example/website/config/azure/workloads.yml",
-            "line": 51,
-            "detail": "Helm repository declaration: https://kubernetes.github.io/ingress-nginx"
           },
           {
             "path": "example/website/config/localhost/workloads.yml",
+            "line": 57,
+            "detail": "Helm repository declaration: https://helm.nginx.com/stable"
+          },
+          {
+            "path": "example/website/config/aws/workloads.yml",
             "line": 59,
-            "detail": "Helm repository declaration: https://kubernetes.github.io/ingress-nginx"
+            "detail": "Helm repository declaration: https://helm.nginx.com/stable"
           },
           {
             "path": "example/text-to-sql/config/localhost/workloads.yml",
-            "line": 62,
-            "detail": "Helm repository declaration: https://kubernetes.github.io/ingress-nginx"
+            "line": 60,
+            "detail": "Helm repository declaration: https://helm.nginx.com/stable"
+          },
+          {
+            "path": "example/website/config/azure/workloads.yml",
+            "line": 65,
+            "detail": "Helm repository declaration: https://helm.nginx.com/stable"
           }
         ],
         "hashes": [],
@@ -600,12 +558,11 @@
         "completeness": "unresolved",
         "notes": [
           "Chart archives, transitive chart dependencies, and rendered container images were not resolved.",
-          "Declared chart reference: ingress-nginx/ingress-nginx.",
-          "Helm repository/source URL: https://kubernetes.github.io/ingress-nginx.",
-          "No chart version was declared; repository state selects the version at deployment time.",
+          "Declared chart reference: nginx/nginx-ingress.",
+          "Helm repository/source URL: https://helm.nginx.com/stable.",
           "Version range or expression is retained as declared; no runtime value was inferred."
         ],
-        "versionConstraint": "${env:ingressChartVersion}"
+        "version_constraint": "${env:ingress_chart_version}"
       },
       {
         "name": "Microsoft.VisualStudio.Azure.Containers.Tools.Targets",
@@ -651,13 +608,13 @@
         "notes": [
           "No transitive NuGet graph was resolved."
         ],
-        "version": "10.0.3",
-        "purl": "pkg:nuget/Npgsql@10.0.3"
+        "version": "10.0.4",
+        "purl": "pkg:nuget/Npgsql@10.0.4"
       },
       {
         "name": "Python",
         "ecosystem": "python",
-        "versionConstraint": ">=3.11",
+        "version_constraint": ">=3.11",
         "kind": "platform",
         "scope": "build",
         "completeness": "declared",
@@ -715,7 +672,7 @@
         "notes": [
           "Conditional source declaration; installed state and transitive dependencies are not resolved."
         ],
-        "versionConstraint": "latest"
+        "version_constraint": "latest"
       },
       {
         "name": "mcr.microsoft.com/dotnet/aspnet",
@@ -741,7 +698,7 @@
         "notes": [
           "Conditional source declaration; installed state and transitive dependencies are not resolved."
         ],
-        "versionConstraint": "10.0"
+        "version_constraint": "10.0"
       },
       {
         "name": "mcr.microsoft.com/dotnet/sdk",
@@ -767,7 +724,7 @@
         "notes": [
           "Conditional source declaration; installed state and transitive dependencies are not resolved."
         ],
-        "versionConstraint": "10.0"
+        "version_constraint": "10.0"
       },
       {
         "name": "registry",
@@ -778,22 +735,26 @@
         "evidence": [
           {
             "path": "tools/example-workload.sh",
-            "line": 143,
-            "detail": "target=shared-or-configured; action=container pull; reference=registry:2.8.3; tags may move; transitive image contents unresolved"
+            "line": 227,
+            "detail": "target=shared-or-configured; action=container create; reference=registry:3.1.5); tags may move; transitive image contents unresolved"
           },
           {
             "path": "tools/example-workload.sh",
-            "line": 151,
-            "detail": "target=shared-or-configured; action=container run; reference=registry:2.8.3; tags may move; transitive image contents unresolved"
+            "line": 215,
+            "detail": "target=shared-or-configured; action=container pull; reference=registry@sha256:4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e; tags may move; transitive image contents unresolved"
           }
         ],
-        "hashes": [],
+        "hashes": [
+          {
+            "alg": "SHA-256",
+            "content": "4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e"
+          }
+        ],
         "dependencies": [],
         "completeness": "source-declared",
         "notes": [
           "Conditional source declaration; installed state and transitive dependencies are not resolved."
-        ],
-        "versionConstraint": "2.8.3"
+        ]
       },
       {
         "name": "yrn42website-prefix/website",
@@ -804,7 +765,7 @@
         "evidence": [
           {
             "path": "example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1",
-            "line": 42,
+            "line": 45,
             "detail": "target=shared-or-configured; action=container run; reference=yrn42website-prefix/website:latest; tags may move; transitive image contents unresolved"
           }
         ],
@@ -814,7 +775,7 @@
         "notes": [
           "Conditional source declaration; installed state and transitive dependencies are not resolved."
         ],
-        "versionConstraint": "latest"
+        "version_constraint": "latest"
       },
       {
         "name": "yuruna-caching-proxy-service:5000/library/registry",
@@ -825,27 +786,25 @@
         "evidence": [
           {
             "path": "tools/example-workload.sh",
-            "line": 143,
-            "detail": "target=shared-or-configured; action=container pull; reference=yuruna-caching-proxy-service:5000/library/registry:2.8.3; tags may move; transitive image contents unresolved"
+            "line": 215,
+            "detail": "target=shared-or-configured; action=container pull; reference=yuruna-caching-proxy-service:5000/library/registry@sha256:4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e; tags may move; transitive image contents unresolved"
           }
         ],
-        "hashes": [],
+        "hashes": [
+          {
+            "alg": "SHA-256",
+            "content": "4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e"
+          }
+        ],
         "dependencies": [],
         "completeness": "source-declared",
         "notes": [
           "Conditional source declaration; installed state and transitive dependencies are not resolved."
-        ],
-        "versionConstraint": "2.8.3"
+        ]
       }
     ]
   },
   "coverage": [
-    {
-      "path": "example/nested.host/test/install-yuruna.sh",
-      "line": 20,
-      "detail": "download action has no literal software-artifact URL: curl -fsSL --retry 3 \"$BASE/$file?nocache=$nocache\" -o \"$work/$(basename \"$file\")\" ||",
-      "status": "unresolved"
-    },
     {
       "path": "example/text-to-sql/workloads/frontend/text-to-sql-ui/templates/01-text-to-sql-ui.yml",
       "line": 34,
@@ -860,7 +819,7 @@
     },
     {
       "path": "tools/example-workload.sh",
-      "line": 339,
+      "line": 417,
       "detail": "container pull: unresolved image reference ${prefix}${ref}",
       "status": "unresolved"
     }

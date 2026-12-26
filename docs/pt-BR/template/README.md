@@ -34,7 +34,7 @@ Antes da implantação, leia a seção Connectivity em
 - **Componentes**. Descreva cada componente do projeto.
 - **Cargas de trabalho**. Especifique as cargas de trabalho em `config/localhost/workloads.yml`.
   O modelo inclui um namespace, um Secret para acesso ao registro e um espaço reservado `TO-SET`.
-  Para usar TLS com mkcert e um ingress nginx em localhost, copie o
+  Para usar TLS com mkcert e o F5 NGINX Ingress Controller em localhost, copie o
   [exemplo de site](../../../example/website/config/localhost/workloads.yml).
   Adapte a cópia ao seu projeto.
   A [configuração do Azure](../../../example/website/config/azure/workloads.yml) mostra como usar o cert-manager.
@@ -46,6 +46,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Última revisão: 2026.12.18
+Última revisão: 2026.12.26
 
 Voltar para [yuruna-project](../../../README.md) - [Yuruna](https://yuruna.com)

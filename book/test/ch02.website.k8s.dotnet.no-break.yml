@@ -3,18 +3,18 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 
-sequenceGuid: 42001283-d9e8-4f14-a78e-5c5f2206926f
-sequenceRevision: 6
+sequence_guid: 42001283-d9e8-4f14-a78e-5c5f2206926f
+sequence_revision: 6
 
 description: "The automatic website test in Chapter 2 logs in to Ubuntu Server 24.04 and installs Kubernetes. It deploys the website locally. It then tests for HTTP 200. The test has no breakpoint."
-descriptionLocalized:
+description_localized:
   pt-BR: "O teste automático do site no capítulo 2 faz login no Ubuntu Server 24.04 e instala o Kubernetes. Implanta o site localmente e verifica o código HTTP 200. Não há ponto de interrupção."
   zh-CN: "第 2 章的网站自动测试登录 Ubuntu Server 24.04，安装 Kubernetes，在本地部署网站，然后检查是否返回 HTTP 200。此测试没有断点。"
   he-IL: "בדיקת האתר האוטומטית בפרק ⁦2⁩ נכנסת למערכת ⁦Ubuntu Server 24.04⁩ ומתקינה את ⁦Kubernetes⁩. היא פורסת את האתר מקומית ובודקת אם התקבל ⁦HTTP 200⁩. אין בבדיקה נקודת עצירה."
-keystrokeMechanism: gui
+keystroke_mechanism: gui
 
-# --- REGION: guestPrerequisites
-guestPrerequisites:
+# --- REGION: guest_prerequisites
+guest_prerequisites:
   ubuntu.server.24:
     # Docker builds the application. The Code workload is not necessary.
     - start.guest.ubuntu.server.24
@@ -25,120 +25,120 @@ variables:
 # --- REGION: component
 component:
   - action: retry
-    maxAttempts: 2
+    max_attempts: 2
     description: "Log in. If necessary, try again."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Faça login. Se necessário, tente novamente."
       zh-CN: "登录。必要时重试。"
       he-IL: "היכנסו למערכת. אם צריך, נסו שוב."
     steps:
       # The start sequence restarts the guest. Prepare the console before login.
-      - snippet: firstLoginPrime
+      - snippet: first_login_prime
 
-      - action: passwdPrompt
+      - action: passwd_prompt
         pattern: "login:"
-        timeoutSeconds: 600
+        timeout_seconds: 600
         text: "${username}"
         description: "OCR: login:"
-        descriptionLocalized:
+        description_localized:
           pt-BR: "OCR: login:"
           zh-CN: "光学字符识别：login:"
           he-IL: "זיהוי תווים אופטי: login:"
 
-      - action: passwdPrompt
+      - action: passwd_prompt
         pattern: "Password:"
         text: "${ext:authentication.GetPassword(${username})}"
         description: "OCR: Password:"
-        descriptionLocalized:
+        description_localized:
           pt-BR: "OCR: Password:"
           zh-CN: "光学字符识别：Password:"
           he-IL: "זיהוי תווים אופטי: Password:"
 
-  - action: waitForText
+  - action: wait_for_text
     pattern: "${username}@${hostname}"
-    noSegmentMatch: true
-    timeoutSeconds: 90
+    no_segment_match: true
+    timeout_seconds: 90
     description: "OCR: ${username}@${hostname}"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "OCR: ${username}@${hostname}"
       zh-CN: "光学字符识别：${username}@${hostname}"
       he-IL: "זיהוי תווים אופטי: ${username}@${hostname}"
 
-  - snippet: shellInputPrime
+  - snippet: shell_input_prime
 
 # --- REGION: workload
 workload:
-  - action: fetchAndExecute
+  - action: fetch_and_execute
     text: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/ubuntu.server.24/ubuntu.server.24.k8s.sh"
     description: "ubuntu.server.24.k8s.sh"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "ubuntu.server.24.k8s.sh"
       zh-CN: "ubuntu.server.24.k8s.sh"
       he-IL: "⁦ubuntu.server.24.k8s.sh⁩"
-    waitPattern: "FETCHED AND EXECUTED:"
-    timeoutSeconds: 3000
+    wait_pattern: "FETCHED AND EXECUTED:"
+    timeout_seconds: 3000
 
   # For OCR, show the table only when all nodes have the Ready condition.
   # See https://yuruna.link/42e220c4-0011
-  - action: typeTextAndPressEnter
+  - action: type_text_and_press_enter
     text: "kubectl wait --for=condition=Ready nodes --all --timeout=300s && clear && kubectl get nodes"
     description: "Wait for the Ready condition on all nodes. Then show the status of each node."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Aguarde até que todos os nós estejam no estado Ready. Em seguida, mostre o estado de cada nó."
       zh-CN: "等待所有节点进入 Ready 状态。然后显示各节点的状态。"
       he-IL: "המתינו עד שכל הצמתים יהיו במצב ⁦Ready⁩. לאחר מכן הציגו את המצב של כל צומת."
 
-  - action: waitForText
+  - action: wait_for_text
     pattern: "control-plane"
-    timeoutSeconds: 360
+    timeout_seconds: 360
     description: "OCR: control-plane"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "OCR: control-plane"
       zh-CN: "光学字符识别：control-plane"
       he-IL: "זיהוי תווים אופטי: control-plane"
 
-  - action: typeTextAndPressEnter
+  - action: type_text_and_press_enter
     text: "clear; newgrp docker"
     description: "Start a shell with the docker group."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Inicie um shell com o grupo docker."
       zh-CN: "使用 docker 组启动 shell。"
       he-IL: "הפעילו מעטפת עם הקבוצה ⁦docker⁩."
 
   # See https://yuruna.link/42e220c4-0011
-  - action: fetchAndExecute
+  - action: fetch_and_execute
     text: "/usr/local/lib/yuruna/fetch-and-execute.sh data/work/project/example/website/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.website.sh"
     description: "ubuntu.server.24.workload.k8s.website.sh"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "ubuntu.server.24.workload.k8s.website.sh"
       zh-CN: "ubuntu.server.24.workload.k8s.website.sh"
       he-IL: "⁦ubuntu.server.24.workload.k8s.website.sh⁩"
-    waitPattern: "FETCHED AND EXECUTED:"
-    freshMatchTailLines: 60
-    timeoutSeconds: 3600
+    wait_pattern: "FETCHED AND EXECUTED:"
+    fresh_match_tail_lines: 60
+    timeout_seconds: 3600
 
-  - action: fetchAndExecute
+  - action: fetch_and_execute
     text: "clear; /usr/local/lib/yuruna/fetch-and-execute.sh framework/runner/test-localhost.sh"
     description: "test-localhost.sh"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "test-localhost.sh"
       zh-CN: "test-localhost.sh"
       he-IL: "⁦test-localhost.sh⁩"
-    waitPattern: "200 OK"
+    wait_pattern: "200 OK"
     # The time limit includes 180 seconds for HTTP, plus time for the command and OCR.
-    timeoutSeconds: 420
+    timeout_seconds: 420
 
-  - action: saveSystemDiagnostic
+  - action: save_system_diagnostic
     id: k8s.website
     description: "Save the diagnostic data."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Salve os dados de diagnóstico."
       zh-CN: "保存诊断数据。"
       he-IL: "שמרו את נתוני האבחון."
 
-  - action: networkRelease
+  - action: network_release
     description: "Release the network resources."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Libere os recursos de rede."
       zh-CN: "释放网络资源。"
       he-IL: "שחררו את משאבי הרשת."

@@ -4,18 +4,18 @@
 # Workloads information - localhost
 # See https://yuruna.link/42e220c4-0012
 ---
-# --- REGION: globalVariables
-globalVariables:
+# --- REGION: global_variables
+global_variables:
   # The registry location has no .azurecr.io suffix.
   # This format is applicable to a localhost registry and ACR.
-  _registryLocation:     "$($([Environment]::GetEnvironmentVariable(\"${env:registryName}.registryLocation\")) -replace '[.]azurecr[.]io$','')"
-  dockerServer:          "http://${env:_registryLocation}"
-  dockerUsername:        "placeholder"
-  dockerPassword:        "placeholder"
+  _registry_location:     "$($([Environment]::GetEnvironmentVariable(\"${env:registry_name}.registry_location\")) -replace '[.]azurecr[.]io$','')"
+  docker_server:          "http://${env:_registry_location}"
+  docker_username:        "placeholder"
+  docker_password:        "placeholder"
 
 # --- REGION: workloads
 workloads:
-- context: "${env:runTag}-${env:project}-${env:runID}"
+- context: "${env:run_tag}-${env:project}-${env:run_id}"
   # --- REGION: deployments
   deployments:
     # If there is a namespace with this name, the deployment deletes it before it creates the namespace again.
@@ -23,7 +23,7 @@ workloads:
     - kubectl: "create namespace ${env:namespace} --v=1"
     - kubectl: "config set-context --current --namespace=${env:namespace} --v=1"
     # The cluster uses this Secret to pull images from your registry.
-    - kubectl: "create secret docker-registry registry-credential --docker-server=${env:dockerServer} --docker-username=${env:dockerUsername} --docker-password=${env:dockerPassword}"
+    - kubectl: "create secret docker-registry registry-credential --docker-server=${env:docker_server} --docker-username=${env:docker_username} --docker-password=${env:docker_password}"
     # See https://yuruna.link/42010605-00a6
     - shell: 'Write-Information ">> TO-SET: add your component deployment in config/localhost/workloads.yml"'
     - shell: 'Write-Information "-- Check pods:     kubectl get pods --all-namespaces"'

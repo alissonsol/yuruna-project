@@ -8,13 +8,13 @@ namespace TextToSqlUi.Services;
 
 public static class SqlResultReader
 {
-    public static async Task<List<object?[]>> ReadRowsAsync(DbDataReader reader, int maxRows, CancellationToken ct = default)
+    public static async Task<List<object?[]>> ReadRowsAsync(DbDataReader reader, int max_rows, CancellationToken ct = default)
     {
-        if (maxRows <= 0) throw new ArgumentOutOfRangeException(nameof(maxRows));
+        if (max_rows <= 0) throw new ArgumentOutOfRangeException(nameof(max_rows));
         var rows = new List<object?[]>();
         // Check the cap before advancing, so no extra row is consumed and the
         // database's ordering and any smaller SQL limit are preserved.
-        while (rows.Count < maxRows && await reader.ReadAsync(ct))
+        while (rows.Count < max_rows && await reader.ReadAsync(ct))
         {
             var row = new object?[reader.FieldCount];
             for (var i = 0; i < reader.FieldCount; i++)

@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "yuruna-project-repository",
-  "documentNamespace": "https://github.com/alissonsol/yuruna-project/sbom/repository/ebf0b14c1bc3b0784c7f39be0da8c942f9954c254663f87817aa454efe45bf32",
+  "documentNamespace": "https://github.com/alissonsol/yuruna-project/sbom/repository/e8e7556231d4ed5537ef0aa1b37f19405eb32082ed195fe9ef2f475bb1c89787",
   "creationInfo": {
     "created": "2026-10-03T16:48:41Z",
     "creators": [
@@ -25,41 +25,8 @@
       "licenseDeclared": "LicenseRef-Yuruna",
       "copyrightText": "NOASSERTION",
       "supplier": "Organization: Alisson Sol et al.",
-      "comment": "Declared repository inventory; source-inputs SHA256 ebf0b14c1bc3b0784c7f39be0da8c942f9954c254663f87817aa454efe45bf32. Not an installed-system scan.",
-      "versionInfo": "2026.12.18"
-    },
-    {
-      "name": "jquery-validate",
-      "SPDXID": "SPDXRef-ea2f91e9bbca1611793d",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"cdnjs\", \"evidence\": [{\"detail\": \"LibMan browser library\", \"line\": 19, \"path\": \"example/website/components/frontend/website/libman.json\"}], \"notes\": [\"Provider declaration only; restored browser files are not inventoried.\"], \"scope\": \"runtime\"}",
-      "versionInfo": "1.22.1"
-    },
-    {
-      "name": "jquery-validation-unobtrusive",
-      "SPDXID": "SPDXRef-4b6b54d1176af290a839",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"cdnjs\", \"evidence\": [{\"detail\": \"LibMan browser library\", \"line\": 29, \"path\": \"example/website/components/frontend/website/libman.json\"}], \"notes\": [\"Provider declaration only; restored browser files are not inventoried.\"], \"scope\": \"runtime\"}",
-      "versionInfo": "4.0.0"
-    },
-    {
-      "name": "jquery",
-      "SPDXID": "SPDXRef-c7b717f34133afa62fd4",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "NOASSERTION",
-      "licenseDeclared": "NOASSERTION",
-      "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"cdnjs\", \"evidence\": [{\"detail\": \"LibMan browser library\", \"line\": 10, \"path\": \"example/website/components/frontend/website/libman.json\"}], \"notes\": [\"Provider declaration only; restored browser files are not inventoried.\"], \"scope\": \"runtime\"}",
-      "versionInfo": "3.7.1"
+      "comment": "Declared repository inventory; source-inputs SHA256 e8e7556231d4ed5537ef0aa1b37f19405eb32082ed195fe9ef2f475bb1c89787. Not an installed-system scan.",
+      "versionInfo": "2026.12.26"
     },
     {
       "name": "twitter-bootstrap",
@@ -80,7 +47,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"docker\", \"evidence\": [{\"detail\": \"Dockerfile FROM declaration\", \"line\": 11, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile\"}, {\"detail\": \"Dockerfile FROM declaration\", \"line\": 11, \"path\": \"example/website/components/frontend/website/Dockerfile\"}], \"notes\": [\"Container OS/package contents were not scanned; tag-only images are mutable.\", \"FROM expression ${REGISTRY}dotnet/aspnet:10.0 uses declared ARG defaults; builds can override them.\"], \"scope\": \"runtime\", \"versionConstraint\": \"10.0\"}"
+      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"docker\", \"evidence\": [{\"detail\": \"Dockerfile FROM declaration\", \"line\": 11, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile\"}, {\"detail\": \"Dockerfile FROM declaration\", \"line\": 11, \"path\": \"example/website/components/frontend/website/Dockerfile\"}], \"notes\": [\"Container OS/package contents were not scanned; tag-only images are mutable.\", \"FROM expression ${REGISTRY}dotnet/aspnet:10.0 uses declared ARG defaults; builds can override them.\"], \"scope\": \"runtime\", \"version_constraint\": \"10.0\"}"
     },
     {
       "name": "mcr.microsoft.com/dotnet/sdk",
@@ -90,7 +57,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"docker\", \"evidence\": [{\"detail\": \"Dockerfile FROM declaration\", \"line\": 17, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile\"}, {\"detail\": \"Dockerfile FROM declaration\", \"line\": 17, \"path\": \"example/website/components/frontend/website/Dockerfile\"}], \"notes\": [\"Container OS/package contents were not scanned; tag-only images are mutable.\", \"FROM expression ${REGISTRY}dotnet/sdk:10.0 uses declared ARG defaults; builds can override them.\"], \"scope\": \"build\", \"versionConstraint\": \"10.0\"}"
+      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"docker\", \"evidence\": [{\"detail\": \"Dockerfile FROM declaration\", \"line\": 17, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile\"}, {\"detail\": \"Dockerfile FROM declaration\", \"line\": 17, \"path\": \"example/website/components/frontend/website/Dockerfile\"}], \"notes\": [\"Container OS/package contents were not scanned; tag-only images are mutable.\", \"FROM expression ${REGISTRY}dotnet/sdk:10.0 uses declared ARG defaults; builds can override them.\"], \"scope\": \"build\", \"version_constraint\": \"10.0\"}"
     },
     {
       "name": "Microsoft.AspNetCore.App",
@@ -160,7 +127,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}], \"notes\": [\"Helm coverage at line 66: chart expression is not a literal package identity.\"], \"scope\": \"runtime\"}"
+      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}], \"notes\": [\"Helm coverage at line 47: scalar or arguments require runtime interpretation.\", \"Helm coverage at line 64: chart expression is not a literal package identity.\"], \"scope\": \"runtime\"}"
     },
     {
       "name": "example/website/config/aws/workloads.yml",
@@ -170,7 +137,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/website/config/aws/workloads.yml\"}], \"notes\": [], \"scope\": \"runtime\"}"
+      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/website/config/aws/workloads.yml\"}], \"notes\": [\"Helm coverage at line 48: scalar or arguments require runtime interpretation.\", \"Helm coverage at line 63: chart expression is not a literal package identity.\"], \"scope\": \"runtime\"}"
     },
     {
       "name": "example/website/config/azure/workloads.yml",
@@ -180,7 +147,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/website/config/azure/workloads.yml\"}], \"notes\": [], \"scope\": \"runtime\"}"
+      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/website/config/azure/workloads.yml\"}], \"notes\": [\"Helm coverage at line 49: scalar or arguments require runtime interpretation.\", \"Helm coverage at line 69: chart expression is not a literal package identity.\"], \"scope\": \"runtime\"}"
     },
     {
       "name": "example/website/config/localhost/workloads.yml",
@@ -190,7 +157,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/website/config/localhost/workloads.yml\"}], \"notes\": [\"Helm coverage at line 63: chart expression is not a literal package identity.\"], \"scope\": \"runtime\"}"
+      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"helm-config\", \"evidence\": [{\"detail\": \"Yuruna Helm action declarations\", \"line\": 1, \"path\": \"example/website/config/localhost/workloads.yml\"}], \"notes\": [\"Helm coverage at line 44: scalar or arguments require runtime interpretation.\", \"Helm coverage at line 61: chart expression is not a literal package identity.\"], \"scope\": \"runtime\"}"
     },
     {
       "name": "https://charts.jetstack.io#cert-manager",
@@ -200,17 +167,17 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"unresolved\", \"ecosystem\": \"helm\", \"evidence\": [{\"detail\": \"External Helm chart declaration\", \"line\": 56, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://charts.jetstack.io\", \"line\": 54, \"path\": \"example/website/config/azure/workloads.yml\"}], \"notes\": [\"Chart archives, transitive chart dependencies, and rendered container images were not resolved.\", \"Declared chart reference: jetstack/cert-manager.\", \"Helm repository/source URL: https://charts.jetstack.io.\", \"Version range or expression is retained as declared; no runtime value was inferred.\"], \"scope\": \"runtime\", \"versionConstraint\": \"${env:certManagerLatest}\"}"
+      "comment": "{\"completeness\": \"unresolved\", \"ecosystem\": \"helm\", \"evidence\": [{\"detail\": \"External Helm chart declaration\", \"line\": 56, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://charts.jetstack.io\", \"line\": 54, \"path\": \"example/website/config/azure/workloads.yml\"}], \"notes\": [\"Chart archives, transitive chart dependencies, and rendered container images were not resolved.\", \"Declared chart reference: jetstack/cert-manager.\", \"Helm repository/source URL: https://charts.jetstack.io.\", \"Version range or expression is retained as declared; no runtime value was inferred.\"], \"scope\": \"runtime\", \"version_constraint\": \"${env:cert_manager_latest}\"}"
     },
     {
-      "name": "https://kubernetes.github.io/ingress-nginx#ingress-nginx",
-      "SPDXID": "SPDXRef-982e9d75022f18a3a3e5",
+      "name": "https://helm.nginx.com/stable#nginx-ingress",
+      "SPDXID": "SPDXRef-96cc5a3bbeaf7d57b3be",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"unresolved\", \"ecosystem\": \"helm\", \"evidence\": [{\"detail\": \"External Helm chart declaration\", \"line\": 57, \"path\": \"example/website/config/aws/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 61, \"path\": \"example/website/config/localhost/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 64, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 64, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 50, \"path\": \"example/website/config/aws/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 51, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 59, \"path\": \"example/website/config/localhost/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://kubernetes.github.io/ingress-nginx\", \"line\": 62, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}], \"notes\": [\"Chart archives, transitive chart dependencies, and rendered container images were not resolved.\", \"Declared chart reference: ingress-nginx/ingress-nginx.\", \"Helm repository/source URL: https://kubernetes.github.io/ingress-nginx.\", \"No chart version was declared; repository state selects the version at deployment time.\", \"Version range or expression is retained as declared; no runtime value was inferred.\"], \"scope\": \"runtime\", \"versionConstraint\": \"${env:ingressChartVersion}\"}"
+      "comment": "{\"completeness\": \"unresolved\", \"ecosystem\": \"helm\", \"evidence\": [{\"detail\": \"External Helm chart declaration\", \"line\": 59, \"path\": \"example/website/config/localhost/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 61, \"path\": \"example/website/config/aws/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 62, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}, {\"detail\": \"External Helm chart declaration\", \"line\": 67, \"path\": \"example/website/config/azure/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://helm.nginx.com/stable\", \"line\": 57, \"path\": \"example/website/config/localhost/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://helm.nginx.com/stable\", \"line\": 59, \"path\": \"example/website/config/aws/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://helm.nginx.com/stable\", \"line\": 60, \"path\": \"example/text-to-sql/config/localhost/workloads.yml\"}, {\"detail\": \"Helm repository declaration: https://helm.nginx.com/stable\", \"line\": 65, \"path\": \"example/website/config/azure/workloads.yml\"}], \"notes\": [\"Chart archives, transitive chart dependencies, and rendered container images were not resolved.\", \"Declared chart reference: nginx/nginx-ingress.\", \"Helm repository/source URL: https://helm.nginx.com/stable.\", \"Version range or expression is retained as declared; no runtime value was inferred.\"], \"scope\": \"runtime\", \"version_constraint\": \"${env:ingress_chart_version}\"}"
     },
     {
       "name": "Microsoft.VisualStudio.Azure.Containers.Tools.Targets",
@@ -232,19 +199,19 @@
     },
     {
       "name": "Npgsql",
-      "SPDXID": "SPDXRef-e511d5bdbceb38a571f5",
+      "SPDXID": "SPDXRef-5cf39de6be0e82bd8fba",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
       "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"nuget\", \"evidence\": [{\"detail\": \"Declared dependency\", \"line\": 15, \"path\": \"example/text-to-sql/tests/ServiceContracts.Tests/ServiceContracts.Tests.csproj\"}, {\"detail\": \"Declared dependency\", \"line\": 17, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/text-to-sql-ui.csproj\"}], \"notes\": [\"No transitive NuGet graph was resolved.\"], \"scope\": \"runtime\"}",
-      "versionInfo": "10.0.3",
+      "versionInfo": "10.0.4",
       "externalRefs": [
         {
           "referenceCategory": "PACKAGE_MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:nuget/Npgsql@10.0.3"
+          "referenceLocator": "pkg:nuget/Npgsql@10.0.4"
         }
       ]
     },
@@ -256,7 +223,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "copyrightText": "NOASSERTION",
-      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"python\", \"evidence\": [{\"detail\": \"SBOM collector uses Python 3.11 tomllib and the standard library\", \"line\": 13, \"path\": \"tools/sbom_dependencies.py\"}], \"notes\": [\"No Python package installation is required.\"], \"scope\": \"build\", \"versionConstraint\": \">=3.11\"}"
+      "comment": "{\"completeness\": \"declared\", \"ecosystem\": \"python\", \"evidence\": [{\"detail\": \"SBOM collector uses Python 3.11 tomllib and the standard library\", \"line\": 13, \"path\": \"tools/sbom_dependencies.py\"}], \"notes\": [\"No Python package installation is required.\"], \"scope\": \"build\", \"version_constraint\": \">=3.11\"}"
     }
   ],
   "relationships": [
@@ -264,21 +231,6 @@
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
       "relatedSpdxElement": "SPDXRef-Repository"
-    },
-    {
-      "spdxElementId": "SPDXRef-Repository",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-ea2f91e9bbca1611793d"
-    },
-    {
-      "spdxElementId": "SPDXRef-Repository",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-4b6b54d1176af290a839"
-    },
-    {
-      "spdxElementId": "SPDXRef-Repository",
-      "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-c7b717f34133afa62fd4"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -313,7 +265,7 @@
     {
       "spdxElementId": "SPDXRef-01aba535650faccb8327",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-e511d5bdbceb38a571f5"
+      "relatedSpdxElement": "SPDXRef-5cf39de6be0e82bd8fba"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -333,7 +285,7 @@
     {
       "spdxElementId": "SPDXRef-01ae833cee785734351c",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-e511d5bdbceb38a571f5"
+      "relatedSpdxElement": "SPDXRef-5cf39de6be0e82bd8fba"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -358,7 +310,7 @@
     {
       "spdxElementId": "SPDXRef-fe88779c9e0294f0227b",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-982e9d75022f18a3a3e5"
+      "relatedSpdxElement": "SPDXRef-96cc5a3bbeaf7d57b3be"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -368,7 +320,7 @@
     {
       "spdxElementId": "SPDXRef-b9e1b0049ec4ddb84035",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-982e9d75022f18a3a3e5"
+      "relatedSpdxElement": "SPDXRef-96cc5a3bbeaf7d57b3be"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -383,7 +335,7 @@
     {
       "spdxElementId": "SPDXRef-e54640d022906dab65ef",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-982e9d75022f18a3a3e5"
+      "relatedSpdxElement": "SPDXRef-96cc5a3bbeaf7d57b3be"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -393,7 +345,7 @@
     {
       "spdxElementId": "SPDXRef-0468b25886befc09329e",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-982e9d75022f18a3a3e5"
+      "relatedSpdxElement": "SPDXRef-96cc5a3bbeaf7d57b3be"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -403,7 +355,7 @@
     {
       "spdxElementId": "SPDXRef-Repository",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-982e9d75022f18a3a3e5"
+      "relatedSpdxElement": "SPDXRef-96cc5a3bbeaf7d57b3be"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -413,7 +365,7 @@
     {
       "spdxElementId": "SPDXRef-Repository",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-e511d5bdbceb38a571f5"
+      "relatedSpdxElement": "SPDXRef-5cf39de6be0e82bd8fba"
     },
     {
       "spdxElementId": "SPDXRef-Repository",
@@ -425,7 +377,7 @@
     {
       "licenseId": "LicenseRef-Yuruna",
       "name": "LicenseRef-Yuruna",
-      "extractedText": "# Yuruna License\n\nThis is the **Yuruna License**, based on the [MIT License](https://opensource.org/license/mit/).\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\n## No Warranty / \"As Is\"\n\n**There is no warranty of any kind.** The Software is provided **\"as is\"**,\nwithout any guarantees -- express or implied -- including but not limited to\ncorrectness, completeness, fitness for a particular purpose, merchantability,\nor non-infringement. You assume the entire risk of using it.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n## <span style=\"color:red;\">Administrator Risk Warning</span>\n\nPortions of this Software are designed to run with **elevated / administrator\nprivileges** (e.g., as Administrator on Windows, or via `sudo` / root on\nLinux and macOS). Running code at this privilege level is **inherently\nrisky**: it can modify system configuration, create or destroy virtual\nmachines, alter networking, install or remove packages, and read or write\narbitrary files. Mistakes -- whether in the Software, in the operator's\ninput, or in the surrounding environment -- **may lead to data loss, system\ninstability, or unrecoverable changes**.\n\nBy executing any part of the Software with administrator or root permissions,\nyou acknowledge this risk and accept full responsibility for the outcome.\nReview the code, take backups, and test in an isolated environment before\nrunning anything privileged against systems you cannot afford to lose.\n\n---\n\nLICENSEURI https://yuruna.link/license\n\nCopyright (c) 2019-2026 by Alisson Sol et al.\n\nLast review: 2026.12.18\n\nBack to [yuruna-project](README.md) - [Yuruna](https://yuruna.com)\n",
+      "extractedText": "# Yuruna License\n\nThis is the **Yuruna License**, based on the [MIT License](https://opensource.org/license/mit/).\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\n## No Warranty / \"As Is\"\n\n**There is no warranty of any kind.** The Software is provided **\"as is\"**,\nwithout any guarantees -- express or implied -- including but not limited to\ncorrectness, completeness, fitness for a particular purpose, merchantability,\nor non-infringement. You assume the entire risk of using it.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n## <span style=\"color:red;\">Administrator Risk Warning</span>\n\nPortions of this Software are designed to run with **elevated / administrator\nprivileges** (e.g., as Administrator on Windows, or via `sudo` / root on\nLinux and macOS). Running code at this privilege level is **inherently\nrisky**: it can modify system configuration, create or destroy virtual\nmachines, alter networking, install or remove packages, and read or write\narbitrary files. Mistakes -- whether in the Software, in the operator's\ninput, or in the surrounding environment -- **may lead to data loss, system\ninstability, or unrecoverable changes**.\n\nBy executing any part of the Software with administrator or root permissions,\nyou acknowledge this risk and accept full responsibility for the outcome.\nReview the code, take backups, and test in an isolated environment before\nrunning anything privileged against systems you cannot afford to lose.\n\n---\n\nLICENSEURI https://yuruna.link/license\n\nCopyright (c) 2019-2026 by Alisson Sol et al.\n\nLast review: 2026.12.26\n\nBack to [yuruna-project](README.md) - [Yuruna](https://yuruna.com)\n",
       "seeAlsos": [
         "https://github.com/alissonsol/yuruna-project/blob/main/LICENSE.md"
       ]

@@ -17,17 +17,17 @@ public sealed class ClaudeLlmClient : ISqlGenerator, IDisposable
     private readonly ILogger<ClaudeLlmClient> _log;
     private readonly string _model;
 
-    private const string AnthropicApiUrl = "https://api.anthropic.com/v1/messages";
-    private const string Dependency = "anthropic";
-    private const string AnthropicVersion = "2023-06-01";
-    private const string DefaultModel = "claude-opus-4-8";
+    private const string ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages";
+    private const string DEPENDENCY = "anthropic";
+    private const string ANTHROPIC_VERSION = "2023-06-01";
+    private const string DEFAULT_MODEL = "claude-opus-4-8";
 
     // The default HttpClient timeout of 100 seconds applies to one request only.
     // A shorter timeout lets the client try again before the retry budget expires.
-    private static readonly TimeSpan HttpTimeout = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan RetryWindow = TimeSpan.FromSeconds(90);
+    private static readonly TimeSpan http_timeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan retry_window = TimeSpan.FromSeconds(90);
 
-    private static readonly string SystemPrompt = @"
+    private static readonly string system_prompt = @"
 You are a read-only SQL agent for a SaaS subscription analytics database.
 
 Your job:
@@ -46,7 +46,7 @@ Return your response using the generate_sql tool.
 In the plan field, show your step-by-step reasoning before arriving at the SQL.
 ".Trim();
 
-    private static readonly object ToolDefinition = new
+    private static readonly object tool_definition = new
     {
         name = "generate_sql",
         description = "Return the SQL query and reasoning for the user's question, or a refusal.",
@@ -80,13 +80,13 @@ In the plan field, show your step-by-step reasoning before arriving at the SQL.
         }
     };
 
-    public ClaudeLlmClient(string apiKey, ILogger<ClaudeLlmClient> log, string? model = null)
+    public ClaudeLlmClient(string api_key, ILogger<ClaudeLlmClient> log, string? model = null)
     {
         _log = log;
-        _model = model ?? DefaultModel;
-        _http = new HttpClient { Timeout = HttpTimeout };
-        _http.DefaultRequestHeaders.Add("x-api-key", apiKey);
-        _http.DefaultRequestHeaders.Add("anthropic-version", AnthropicVersion);
+        _model = model ?? DEFAULT_MODEL;
+        _http = new HttpClient { Timeout = http_timeout };
+        _http.DefaultRequestHeaders.Add("x-api-key", api_key);
+        _http.DefaultRequestHeaders.Add("anthropic-version", ANTHROPIC_VERSION);
         _http.DefaultRequestHeaders.Accept.Add(
             new MediaTypeWithQualityHeaderValue("application/json"));
     }
@@ -94,32 +94,32 @@ In the plan field, show your step-by-step reasoning before arriving at the SQL.
     public void Dispose() => _http.Dispose();
 
     public async Task<SqlDecision> GenerateSqlAsync(
-        string question, string schemaSlice, CancellationToken ct = default)
+        string question, string schema_slice, CancellationToken ct = default)
     {
-        var userMessage = $"Question: {question}\n\nSchema:\n{schemaSlice}";
+        var user_message = $"Question: {question}\n\nSchema:\n{schema_slice}";
 
-        var requestBody = new
+        var request_body = new
         {
             model = _model,
             max_tokens = 2048,
-            system = SystemPrompt,
-            tools = new[] { ToolDefinition },
+            system = system_prompt,
+            tools = new[] { tool_definition },
             tool_choice = new { type = "any" },
             messages = new[]
             {
-                new { role = "user", content = userMessage }
+                new { role = "user", content = user_message }
             }
         };
 
-        var json = JsonSerializer.Serialize(requestBody, new JsonSerializerOptions
+        var json = JsonSerializer.Serialize(request_body, new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
         });
 
-        var result = await LlmHttpRetry.PostAsync(_http, AnthropicApiUrl, json, RetryWindow, true, ct, Dependency, _log);
+        var result = await LlmHttpRetry.PostAsync(_http, ANTHROPIC_API_URL, json, retry_window, true, ct, DEPENDENCY, _log);
         try
         {
-            return ParseToolUseResponse(result.Body).Validate();
+            return ParseToolUseResponse(result.body).Validate();
         }
         catch (Exception ex)
         {
@@ -128,9 +128,9 @@ In the plan field, show your step-by-step reasoning before arriving at the SQL.
         }
     }
 
-    private static SqlDecision ParseToolUseResponse(string responseJson)
+    private static SqlDecision ParseToolUseResponse(string response_json)
     {
-        using var doc = JsonDocument.Parse(responseJson);
+        using var doc = JsonDocument.Parse(response_json);
         var root = doc.RootElement;
 
         foreach (var block in root.GetProperty("content").EnumerateArray())
@@ -143,13 +143,13 @@ In the plan field, show your step-by-step reasoning before arriving at the SQL.
             var refused = input.GetProperty("refused").GetBoolean();
             var sql = input.GetProperty("sql").GetString() ?? "";
             var plan = input.GetProperty("plan").GetString() ?? "";
-            var refusalReason = input.GetProperty("refusal_reason").GetString() ?? "";
+            var refusal_reason = input.GetProperty("refusal_reason").GetString() ?? "";
 
             return new SqlDecision(
-                Refused: refused,
-                Sql: sql,
-                RefusalReason: refusalReason,
-                PlanText: plan
+                refused: refused,
+                sql: sql,
+                refusal_reason: refusal_reason,
+                plan_text: plan
             );
         }
 

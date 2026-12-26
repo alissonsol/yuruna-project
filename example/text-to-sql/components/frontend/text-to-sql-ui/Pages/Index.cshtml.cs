@@ -18,24 +18,24 @@ public class IndexModel : PageModel
         _log = log;
     }
 
-    [BindProperty] public string Question { get; set; } = "";
-    public AgentRun? Run { get; private set; }
+    [BindProperty] public string question { get; set; } = "";
+    public AgentRun? run { get; private set; }
 
     public async Task OnGetAsync(string? q, CancellationToken ct)
     {
         if (!string.IsNullOrWhiteSpace(q))
         {
-            Question = q;
-            Run = await _agent.RunAsync(q, ct);
+            question = q;
+            run = await _agent.RunAsync(q, ct);
         }
     }
 
     public async Task<IActionResult> OnPostAsync(CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(Question))
+        if (string.IsNullOrWhiteSpace(question))
             return Page();
 
-        Run = await _agent.RunAsync(Question, ct);
+        run = await _agent.RunAsync(question, ct);
         return Page();
     }
 }

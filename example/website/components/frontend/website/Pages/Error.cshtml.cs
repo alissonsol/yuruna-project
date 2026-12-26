@@ -11,9 +11,9 @@ namespace website.Pages;
 [IgnoreAntiforgeryToken]
 public class ErrorModel : PageModel
 {
-    public string? RequestID { get; set; }
+    public string? request_id { get; set; }
 
-    public bool ShowRequestID => !string.IsNullOrEmpty(RequestID);
+    public bool show_request_id => !string.IsNullOrEmpty(request_id);
 
     private readonly ILogger<ErrorModel> _logger;
 
@@ -24,6 +24,6 @@ public class ErrorModel : PageModel
 
     public void OnGet()
     {
-        RequestID = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+        request_id = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
     }
 }

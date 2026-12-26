@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.18
+.VERSION 2026.12.26
 .GUID 429aa0aa-bf8e-4bcf-9ec1-0f829370c031
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -21,10 +21,10 @@
 # reach the deployment engine as an exit code.
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$Namespace,
-    [Parameter(Mandatory)][string]$SecretName
+    [Parameter(Mandatory)][string]$namespace,
+    [Parameter(Mandatory)][string]$secret_name
 )
 # --- REGION: Import build helpers
 Import-Module (Join-Path $PSScriptRoot 'Example.Build.psm1') -Force
 # --- REGION: Create certificate Secret
-exit (Set-ExampleTlsSecret -Namespace $Namespace -SecretName $SecretName)
+exit (Set-ExampleTlsSecret -Namespace $namespace -secret_name $secret_name)

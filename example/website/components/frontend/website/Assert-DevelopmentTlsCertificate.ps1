@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.18
+.VERSION 2026.12.26
 .GUID 42ad409a-370e-45f4-980b-e629de1fa2b0
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -15,6 +15,9 @@
 #>
 
 #requires -version 7
+
+[CmdletBinding()]
+param()
 
 # Validate the certificate without placing it in the build context.
 # See https://yuruna.link/42f64340-0004

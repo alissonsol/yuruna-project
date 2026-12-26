@@ -4,41 +4,46 @@
 # Resources information - azure
 ---
 # TO-SET: azure registry name must be globally unique, without dashes
-# --- REGION: globalVariables
-globalVariables:
-  runID:                 "$(-join ((97..122) | Get-Random -Count 6 | %{[char]$_}))"
-  runTag:                "azure"
+# --- REGION: global_variables
+global_variables:
+  run_id:                 "$(-join ((97..122) | Get-Random -Count 6 | %{[char]$_}))"
+  run_tag:                "azure"
   project:               "website"
   namespace:             "${env:project}"
-  containerPrefix:       "${env:project}"
-  clusterDnsPrefix:      "${env:project}-${env:runID}"
-  resourceGroup:         "${env:project}-${env:runID}"
-  resourceTags:          "${env:project}-${env:runID}"
-  registryName:          "componentsRegistry"
+  container_prefix:       "${env:project}"
+  cluster_dns_prefix:      "${env:project}-${env:run_id}"
+  resource_group:         "${env:project}-${env:run_id}"
+  resource_tags:          "${env:project}-${env:run_id}"
+  registry_name:          "components_registry"
   # regions: az account list-locations -o table
-  resourceRegion:        "westus2"
-  # az aks get-versions --location {resourceRegion} -o table
-  clusterVersion:        "1.36"
-  nodeType:              "Standard_D2_v2"
-  nodeCount:             3
+  resource_region:        "westus2"
+  # az aks get-versions --location {resource_region} -o table
+  cluster_version:        "1.37"
+  # The minimum for each node in the AKS system pool is 4 vCPUs.
+  node_type:              "Standard_D4s_v5"
+  node_count:             3
+  # TO-SET: set the CIDR blocks that can use the Kubernetes API server.
+  # Include the public IP address of the Yuruna host as a /32 block.
+  # See https://yuruna.link/42a76c30-0004
+  api_server_authorized_cidrs: ""
 
-# Set each necessary Terraform variable in globalVariables or in the resource.
-# If a value is missing, Terraform waits for input.
+# Set each necessary Terraform variable in global_variables or in the resource.
+# If a value is missing, OpenTofu stops with an error.
 # --- REGION: resources
 resources:
 - name:                  "defaultResourceGroup"
   template:              "azure/resource-group"
   variables:
 
-- name:                  "componentsRegistry"
+- name:                  "components_registry"
   template:              "azure/registry"
   variables:
-    uniqueName:          "${env:project}${env:runID}"
+    unique_name:          "${env:project}${env:run_id}"
 
 # cluster reference
-- name:                  "${env:runTag}-${env:project}-${env:runID}"
+- name:                  "${env:run_tag}-${env:project}-${env:run_id}"
   template:              "azure/aks-cluster"
   variables:
-    clusterName:         "${env:project}-${env:runID}"
-    destinationContext:  "${env:runTag}-${env:project}-${env:runID}"
-    nodeResourceGroup:   "${env:resourceGroup}-aks"
+    cluster_name:         "${env:project}-${env:run_id}"
+    destination_context:  "${env:run_tag}-${env:project}-${env:run_id}"
+    node_resource_group:   "${env:resource_group}-aks"

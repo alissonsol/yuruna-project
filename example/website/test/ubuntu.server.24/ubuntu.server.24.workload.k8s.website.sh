@@ -1,5 +1,5 @@
 #!/bin/bash
-# Version: 2026.12.18
+# Version: 2026.12.26
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 4222b02c-6cda-4d22-b89d-b9a92f868485
@@ -35,7 +35,7 @@ echo -e "\e[1;36m==== Deploy-Resource ====\e[0m"
 cd "$REAL_HOME/yuruna/data/work/project/example"
 pwsh "$REAL_HOME/yuruna/framework/automation/Deploy-Resource.ps1" website localhost
 
-CONTEXT=$(grep 'clusterDnsPrefix' "$REAL_HOME/yuruna/data/work/project/example/website/config/localhost/resources.output.yml" | awk '{print $2}' | tr -d '"')
+CONTEXT=$(grep 'cluster_dns_prefix' "$REAL_HOME/yuruna/data/work/project/example/website/config/localhost/resources.output.yml" | awk '{print $2}' | tr -d '"')
 kubectl config rename-context docker-desktop "localhost-${CONTEXT}" 2>/dev/null || true
 
 # --- REGION: Set component
@@ -55,4 +55,4 @@ pwsh "$REAL_HOME/yuruna/framework/automation/Deploy-Workload.ps1" website localh
 echo ""
 echo -e "\e[1;36m==== Wait for readiness ====\e[0m"
 kubectl wait --for=condition=available deployment/website -n website --timeout=240s
-kubectl wait --for=condition=available deployment/nginx-ingress-ingress-nginx-controller -n ingress-ns --timeout=240s
+kubectl wait --for=condition=available deployment/nginx-ingress-controller -n ingress-ns --timeout=240s

@@ -3,37 +3,43 @@
 # GUID: 42509b12-d423-44b6-8f69-21c583025b3a
 # Resources information - aws
 ---
-# --- REGION: globalVariables
-globalVariables:
-  runID:                 "$(-join ((97..122) | Get-Random -Count 6 | %{[char]$_}))"
-  runTag:                "aws"
+# --- REGION: global_variables
+global_variables:
+  run_id:                 "$(-join ((97..122) | Get-Random -Count 6 | %{[char]$_}))"
+  run_tag:                "aws"
   project:               "website"
   namespace:             "yrn42website-ns"
-  clusterDnsPrefix:      "yrn42website-dns"
-  resourceGroup:         "yrn42website-rg"
+  cluster_dns_prefix:      "yrn42website-dns"
+  resource_group:         "yrn42website-rg"
   # regions: aws ec2 describe-regions --query 'Regions[].RegionName' --output text
-  resourceRegion:        "us-east-1"
-  resourceTags:          "yrn42website-tags"
-  registryName:          "componentsRegistry"
+  resource_region:        "us-east-1"
+  resource_tags:          "yrn42website-tags"
+  registry_name:          "components_registry"
   # https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
-  clusterVersion:        "1.36"
-  nodeType:              "m5.large"
-  nodeCount:             3
+  cluster_version:        "1.37"
+  node_type:              "m5.large"
+  node_count:             3
+  # TO-SET: set the CIDR blocks that can use the Kubernetes API server.
+  # Include the public IP address of the Yuruna host as a /32 block.
+  # See https://yuruna.link/42a76c30-0004
+  api_server_authorized_cidrs: ""
 
-# Set each necessary Terraform variable in globalVariables or in the resource.
-# If a value is missing, Terraform waits for input.
+# Set each necessary Terraform variable in global_variables or in the resource.
+# If a value is missing, OpenTofu stops with an error.
 # --- REGION: resources
 resources:
-- name:                  "componentsRegistry"
+- name:                  "components_registry"
   template:              "aws/registry"
   variables:
     # TO-SET: registry name must be globally unique
-    uniqueName:          "yrn42registry"
+    unique_name:          "yrn42registry"
+    # Set the path <container_prefix>/<project> for each component in components.yml.
+    component_repositories: "yrn42website-prefix/website"
 
 # cluster reference
 - name:                  "yrn42website-aws"
   template:              "aws/eks-cluster"
   variables:
-    clusterName:         "yrn42website-cluster"
-    destinationContext:  "yrn42website-aws"
-    nodeResourceGroup:   "${env:resourceGroup}-eks"
+    cluster_name:         "yrn42website-cluster"
+    destination_context:  "yrn42website-aws"
+    node_resource_group:   "${env:resource_group}-eks"

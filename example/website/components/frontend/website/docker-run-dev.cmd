@@ -15,6 +15,6 @@ if not "%ERRORLEVEL%"=="0" goto :finish
 @REM See https://yuruna.link/42f64340-0004
 call docker run --rm -it -p 8000:80 -p 8001:443 --name "yrn42website-prefix-example-website" -e ASPNETCORE_URLS="https://+;http://+" -e ASPNETCORE_HTTPS_PORT=8001 -e ASPNETCORE_Kestrel__Certificates__Default__Password -e ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx -v "%USERPROFILE%\.aspnet\https:/https:ro" yrn42website-prefix/website:latest
 :finish
-set "dockerExit=%ERRORLEVEL%"
+set "docker_exit=%ERRORLEVEL%"
 popd
-endlocal & exit /b %dockerExit%
+endlocal & exit /b %docker_exit%

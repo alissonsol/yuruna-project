@@ -3,17 +3,17 @@
 # GUID: 42999e3b-656c-4376-8897-e31807a5ee48
 # Components information - localhost
 ---
-# --- REGION: globalVariables
-globalVariables:
+# --- REGION: global_variables
+global_variables:
   DOCKER_SCAN_SUGGEST:   "false"
-  buildCommand: docker build --progress=plain --rm --build-arg DEV=1 --no-cache -f ${env:dockerfile} -t "${env:containerPrefix}/${env:project}:latest" "${env:buildPath}"
-  # buildCommand: docker build --progress=plain --rm -f ${env:dockerfile} -t "${env:containerPrefix}/${env:project}:latest" "${env:buildPath}"
-  # The registryName value is the prefix of the registry variable.
-  tagCommand: docker tag "${env:containerPrefix}/${env:project}:latest" "$([Environment]::GetEnvironmentVariable("${env:registryName}.registryLocation"))/${env:containerPrefix}/${env:project}:latest"
-  pushCommand: docker push "$([Environment]::GetEnvironmentVariable("${env:registryName}.registryLocation"))/${env:containerPrefix}/${env:project}:latest"
+  build_command: docker build --progress=plain --rm --no-cache -f ${env:dockerfile} -t "${env:container_prefix}/${env:project}:latest" "${env:build_path}"
+  # build_command: docker build --progress=plain --rm -f ${env:dockerfile} -t "${env:container_prefix}/${env:project}:latest" "${env:build_path}"
+  # The registry_name value is the prefix of the registry variable.
+  tag_command: docker tag "${env:container_prefix}/${env:project}:latest" "$([Environment]::GetEnvironmentVariable("${env:registry_name}.registry_location"))/${env:container_prefix}/${env:project}:latest"
+  push_command: docker push "$([Environment]::GetEnvironmentVariable("${env:registry_name}.registry_location"))/${env:container_prefix}/${env:project}:latest"
 
 # --- REGION: components
 components:
 - project: "TO-SET"
-  buildPath: "TO-SET"
+  build_path: "TO-SET"
   variables:

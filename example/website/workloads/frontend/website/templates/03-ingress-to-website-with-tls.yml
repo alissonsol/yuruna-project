@@ -1,7 +1,7 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 # GUID: 423ee543-004a-442a-86bf-a9cd441b9ea8
-# reference: https://kubernetes.github.io/ingress-nginx/user-guide/basic-usage/
+# reference: https://docs.f5.com/nginx-ingress-controller/configuration/ingress-resources/advanced-configuration-with-annotations/
 # --- REGION: apiVersion
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -15,19 +15,19 @@ metadata:
   annotations:
     # The HTTP smoke check requires 200 without following HTTPS redirects.
     # See https://yuruna.link/42f64340-0005
-    nginx.ingress.kubernetes.io/ssl-redirect: "false"
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.org/ssl-redirect: "false"
+    nginx.org/ssl-services: "website"
 # --- REGION: spec
 spec:
-  ingressClassName: {{ required "ingressClass is required for the TLS ingress" .Values.ingressClass }}
+  ingressClassName: {{ required "ingress_class is required for the TLS ingress" .Values.ingress_class }}
   # --- REGION: tls
   tls:
   - hosts:
-    - {{ required "websiteHost is required for the TLS ingress" .Values.websiteHost }}
-    secretName: {{ required "websiteTlsSecret is required for the TLS ingress" .Values.websiteTlsSecret }}
+    - {{ required "website_host is required for the TLS ingress" .Values.website_host }}
+    secretName: {{ required "website_tls_secret is required for the TLS ingress" .Values.website_tls_secret }}
   # --- REGION: rules
   rules:
-  - host: {{ required "websiteHost is required for the TLS ingress" .Values.websiteHost }}
+  - host: {{ required "website_host is required for the TLS ingress" .Values.website_host }}
     http:
       paths:
       - pathType: Prefix

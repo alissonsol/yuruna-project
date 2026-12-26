@@ -14,22 +14,22 @@ public sealed class OllamaLlmClient : ISqlGenerator, IDisposable
     private readonly HttpClient _http;
     private readonly ILogger<OllamaLlmClient> _log;
     private readonly string _model;
-    private readonly string _baseUrl;
+    private readonly string _base_url;
 
-    private const string DefaultBaseUrl = "http://127.0.0.1:11434";
-    private const string DefaultModel = "localcoder";
-    private const string Dependency = "ollama";
+    private const string DEFAULT_BASE_URL = "http://127.0.0.1:11434";
+    private const string DEFAULT_MODEL = "localcoder";
+    private const string DEPENDENCY = "ollama";
 
     // Local generation is slower than a hosted API and the first call also pays
     // a model load. Give each request a generous per-call ceiling and bound the
     // transient-failure retry with a wider window than the Claude client.
-    private static readonly TimeSpan HttpTimeout = TimeSpan.FromSeconds(180);
-    private static readonly TimeSpan RetryWindow = TimeSpan.FromSeconds(240);
+    private static readonly TimeSpan http_timeout = TimeSpan.FromSeconds(180);
+    private static readonly TimeSpan retry_window = TimeSpan.FromSeconds(240);
 
     // The prompts for Ollama and Claude have the same SQL rules.
     // The Ollama JSON format controls the syntax of the response.
     // The prompt gives the necessary keys. Claude uses a tool schema for this function.
-    private static readonly string SystemPrompt = @"
+    private static readonly string system_prompt = @"
 You are a read-only SQL agent for a SaaS subscription analytics database.
 
 Your job:
@@ -52,24 +52,24 @@ after -- with EXACTLY these keys:
   ""refusal_reason"": string, human-readable reason for refusal. Empty string if not refused.
 ".Trim();
 
-    public OllamaLlmClient(ILogger<OllamaLlmClient> log, string? baseUrl = null, string? model = null)
+    public OllamaLlmClient(ILogger<OllamaLlmClient> log, string? base_url = null, string? model = null)
     {
         _log = log;
-        _baseUrl = (baseUrl ?? DefaultBaseUrl).TrimEnd('/');
-        _model = model ?? DefaultModel;
-        _http = new HttpClient { Timeout = HttpTimeout };
+        _base_url = (base_url ?? DEFAULT_BASE_URL).TrimEnd('/');
+        _model = model ?? DEFAULT_MODEL;
+        _http = new HttpClient { Timeout = http_timeout };
     }
 
     public void Dispose() => _http.Dispose();
 
     public async Task<SqlDecision> GenerateSqlAsync(
-        string question, string schemaSlice, CancellationToken ct = default)
+        string question, string schema_slice, CancellationToken ct = default)
     {
-        var userMessage = $"Question: {question}\n\nSchema:\n{schemaSlice}";
+        var user_message = $"Question: {question}\n\nSchema:\n{schema_slice}";
 
         // With stream=false, /api/chat returns one JSON object.
         // The format="json" option keeps message.content in JSON format.
-        var requestBody = new
+        var request_body = new
         {
             model = _model,
             stream = false,
@@ -77,18 +77,18 @@ after -- with EXACTLY these keys:
             options = new { temperature = 0.0 },
             messages = new[]
             {
-                new { role = "system", content = SystemPrompt },
-                new { role = "user", content = userMessage }
+                new { role = "system", content = system_prompt },
+                new { role = "user", content = user_message }
             }
         };
 
-        var json = JsonSerializer.Serialize(requestBody);
-        var url = $"{_baseUrl}/api/chat";
+        var json = JsonSerializer.Serialize(request_body);
+        var url = $"{_base_url}/api/chat";
 
-        var result = await LlmHttpRetry.PostAsync(_http, url, json, RetryWindow, false, ct, Dependency, _log);
+        var result = await LlmHttpRetry.PostAsync(_http, url, json, retry_window, false, ct, DEPENDENCY, _log);
         try
         {
-            return ParseChatResponse(result.Body).Validate();
+            return ParseChatResponse(result.body).Validate();
         }
         catch (Exception ex)
         {
@@ -97,17 +97,17 @@ after -- with EXACTLY these keys:
         }
     }
 
-    private static SqlDecision ParseChatResponse(string responseJson)
+    private static SqlDecision ParseChatResponse(string response_json)
     {
-        using var envelope = JsonDocument.Parse(responseJson);
+        using var envelope = JsonDocument.Parse(response_json);
 
         if (!envelope.RootElement.TryGetProperty("message", out var message) ||
-            !message.TryGetProperty("content", out var contentElement))
+            !message.TryGetProperty("content", out var content_element))
         {
             throw new InvalidOperationException("Ollama response contained no message.content.");
         }
 
-        var content = contentElement.GetString();
+        var content = content_element.GetString();
         if (string.IsNullOrWhiteSpace(content))
         {
             throw new InvalidOperationException("Ollama message.content was empty.");
@@ -119,13 +119,13 @@ after -- with EXACTLY these keys:
         var refused = root.GetProperty("refused").GetBoolean();
         var sql = root.GetProperty("sql").GetString() ?? "";
         var plan = root.GetProperty("plan").GetString() ?? "";
-        var refusalReason = root.GetProperty("refusal_reason").GetString() ?? "";
+        var refusal_reason = root.GetProperty("refusal_reason").GetString() ?? "";
 
         return new SqlDecision(
-            Refused: refused,
-            Sql: sql,
-            RefusalReason: refusalReason,
-            PlanText: plan
+            refused: refused,
+            sql: sql,
+            refusal_reason: refusal_reason,
+            plan_text: plan
         );
     }
 }

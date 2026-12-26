@@ -21,7 +21,7 @@ It adds `"origin": "machine"` to the applicable row in the file of source hashes
 When the maintainers import a professional translation, the framework replaces the draft and removes the marker.
 The hash identifies the English source for the translation.
 
-From the framework, run `framework/tools/Invoke-ProjectLocaleMap.ps1 -ProjectRoot` with the absolute path to this checkout.
+From the framework, run `framework/tools/Invoke-ProjectLocaleMap.ps1 -project_root` with the absolute path to this checkout.
 Then run the full check of the 2 repositories.
 
 ---
@@ -30,4 +30,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Back to the [project guide](../README.md).
+Last review: 2026.12.26
+
+Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

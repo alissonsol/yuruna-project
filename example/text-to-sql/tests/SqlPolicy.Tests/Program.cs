@@ -30,7 +30,7 @@ foreach (var sql in new[]
     "SELECT 1; SELECT 2", "SELECT 1 -- LIMIT 1", "SELECT 1 /* comment */",
     "WITH changed AS (DELETE FROM customer RETURNING customer_id) SELECT customer_id FROM changed",
     "SELECT 1 INTO copied", "SELECT 'unterminated", "SELECT $$unterminated", "SELECT (1", ";"
-}) Check(!policy.Check(sql).Allowed, "Must refuse: " + sql);
+}) Check(!policy.Check(sql).allowed, "Must refuse: " + sql);
 
 foreach (var sql in new[]
 {
@@ -45,8 +45,8 @@ foreach (var sql in new[]
 })
 {
     var result = policy.Check(sql);
-    Check(result.Allowed, "Must allow: " + sql + ": " + result.Reason);
-    Check(result.SafeSql == sql + "\nLIMIT 200", "Must append real outer LIMIT: " + sql);
+    Check(result.allowed, "Must allow: " + sql + ": " + result.reason);
+    Check(result.safe_sql == sql + "\nLIMIT 200", "Must append real outer LIMIT: " + sql);
 }
 
 foreach (var (sql, expected) in new[]
@@ -62,9 +62,9 @@ foreach (var (sql, expected) in new[]
 })
 {
     var result = policy.Check(sql);
-    Check(result.Allowed && result.SafeSql == expected, "Cap/order: " + sql + " => " + result.SafeSql);
+    Check(result.allowed && result.safe_sql == expected, "Cap/order: " + sql + " => " + result.safe_sql);
 }
-Check(new SqlQueryPolicy(7).Check("SELECT 1").SafeSql == "SELECT 1\nLIMIT 7", "Configured SQL cap");
+Check(new SqlQueryPolicy(7).Check("SELECT 1").safe_sql == "SELECT 1\nLIMIT 7", "Configured SQL cap");
 try { _ = new SqlQueryPolicy(0); Check(false, "Zero cap must fail"); } catch (ArgumentOutOfRangeException) { assertions++; }
 
 var client = new RuleBasedSqlGenerator(NullLogger<RuleBasedSqlGenerator>.Instance);
@@ -72,7 +72,7 @@ foreach (var prompt in new[] { "churn rate by plan tier in EMEA", "churn by chan
     "active subscriptions by region", "top 10 customers by invoice", "new signups by month", "list tables" })
 {
     var decision = await client.GenerateSqlAsync(prompt, "fixture schema");
-    Check(!decision.Refused && policy.Check(decision.Sql!).Allowed, "Built-in query must remain usable: " + prompt);
+    Check(!decision.refused && policy.Check(decision.sql!).allowed, "Built-in query must remain usable: " + prompt);
 }
 
 foreach (var (question, caption, clauses) in new[]
@@ -87,9 +87,9 @@ foreach (var (question, caption, clauses) in new[]
 {
     var original = await client.GenerateSqlAsync(question, "fixture schema");
     var displayed = await client.GenerateSqlAsync(caption, "fixture schema");
-    Check(!displayed.Refused && displayed.Sql == original.Sql, "Caption preserves query: " + caption);
+    Check(!displayed.refused && displayed.sql == original.sql, "Caption preserves query: " + caption);
     foreach (var clause in clauses)
-        Check(displayed.Sql!.Contains(clause), "Missing " + clause + " for " + caption);
+        Check(displayed.sql!.Contains(clause), "Missing " + clause + " for " + caption);
 }
 
 var table = new DataTable();

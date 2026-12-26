@@ -1,5 +1,5 @@
 <#PSScriptInfo
-.VERSION 2026.12.18
+.VERSION 2026.12.26
 .GUID 42b2bd9a-d168-4548-af37-7b5fbd3f8356
 .AUTHOR Alisson Sol et al.
 .COPYRIGHT (c) 2019-2026 by Alisson Sol et al.
@@ -8,7 +8,7 @@
 #>
 #requires -version 7
 [CmdletBinding(SupportsShouldProcess)]
-param([switch]$Check)
+param([switch]$check)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -19,7 +19,7 @@ foreach ($relative in @(
     'example/text-to-sql/components/frontend/text-to-sql-ui/Example.Build.psm1'
 )) {
     $destination = Join-Path $root $relative
-    if ($Check) {
+    if ($check) {
         if (-not (Test-Path -LiteralPath $destination) -or [IO.File]::ReadAllText($destination) -cne $expected) {
             throw "Bundled module differs from tools/Example.Build.psm1: $relative. Run tools/Sync-ExampleBuildModule.ps1."
         }

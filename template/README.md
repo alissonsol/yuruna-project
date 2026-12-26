@@ -34,7 +34,7 @@ Before deployment, read the Connectivity section in
 - **Components**. List each component of the project.
 - **Workloads**. List the workloads in `config/localhost/workloads.yml`.
   The template includes a namespace, a Secret for access to the registry, and a `TO-SET` placeholder.
-  For TLS with mkcert and an nginx ingress on localhost, copy the
+  For TLS with mkcert and F5 NGINX Ingress Controller on localhost, copy the
   [website example](../example/website/config/localhost/workloads.yml).
   Change the copy for your project.
   The [Azure configuration](../example/website/config/azure/workloads.yml) shows how to use cert-manager.
@@ -46,6 +46,6 @@ LICENSEURI https://yuruna.link/license
 
 Copyright (c) 2019-2026 by Alisson Sol et al.
 
-Last review: 2026.12.18
+Last review: 2026.12.26
 
 Back to [yuruna-project](../README.md) - [Yuruna](https://yuruna.com)

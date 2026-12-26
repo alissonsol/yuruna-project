@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:c633f06f-5bc1-5d44-866e-b19b95f993d8",
+  "serialNumber": "urn:uuid:481a1fa4-14a7-5ca8-a0ff-0272d09c7fb5",
   "version": 1,
   "metadata": {
     "component": {
@@ -11,14 +11,14 @@
       "properties": [
         {
           "name": "yuruna:source-inputs-sha256",
-          "value": "ebf0b14c1bc3b0784c7f39be0da8c942f9954c254663f87817aa454efe45bf32"
+          "value": "e8e7556231d4ed5537ef0aa1b37f19405eb32082ed195fe9ef2f475bb1c89787"
         },
         {
           "name": "yuruna:inventory-kind",
           "value": "declared-source"
         }
       ],
-      "version": "2026.12.18"
+      "version": "2026.12.26"
     }
   },
   "components": [
@@ -43,7 +43,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container image declaration; reference=localhost:5000/website/website:latest; tags may move; transitive image contents unresolved\", \"line\": 19, \"path\": \"example/website/components/frontend/website/website-pod.yaml\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"latest\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container image declaration; reference=localhost:5000/website/website:latest; tags may move; transitive image contents unresolved\", \"line\": 19, \"path\": \"example/website/components/frontend/website/website-pod.yaml\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"version_constraint\": \"latest\"}"
         }
       ],
       "group": "yuruna-project:guests:shared-or-configured"
@@ -55,7 +55,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=container; action=Dockerfile FROM; reference=mcr.microsoft.com/dotnet/aspnet:10.0; tags may move; transitive image contents unresolved\", \"line\": 11, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile\"}, {\"detail\": \"target=container; action=Dockerfile FROM; reference=mcr.microsoft.com/dotnet/aspnet:10.0; tags may move; transitive image contents unresolved\", \"line\": 11, \"path\": \"example/website/components/frontend/website/Dockerfile\"}], \"group\": \"yuruna-project:guests:container\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"10.0\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=container; action=Dockerfile FROM; reference=mcr.microsoft.com/dotnet/aspnet:10.0; tags may move; transitive image contents unresolved\", \"line\": 11, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile\"}, {\"detail\": \"target=container; action=Dockerfile FROM; reference=mcr.microsoft.com/dotnet/aspnet:10.0; tags may move; transitive image contents unresolved\", \"line\": 11, \"path\": \"example/website/components/frontend/website/Dockerfile\"}], \"group\": \"yuruna-project:guests:container\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"version_constraint\": \"10.0\"}"
         }
       ],
       "group": "yuruna-project:guests:container"
@@ -67,7 +67,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=container; action=Dockerfile FROM; reference=mcr.microsoft.com/dotnet/sdk:10.0; tags may move; transitive image contents unresolved\", \"line\": 17, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile\"}, {\"detail\": \"target=container; action=Dockerfile FROM; reference=mcr.microsoft.com/dotnet/sdk:10.0; tags may move; transitive image contents unresolved\", \"line\": 17, \"path\": \"example/website/components/frontend/website/Dockerfile\"}], \"group\": \"yuruna-project:guests:container\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"build\", \"versionConstraint\": \"10.0\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=container; action=Dockerfile FROM; reference=mcr.microsoft.com/dotnet/sdk:10.0; tags may move; transitive image contents unresolved\", \"line\": 17, \"path\": \"example/text-to-sql/components/frontend/text-to-sql-ui/Dockerfile\"}, {\"detail\": \"target=container; action=Dockerfile FROM; reference=mcr.microsoft.com/dotnet/sdk:10.0; tags may move; transitive image contents unresolved\", \"line\": 17, \"path\": \"example/website/components/frontend/website/Dockerfile\"}], \"group\": \"yuruna-project:guests:container\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"build\", \"version_constraint\": \"10.0\"}"
         }
       ],
       "group": "yuruna-project:guests:container"
@@ -79,10 +79,16 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 143, \"path\": \"tools/example-workload.sh\"}, {\"detail\": \"target=shared-or-configured; action=container run; reference=registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 151, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"2.8.3\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container create; reference=registry:3.1.5); tags may move; transitive image contents unresolved\", \"line\": 227, \"path\": \"tools/example-workload.sh\"}, {\"detail\": \"target=shared-or-configured; action=container pull; reference=registry@sha256:4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e; tags may move; transitive image contents unresolved\", \"line\": 215, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\"}"
         }
       ],
-      "group": "yuruna-project:guests:shared-or-configured"
+      "group": "yuruna-project:guests:shared-or-configured",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e"
+        }
+      ]
     },
     {
       "type": "container",
@@ -91,7 +97,7 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container run; reference=yrn42website-prefix/website:latest; tags may move; transitive image contents unresolved\", \"line\": 42, \"path\": \"example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"latest\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container run; reference=yrn42website-prefix/website:latest; tags may move; transitive image contents unresolved\", \"line\": 45, \"path\": \"example/website/components/frontend/website/Start-WebsiteFrontendContainer.ps1\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"version_constraint\": \"latest\"}"
         }
       ],
       "group": "yuruna-project:guests:shared-or-configured"
@@ -103,10 +109,16 @@
       "properties": [
         {
           "name": "yuruna:declaration",
-          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=yuruna-caching-proxy-service:5000/library/registry:2.8.3; tags may move; transitive image contents unresolved\", \"line\": 143, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\", \"versionConstraint\": \"2.8.3\"}"
+          "value": "{\"completeness\": \"source-declared\", \"ecosystem\": \"oci\", \"evidence\": [{\"detail\": \"target=shared-or-configured; action=container pull; reference=yuruna-caching-proxy-service:5000/library/registry@sha256:4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e; tags may move; transitive image contents unresolved\", \"line\": 215, \"path\": \"tools/example-workload.sh\"}], \"group\": \"yuruna-project:guests:shared-or-configured\", \"notes\": [\"Conditional source declaration; installed state and transitive dependencies are not resolved.\"], \"scope\": \"runtime\"}"
         }
       ],
-      "group": "yuruna-project:guests:shared-or-configured"
+      "group": "yuruna-project:guests:shared-or-configured",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4462e9291b968e7103f505f94c7613450e6939a5e74809470b3984353f116e8e"
+        }
+      ]
     }
   ],
   "dependencies": [

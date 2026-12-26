@@ -6,7 +6,7 @@
 
 name: website.ubuntu24.warm
 description: "Run a warm cycle for the website on Ubuntu Server 24.04."
-descriptionLocalized:
+description_localized:
   pt-BR: "Executar um ciclo a quente do site no Ubuntu Server 24.04."
   zh-CN: "在 Ubuntu Server 24.04 上运行网站热启动周期。"
   he-IL: "הריצו מחזור חם של האתר ב-Ubuntu Server ⁦24.04⁩."
@@ -14,7 +14,7 @@ steps:
   - action: InvokeTestSequence
     sequence: workload.guest.ubuntu.server.24.k8s.website.warm.ssh
     description: "Restore or install Kubernetes. Then deploy the website. Do a test of the website."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Restaure ou instale o Kubernetes. Em seguida, implante o site e faça um teste."
       zh-CN: "还原或安装 Kubernetes。然后部署并测试网站。"
       he-IL: "שחזרו או התקינו את ⁦Kubernetes⁩. לאחר מכן פרסו את האתר ובדקו אותו."

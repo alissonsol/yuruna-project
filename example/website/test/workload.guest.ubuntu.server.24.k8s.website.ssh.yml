@@ -3,18 +3,18 @@
 # LICENSEURI https://yuruna.link/license
 # Copyright (c) 2019-2026 by Alisson Sol et al.
 
-sequenceGuid: 42a558c0-d2af-42a3-a8f2-6909dde087c4
-sequenceRevision: 5
+sequence_guid: 42a558c0-d2af-42a3-a8f2-6909dde087c4
+sequence_revision: 5
 
 description: "The test uses SSH to install Kubernetes on Ubuntu Server 24.04. It deploys the website to the localhost cluster. It then tests for HTTP 200."
-descriptionLocalized:
+description_localized:
   pt-BR: "O teste usa SSH para instalar o Kubernetes no Ubuntu Server 24.04. Depois, implanta o site no cluster localhost e verifica o código HTTP 200."
   zh-CN: "测试通过 SSH 在 Ubuntu Server 24.04 上安装 Kubernetes，并将网站部署到 localhost 集群。然后检查是否返回 HTTP 200。"
   he-IL: "הבדיקה מתקינה את ⁦Kubernetes⁩ ב־⁦Ubuntu Server 24.04⁩ דרך ⁦SSH⁩. היא פורסת את האתר באשכול ⁦localhost⁩ ובודקת אם התקבל ⁦HTTP 200⁩."
-keystrokeMechanism: ssh
+keystroke_mechanism: ssh
 
-# --- REGION: guestPrerequisites
-guestPrerequisites:
+# --- REGION: guest_prerequisites
+guest_prerequisites:
   ubuntu.server.24:
     # Docker builds the application. The Code workload is not necessary.
     - start.guest.ubuntu.server.24.ssh
@@ -24,57 +24,57 @@ variables:
 
 # --- REGION: component
 component:
-  - action: sshWaitReady
-    timeoutSeconds: 300
+  - action: ssh_wait_ready
+    timeout_seconds: 300
     description: "After the restart, wait for sshd."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Após a reinicialização, aguarde o sshd."
       zh-CN: "重新启动后，等待 sshd 就绪。"
       he-IL: "לאחר ההפעלה מחדש, המתינו ל־⁦sshd⁩."
 
-  - action: sshExec
+  - action: ssh_exec
     command: "whoami && hostname"
     description: "Show the username and the hostname."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Mostre o nome do usuário e o nome do host."
       zh-CN: "显示用户名和主机名。"
       he-IL: "הציגו את שם המשתמש ואת שם המארח."
 
 # --- REGION: workload
 workload:
-  - action: sshFetchAndExecute
+  - action: ssh_fetch_and_execute
     command: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/guest/ubuntu.server.24/ubuntu.server.24.k8s.sh"
-    timeoutSeconds: 3000
+    timeout_seconds: 3000
     description: "ubuntu.server.24.k8s.sh"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "ubuntu.server.24.k8s.sh"
       zh-CN: "ubuntu.server.24.k8s.sh"
       he-IL: "⁦ubuntu.server.24.k8s.sh⁩"
 
-  - action: sshExec
+  - action: ssh_exec
     command: "kubectl wait --for=condition=Ready nodes --all --timeout=300s && kubectl get nodes"
-    timeoutSeconds: 360
+    timeout_seconds: 360
     description: "Wait for the Ready condition on all nodes. Then show the status of each node."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Aguarde até que todos os nós estejam no estado Ready. Em seguida, mostre o estado de cada nó."
       zh-CN: "等待所有节点进入 Ready 状态。然后显示各节点的状态。"
       he-IL: "המתינו עד שכל הצמתים יהיו במצב ⁦Ready⁩. לאחר מכן הציגו את המצב של כל צומת."
 
   # See https://yuruna.link/42e220c4-0011
-  - action: sshFetchAndExecute
+  - action: ssh_fetch_and_execute
     command: "/usr/local/lib/yuruna/fetch-and-execute.sh data/work/project/example/website/test/ubuntu.server.24/ubuntu.server.24.workload.k8s.website.sh"
-    timeoutSeconds: 3600
+    timeout_seconds: 3600
     description: "ubuntu.server.24.workload.k8s.website.sh"
-    descriptionLocalized:
+    description_localized:
       pt-BR: "ubuntu.server.24.workload.k8s.website.sh"
       zh-CN: "ubuntu.server.24.workload.k8s.website.sh"
       he-IL: "⁦ubuntu.server.24.workload.k8s.website.sh⁩"
 
-  - action: sshFetchAndExecute
+  - action: ssh_fetch_and_execute
     command: "/usr/local/lib/yuruna/fetch-and-execute.sh framework/runner/test-localhost.sh"
-    timeoutSeconds: 240
+    timeout_seconds: 240
     description: "Make sure that the test output shows HTTP 200."
-    descriptionLocalized:
+    description_localized:
       pt-BR: "Verifique se a saída do teste mostra HTTP 200."
       zh-CN: "确认测试输出中显示 HTTP 200。"
       he-IL: "ודאו שפלט הבדיקה מציג ⁦HTTP 200⁩."
